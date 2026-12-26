@@ -45,7 +45,7 @@ DQ.beastActive = () => null;        // beastmastery.js: the companion at your si
 DQ.raidsOpen = () => false; DQ.raidBells = () => [];
 /* restocking while you're away (js/restock.js): without it a task that runs out simply stops */
 DQ.supplyOut = () => ''; DQ.supplyStart = () => false; DQ.supplyBait = () => false; DQ.buyFood = () => false; DQ.refeed = () => false;
-DQ.fetchTick = () => {}; DQ.tripTick = () => {}; DQ.newTrip = () => null; DQ.tripLines = () => [];
+DQ.fetchTick = () => {}; DQ.tripTick = () => {}; DQ.newTrip = () => null; DQ.tripLines = () => []; DQ.cropPrice = () => 0;
 DQ.hearthPlace = () => {};          // hearth.js: sets the room's targets round Home's note
 DQ.townSpecAsk = () => '';          // town_spec.js: a restored town can choose what it's known for
 DQ.orderCoins = o => (o && o.coins) || 0; // town_spec.js: what an order pays, craft towns counted

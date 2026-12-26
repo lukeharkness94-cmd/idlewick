@@ -11,7 +11,8 @@ UI.needTile=(id,n,o={})=>{
  /* the thing you need is itself the way to its source (owner, 18 Dec 2026): hover says where it comes from, a click
     selects it there without starting anything; with no source you can reach, it says what unlocks one */
  const reach=coins||o.noRoute||!DQ.sourceReach?null:DQ.sourceReach(id);
- const line=coins?tip:reach?`${name}: ${fmt(have)} / ${fmt(n)}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}`:tip;
+ const away=!coins&&UI.view==='herbalism'&&DQ.S.settings.autoRestock!==false?DQ.cropPrice(id):0; /* js/restock.js: brews buy crops while nobody is there */
+ const line=coins?tip:reach?`${name}: ${fmt(have)} / ${fmt(n)}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}${away?` If you run out while you’re away, you buy more at ${fmt(away)} coins each.`:''}`:tip;
  const inner=`<span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>`;
  const cls=`need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}`;
  if(reach&&reach.ok)return `<button type="button" class="${cls} nt-go" data-do="route" data-a="${id}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</button>`;

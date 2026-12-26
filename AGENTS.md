@@ -1335,7 +1335,8 @@ dated line to the history file.
   alchemy, lures, capture bait and tools, a heist's kit, chosen fishing bait, food in a fight) buys more from any town
   reached, a tenth of the coins held on leaving at most; what isn't sold the hero fetches, a batch of about ten minutes'
   work caught, cut, mined, smelted or cooked, and then goes back to the task with its rule and count kept (`act.fetch`). An
-  open-ended task with something queued behind it moves on instead. Food is never bought in the middle of a boss,
+  open-ended task with something queued behind it moves on instead. **Brews buy crops** (owner, 26 Dec 2026: "Buy while away"; `Q.cropPrice`, `R.crop`): a Herbalism brew that runs dry with nobody at the screen also buys crops the hero has grown before, at three times
+  their worth and inside the same tenth; crops stay off every shop's shelf, and no other skill buys them. Food is never bought in the middle of a boss,
   mini-boss, tower or champion fight, nor at all in the Bell Raids. The Now card says what the hero goes back to, Welcome Back and
   the bell list what was bought and fetched, Settings → Gameplay turns it off, and a forecast never does any of it. A new
   kind of work that uses things up gets a row in `NEEDS` there. Work that has just reached the end it was set (a count, a time, a level or

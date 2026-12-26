@@ -4,6 +4,10 @@
    batch of the fish, logs or ore, turned into the part or the meal, and then back to the task. The Gameplay switch
    (settings.autoRestock) turns all of it off; a forecast never does any of it.
 
+   Crops (owner, 26 Dec 2026: "Buy while away"): no shop keeps them, so that people still order them, but a brew that runs
+   dry with nobody at the screen buys the ones the hero has grown before, at three times what they sell for (about half as
+   much again as growing them from seed). For Herbalism only; docs/evidence-2026-12.md, Crops bought for brewing.
+
    The engine asks in a few places and works without this file (safe defaults in js/util.js):
      Q.supplyOut(a, alts)  the running task has run dry: 'bought' (carry on), 'away' (off to fetch it), 'done' (it has
                            reached the end it was set, so it needs nothing more and stops as finished) or ''
@@ -19,6 +23,7 @@ const R = D.RESTOCK = {
   minutes: 10,     /* a batch keeps the task going about this long */
   least: 10, most: 200,
   fetchMinutes: 45, /* a batch that would take longer to fetch is halved until it doesn't */
+  crop: 3,         /* a crop bought for a brew costs this many times its worth */
   meals: 10,       /* food for a fight, in full health bars */
   bite: .08        /* bought food heals at least this much of full health, or it isn't worth the trip */
 };
@@ -32,8 +37,12 @@ Q.newTrip = () => ({ left: Math.floor((S().coins || 0) * R.share), bought: {}, f
 let trip = null; /* the screen left alone with the game open; time away keeps its own on the report (sim.trip) */
 const purse = () => Q.sim.on ? Q.sim.trip || (Q.sim.trip = Q.newTrip()) : Q.unattended?.() ? trip || (trip = Q.newTrip()) : Q.newTrip();
 const plain = id => { const it = D.ITEMS[id]; return !!it && !it.unique && !['gear', 'tool', 'ammo', 'relic'].includes(it.type); };
+/* what a crop costs a brew that has run dry, or 0 when it can't be had this way */
+Q.cropPrice = id => { const c = /^crop_/.test(id) && D.CROP[id.slice(5)]; return c && Q.mastCount('crop', c.id) > 0 ? Math.ceil(D.ITEMS[id].val * R.crop) : 0; };
+let brewing = false; /* set while a brew is being restocked with nobody there */
 /* the cheapest shop in a town already reached; prices are that town's own */
-const seller = id => { if (!plain(id) || Q.shopBuyLock(id) || Object.keys(Q.shopMaterialCost?.(id) || {}).length) return null;
+const seller = id => { const grown = brewing && Q.cropPrice(id); if (grown) return { price: grown };
+  if (!plain(id) || Q.shopBuyLock(id) || Object.keys(Q.shopMaterialCost?.(id) || {}).length) return null;
   let best = null; const here = S().town;
   for (const t of Object.keys(D.SHOPS)) { if (!Q.townUnlocked(t) || !D.SHOPS[t].includes(id)) continue;
     let price; S().town = t; try { price = Q.buyPrice(id); } finally { S().town = here; }
@@ -128,9 +137,16 @@ Q.supplyOut = (a, alts) => { if (!a || a !== Q.act) return '';
   if (a.fetch) { settle(a.fetch); next(a.fetch); return 'away'; }
   if (!away() || !wantsMore(a)) return '';
   alts = alts || NEEDS[a.kind]?.(a); if (!alts || !alts.length) return '';
-  if (buyFor(alts)) return a.kind !== 'recipe' || Q.canMake(D.RECIPES[a.id]) ? 'bought' : '';
-  const steps = tripFor(alts); if (!steps || !steps.length) return '';
-  return setOut(snap(a), steps) ? 'away' : 'bought'; };
+  return forBrew(a, () => {
+    if (buyFor(alts)) return a.kind !== 'recipe' || Q.canMake(D.RECIPES[a.id]) ? 'bought' : '';
+    const steps = tripFor(alts); if (!steps || !steps.length) { tooDear(a); return ''; }
+    return setOut(snap(a), steps) ? 'away' : 'bought'; }); };
+/* a brew may buy crops for as long as nobody is there */
+const isBrew = t => t.kind === 'recipe' && D.RECIPES[t.id]?.skill === 'herbalism';
+const forBrew = (t, fn) => { brewing = isBrew(t) && away(); try { return fn(); } finally { brewing = false; } };
+/* the crops were for sale and the tenth was what ran out: the trip says so */
+const tooDear = a => { if (!brewing) return; const p = purse(), r = Q.recipeIn(D.RECIPES[a.id]);
+  if (Object.entries(r).some(([id, n]) => Q.have(id) < n && Q.cropPrice(id) * n > p.left)) p.capped = true; };
 /* a queued task that only lacks what it uses. The player set it up to run by itself, so it may buy at once; it goes
    out for the rest only when nobody is there. */
 const onlyShort = t => { if (t.kind === 'recipe') { const r = D.RECIPES[t.id]; return !!r && canWork(r) && !Q.canMake(r); }
@@ -139,8 +155,8 @@ const onlyShort = t => { if (t.kind === 'recipe') { const r = D.RECIPES[t.id]; r
   return t.kind === 'hunt' ? why === Q.huntKitNeed(t.id) : t.kind === 'capture' ? why === Q.captureNeed(t.id) && !/Beastmastery/.test(why) : false; };
 /* it hasn't started, so the level it is after is worked out here and goes along on the trip */
 const nextLevel = t => { const sk = Q.actSkill(t); return sk ? Math.min(99, Q.lvl(sk) + 1) : 0; };
-Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;
-  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1, lvlTarget: nextLevel(t) }), steps); };
+Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; return forBrew(t, () => { const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;
+  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1, lvlTarget: nextLevel(t) }), steps); }); };
 /* bait is a help and never a need: it is topped up, and with none to be had the fishing goes on without */
 Q.supplyBait = id => { const a = Q.act; return !!a && a.kind === 'fish' && !a.fetch && !!Q.supplyOut(a, [each({ [id]: 1 }, goes(a))]); };
 
@@ -159,7 +175,8 @@ Q.refeed = () => { const m = foe(), a = Q.act; if (!m || m.raid || !S().settings
 /* ---------- telling the player ---------- */
 Q.tripLines = t => !t ? [] : [
   ...Object.entries(t.bought || {}).map(([id, b]) => `Bought ${Q.fmt(b.n)} ${nm(id)} for ${Q.fmt(b.cost)} coins.`),
-  ...Object.entries(t.fetched || {}).map(([id, f]) => `Ran out of ${nm(id)}${f.times > 2 ? ` ${f.times} times` : f.times > 1 ? ' twice' : ''} and ${f.verb} ${Q.fmt(f.n)} more.`)];
+  ...Object.entries(t.fetched || {}).map(([id, f]) => `Ran out of ${nm(id)}${f.times > 2 ? ` ${f.times} times` : f.times > 1 ? ' twice' : ''} and ${f.verb} ${Q.fmt(f.n)} more.`),
+  ...(t.capped ? ['Stopped buying at a tenth of your coins.'] : [])];
 /* back at a game left open: one note in the bell says what was spent and fetched */
 Q.tripTick = () => { if (!trip || Q.sim.on || Q.unattended?.()) return; const lines = Q.tripLines(trip); trip = null;
   if (lines.length) Q.notify({ kind: 'info', key: 'restock', icon: 'bag', col: '#e5b04a', title: 'While you weren’t looking', text: lines.join(' '), sound: false }); };

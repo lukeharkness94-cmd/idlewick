@@ -32,10 +32,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 ## Open work
 
 **The five-stage plan from the 26 Dec review** (approved 26 Dec; nothing is pushed without the owner's word). Stage 1, walk-away play and
-honest numbers, stage 2, everyday screens, and stage 3, fish and motion, are built. Still to come:
+honest numbers, stage 2, everyday screens, stage 3, fish and motion, and stage 4, crops bought for brewing, are built. Still to come:
 
-- **4 Herbalism supply**: with nobody at the screen, buy crops already grown at a mark-up ("Buy while away"). Show the simulated price and
-  spending limit before building it. The recorded 93 hours to 99 left out growing the crops.
 - **5 Opening**: "New item discovered" and Field guide entries go to the bell only, always; the bell must make it much more obvious that
   something landed (owner: "I don't want a load of stuff to be missed"), so show mock-ups first. Then short first goes at Smithing,
   Crafting, Thieving and Magic.

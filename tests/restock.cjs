@@ -47,6 +47,22 @@ check('the switch turns it off, and a forecast never shops', () => {
   hero({ fishing: 10, cooking: 10 }, 500, { raw_shrimp: 5 }); Q.startAct('recipe', 'cook_shrimp'); Q.forecasting = true; try { assert.equal(Q.supplyOut(Q.act), ''); assert.equal(Q.supplyStart({ kind: 'recipe', id: 'cook_shrimp' }), false); } finally { Q.forecasting = false; } });
 check('with someone at the screen nothing is bought or fetched', () => {
   hero({ fishing: 10, cooking: 10 }, 500, { raw_shrimp: 2 }); const u = Q.unattended; Q.unattended = () => !!Q.sim.on; try { Q.startAct('recipe', 'cook_shrimp'); Q.advanceTime(60000); assert.equal(Q.act, null); assert.equal(Q.S.coins, 500); assert.match(Q.S.lastPlannedStop, /Out of raw shrimp/); } finally { Q.unattended = u; } });
+check('a brew left alone buys crops the hero has grown, at three times their worth, within the tenth', () => {
+  const inv = { crop_goldleaf: 2, ore_moonstone: 3000 }, set = grown => { const S = hero({ herbalism: 60, farming: 60 }, 3e6, inv); S.farm.plots = []; S.mast = grown ? { 'crop:goldleaf': 5 } : {}; assert.ok(Q.startAct('recipe', 'brew_prospector_draught')); return S; };
+  let S = set(false); let r = gone(1); assert.ok(!r.trip.bought.crop_goldleaf, 'never grown, never sold'); assert.match(r.stops[0].reason, /Out of goldleaf/);
+  S = set(true); const x0 = S.xp.herbalism; r = gone(1); const b = r.trip.bought.crop_goldleaf; assert.ok(b.n > 0); assert.equal(b.cost, b.n * Math.ceil(D.ITEMS.crop_goldleaf.val * 3)); assert.ok(b.cost <= 3e5); assert.equal(r.stops.length, 0, JSON.stringify(r.stops));
+  assert.ok(worked(r, /^Making/) > 59, 'brewed the whole hour'); const away = S.xp.herbalism - x0;
+  /* the same hour at the screen, with the crops already in the pack */
+  S = set(true); S.inv.crop_goldleaf = 1e4; const x1 = S.xp.herbalism; const u = Q.unattended; Q.unattended = () => false; try { for (let t = 0; t < 36000; t++) Q.advanceTime(100, 100, Q.act.progress || 0); } finally { Q.unattended = u; } const live = S.xp.herbalism - x1;
+  assert.ok(Math.abs(away - live) / live < .08, `away ${away}, at the screen ${live}`);
+  S = set(true); S.coins = 5000; r = gone(2); assert.ok(spent(r.trip) <= 500); assert.equal(r.trip.capped, true); assert.match(Q.tripLines(r.trip).join(' '), /Stopped buying at a tenth of your coins/); });
+check('crops are bought for brews only, never at the screen, in a forecast or for more than they fetch', () => {
+  const set = () => { const S = hero({ herbalism: 60, farming: 60, cooking: 60 }, 1e6, { crop_goldleaf: 2, ore_moonstone: 99 }); S.farm.plots = []; S.mast = Object.fromEntries(D.CROPS.map(c => ['crop:' + c.id, 5])); return S; };
+  set(); const u = Q.unattended; Q.unattended = () => false; try { Q.startAct('recipe', 'brew_prospector_draught'); Q.advanceTime(60000); assert.equal(Q.act, null); assert.equal(Q.S.coins, 1e6); } finally { Q.unattended = u; }
+  const dish = Object.values(D.RECIPES).find(r => r.skill === 'cooking' && !r.once && r.lvl <= 60 && r.in.crop_potato && Object.keys(r.in).length === 1); assert.ok(dish);
+  set(); Object.assign(Q.S.inv, dish.in); assert.ok(Q.startAct('recipe', dish.id), dish.id); let r = gone(1); assert.ok(!r.trip || !r.trip.bought.crop_potato, 'cooking buys none');
+  for (const c of D.CROPS) { assert.ok(!Object.values(D.SHOPS).some(l => l.includes('crop_' + c.id)), c.id + ' is on no shelf'); assert.ok(Q.cropPrice('crop_' + c.id) > Q.sellPrice('crop_' + c.id)); }
+  for (const x of Object.values(D.RECIPES).filter(x => x.skill === 'herbalism' && Object.keys(x.in).some(k => Q.cropPrice(k)))) { const cost = Object.entries(x.in).reduce((n, [k, q]) => n + (Q.cropPrice(k) || Q.sellPrice(k)) * q, 0), pay = Object.entries(x.out).reduce((n, [k, q]) => n + Q.sellPrice(k) * q, 0); assert.ok(cost > pay, x.id + ' sells for more than its bought crops'); } });
 check('with something waiting in the queue, running out ends an open-ended task', () => {
   hero({ fishing: 10, cooking: 10, woodcutting: 10 }, 500, { raw_shrimp: 5 }); Q.startAct('recipe', 'cook_shrimp'); Q.S.queue = [{ kind: 'wood', id: 'normal', rule: 'none', pace: 'steady' }]; let r = gone(2);
   assert.equal(Object.keys(r.trip.fetched).length, 0); assert.equal(Q.act.kind, 'wood');

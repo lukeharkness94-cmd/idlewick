@@ -8847,7 +8847,7 @@ DQ.techDone = () => false;
 DQ.beastActive = () => null;
 DQ.raidsOpen = () => false; DQ.raidBells = () => [];
 DQ.supplyOut = () => ''; DQ.supplyStart = () => false; DQ.supplyBait = () => false; DQ.buyFood = () => false; DQ.refeed = () => false;
-DQ.fetchTick = () => {}; DQ.tripTick = () => {}; DQ.newTrip = () => null; DQ.tripLines = () => [];
+DQ.fetchTick = () => {}; DQ.tripTick = () => {}; DQ.newTrip = () => null; DQ.tripLines = () => []; DQ.cropPrice = () => 0;
 DQ.hearthPlace = () => {};
 DQ.townSpecAsk = () => '';
 DQ.orderCoins = o => (o && o.coins) || 0;
@@ -26307,7 +26307,8 @@ UI.needTile=(id,n,o={})=>{
  const tip=coins?`${name}: ${fmt(have)} / ${fmt(n)}`:`${name}: ${fmt(have)} / ${fmt(n)}${source?.label?', '+source.label:''}`;
  const held=o.live&&!coins?`<b data-b="count:${id}">${count(have)}</b>`:count(have);
  const reach=coins||o.noRoute||!DQ.sourceReach?null:DQ.sourceReach(id);
- const line=coins?tip:reach?`${name}: ${fmt(have)} / ${fmt(n)}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}`:tip;
+ const away=!coins&&UI.view==='herbalism'&&DQ.S.settings.autoRestock!==false?DQ.cropPrice(id):0;
+ const line=coins?tip:reach?`${name}: ${fmt(have)} / ${fmt(n)}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}${away?` If you run out while you’re away, you buy more at ${fmt(away)} coins each.`:''}`:tip;
  const inner=`<span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>`;
  const cls=`need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}`;
  if(reach&&reach.ok)return `<button type="button" class="${cls} nt-go" data-do="route" data-a="${id}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</button>`;
@@ -26564,7 +26565,7 @@ UI.V.settings = () => {
       <div><div class="k" style="margin-bottom:6px">Task sounds</div><div class="seg">${[['off', 'Off'], ['calm', 'Calm'], ['varied', 'Varied']].map(([k, n]) => `<button class="${s.taskSounds === k ? 'on' : ''}" data-do="tasksound" data-a="${k}">${n}</button>`).join('')}</div><small class="dim">How often finished tasks make a sound.</small></div></div></section>
     <section class="panel"><div class="phead"><h2>Interface</h2></div><div class="stack">${tog('notify', 'Important alerts')}${tog('unlockReveals', 'Full-screen moments for new systems', 'They’re always in the bell as well.')}${tog('tips', 'Tooltips')}${tog('reduceFx', 'Reduce effects', 'Turns off click ripples, particles and bouncy animations')}
       <label class="nameedit"><span class="k">Hero name</span><input id="heroname" data-in="name" maxlength="20" value="${esc(S().name)}"></label></div></section>
-    <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock while you’re away', 'When work runs out of something, you buy more from any town you’ve reached, for a tenth of your coins at most. If it isn’t sold, you go and get a batch yourself, then carry on.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
+    <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock while you’re away', 'When work runs out of something, you buy more from any town you’ve reached, for a tenth of your coins at most. If it isn’t sold, you go and get a batch yourself, then carry on. Brews also buy crops you’ve grown before, at three times what they sell for.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
     <section class="panel"><div class="phead"><h2>Save data</h2><small class="mono">Autosaves every 10s</small></div><div class="stack"><div class="btnrow wrap"><button class="btn" data-do="export">${ico('save')}Export save</button><button class="btn" data-do="import">Import save</button><button class="btn" data-do="savenow">Save now</button></div>
       <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>
     <section class="panel"><div class="phead"><h2>Shortcuts</h2></div><dl class="keys">${[['Space', 'Stop or resume your task'], ['M', 'Mute or unmute'], ['1 – 9, 0', 'Home, Fishing … Combat'], ['T', 'Map'], ['S', 'Shop'], ['Q', 'Quests'], ['F', 'Farm'], ['H', 'Cottage'], ['C', 'Backpack'], ['B', 'Bank'], ['Esc', 'Close dialogs']].map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl></section>
@@ -72828,6 +72829,7 @@ const R = D.RESTOCK = {
   minutes: 10,
   least: 10, most: 200,
   fetchMinutes: 45,
+  crop: 3,
   meals: 10,
   bite: .08
 };
@@ -72840,7 +72842,10 @@ Q.newTrip = () => ({ left: Math.floor((S().coins || 0) * R.share), bought: {}, f
 let trip = null;
 const purse = () => Q.sim.on ? Q.sim.trip || (Q.sim.trip = Q.newTrip()) : Q.unattended?.() ? trip || (trip = Q.newTrip()) : Q.newTrip();
 const plain = id => { const it = D.ITEMS[id]; return !!it && !it.unique && !['gear', 'tool', 'ammo', 'relic'].includes(it.type); };
-const seller = id => { if (!plain(id) || Q.shopBuyLock(id) || Object.keys(Q.shopMaterialCost?.(id) || {}).length) return null;
+Q.cropPrice = id => { const c = /^crop_/.test(id) && D.CROP[id.slice(5)]; return c && Q.mastCount('crop', c.id) > 0 ? Math.ceil(D.ITEMS[id].val * R.crop) : 0; };
+let brewing = false;
+const seller = id => { const grown = brewing && Q.cropPrice(id); if (grown) return { price: grown };
+  if (!plain(id) || Q.shopBuyLock(id) || Object.keys(Q.shopMaterialCost?.(id) || {}).length) return null;
   let best = null; const here = S().town;
   for (const t of Object.keys(D.SHOPS)) { if (!Q.townUnlocked(t) || !D.SHOPS[t].includes(id)) continue;
     let price; S().town = t; try { price = Q.buyPrice(id); } finally { S().town = here; }
@@ -72928,16 +72933,21 @@ Q.supplyOut = (a, alts) => { if (!a || a !== Q.act) return '';
   if (a.fetch) { settle(a.fetch); next(a.fetch); return 'away'; }
   if (!away() || !wantsMore(a)) return '';
   alts = alts || NEEDS[a.kind]?.(a); if (!alts || !alts.length) return '';
-  if (buyFor(alts)) return a.kind !== 'recipe' || Q.canMake(D.RECIPES[a.id]) ? 'bought' : '';
-  const steps = tripFor(alts); if (!steps || !steps.length) return '';
-  return setOut(snap(a), steps) ? 'away' : 'bought'; };
+  return forBrew(a, () => {
+    if (buyFor(alts)) return a.kind !== 'recipe' || Q.canMake(D.RECIPES[a.id]) ? 'bought' : '';
+    const steps = tripFor(alts); if (!steps || !steps.length) { tooDear(a); return ''; }
+    return setOut(snap(a), steps) ? 'away' : 'bought'; }); };
+const isBrew = t => t.kind === 'recipe' && D.RECIPES[t.id]?.skill === 'herbalism';
+const forBrew = (t, fn) => { brewing = isBrew(t) && away(); try { return fn(); } finally { brewing = false; } };
+const tooDear = a => { if (!brewing) return; const p = purse(), r = Q.recipeIn(D.RECIPES[a.id]);
+  if (Object.entries(r).some(([id, n]) => Q.have(id) < n && Q.cropPrice(id) * n > p.left)) p.capped = true; };
 const onlyShort = t => { if (t.kind === 'recipe') { const r = D.RECIPES[t.id]; return !!r && canWork(r) && !Q.canMake(r); }
   if (t.kind === 'alch') { const a = Q.alchSpell?.(); return !!a && Q.have(t.id) >= Q.alchNeed(t.id) && Q.have('rune') < a.runes; }
   const why = Q.KIND_EXT[t.kind]?.check?.(t.id); if (!why) return false;
   return t.kind === 'hunt' ? why === Q.huntKitNeed(t.id) : t.kind === 'capture' ? why === Q.captureNeed(t.id) && !/Beastmastery/.test(why) : false; };
 const nextLevel = t => { const sk = Q.actSkill(t); return sk ? Math.min(99, Q.lvl(sk) + 1) : 0; };
-Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;
-  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1, lvlTarget: nextLevel(t) }), steps); };
+Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; return forBrew(t, () => { const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;
+  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1, lvlTarget: nextLevel(t) }), steps); }); };
 Q.supplyBait = id => { const a = Q.act; return !!a && a.kind === 'fish' && !a.fetch && !!Q.supplyOut(a, [each({ [id]: 1 }, goes(a))]); };
 
 const special = m => !!(m.boss || m.mini || m.tower || m.champ);
@@ -72950,7 +72960,8 @@ Q.refeed = () => { const m = foe(), a = Q.act; if (!m || m.raid || !S().settings
 
 Q.tripLines = t => !t ? [] : [
   ...Object.entries(t.bought || {}).map(([id, b]) => `Bought ${Q.fmt(b.n)} ${nm(id)} for ${Q.fmt(b.cost)} coins.`),
-  ...Object.entries(t.fetched || {}).map(([id, f]) => `Ran out of ${nm(id)}${f.times > 2 ? ` ${f.times} times` : f.times > 1 ? ' twice' : ''} and ${f.verb} ${Q.fmt(f.n)} more.`)];
+  ...Object.entries(t.fetched || {}).map(([id, f]) => `Ran out of ${nm(id)}${f.times > 2 ? ` ${f.times} times` : f.times > 1 ? ' twice' : ''} and ${f.verb} ${Q.fmt(f.n)} more.`),
+  ...(t.capped ? ['Stopped buying at a tenth of your coins.'] : [])];
 Q.tripTick = () => { if (!trip || Q.sim.on || Q.unattended?.()) return; const lines = Q.tripLines(trip); trip = null;
   if (lines.length) Q.notify({ kind: 'info', key: 'restock', icon: 'bag', col: '#e5b04a', title: 'While you weren’t looking', text: lines.join(' '), sound: false }); };
 (Q.saveChecks = Q.saveChecks || []).push(s => { const f = s.act && s.act.fetch; if (!f) return; const known = x => !!x && !!D.ITEMS[x.item] && (x.kind === 'recipe' ? !!D.RECIPES[x.id] : !!D.NODE[x.kind + ':' + x.id]);

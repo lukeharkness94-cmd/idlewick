@@ -347,3 +347,31 @@ What Mucklefen's and Smeltham's quests are worth, as a share of the XP their gat
 
 - A page you had left was never let go: about 6 MB a visit, so an evening's play could reach several gigabytes. `tests/page-memory.cjs`.
 - A tooltip whose button changed in the 150 ms before it was due threw an error. Nothing showed on screen.
+
+## Crops bought for brewing (26 December, review stage 4)
+
+Every brew takes crops, so the 93 hours to 99 above are bench time only: eight plots replanted without a break would take about 1,800 hours
+to grow what they use. From now on a brew that runs dry with nobody at the screen buys crops the hero has grown before
+(`js/restock.js`, `Q.cropPrice`), inside the tenth of the coins held on leaving that restocking already had.
+
+A model of the check-in player: the coins they hold come from the first table, one eight-hour absence a day goes on Herbalism, the brew
+is whichever pays most XP for the coins, fetching the other ingredient takes three quarters as long again as brewing, and XP and speed
+bonuses are the ones measured on the real engine. Days until each level:
+
+| Crops cost | Limit | 40 | 60 | 80 | 99 | Coins spent |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2 times their selling price | a tenth | 10 | 19 | 27 | 37 | 18M |
+| **3 times** | **a tenth** | **11** | **20** | **28** | **39** | **23M** |
+| 3 times | a quarter | 9 | 18 | 26 | 37 | 28M |
+| 5 times | a tenth | 13 | 21 | 30 | 44 | 34M |
+
+- **Three times** is about half as much again as the seeds cost, so growing your own stays the cheaper way.
+- **The tenth is enough.** A quarter saves two days in 39. On the real engine, an eight-hour night buys 10 to 25 minutes of the best brew
+  below about level 70, and one and a half to three hours from 80 on.
+- The bench is busy for about 130 hours on that road, against the 93 above, mostly because cheaper brews are often the better buy.
+- It goes on asking for coins after hour 135, when the first table's players have nothing left to buy.
+- No brew sells for what its bought crops cost, so there is nothing to earn by it, and an hour away on bought crops pays the same XP as an
+  hour at the screen with the crops already in the pack (`tests/restock.cjs`).
+
+What it can't say: how a player shares their nights between skills. Somebody who gives Herbalism one night in three takes about three times
+as many days.
