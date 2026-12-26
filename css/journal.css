@@ -83,7 +83,7 @@
 :root .topnav{background:transparent!important;box-shadow:none!important}
 :root .topnav .tnav{height:46px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
 :root .topnav .tnav.on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
-:root.lw-1800 .topnav .tnav{padding-inline:var(--sp-2)!important}
+:root.lw-1800 .topnav .tnav{padding-inline:6px!important}
 :root.lw-1300 .topnav .tnav{padding-inline:var(--sp-1)!important}
 :root #combatnav{display:flex!important;flex-direction:column!important;gap:2px!important}
 :root #combatnav .cg-tiles{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;padding-left:16px!important}
@@ -778,4 +778,19 @@ html:not(.lw-1600):root:root #view .lr-recipes .activity-stage>.activity-caption
 :root .op-title .logo h1{color:#f6f6f3!important}
 :root .op-talk .story-para{margin:0 0 8px!important}
 :root .op-talk .story-conversation .story-controls{grid-column:2!important;justify-content:flex-end!important;min-height:0!important;margin-top:6px!important}
+/* The bell with something unread in it (owner, 26 Dec 2026: "make it more obvious when something goes to the
+   notification bell"; js/bell_tag.js): a gold tag with the newest thing's picture and "3 new", until it is opened */
+:root:root:root #hud .bellb{--tag:168px;width:46px!important;justify-content:center;margin-left:calc(var(--tag) - 46px)!important}
+html.lw-1800:root:root #hud .bellb{--tag:80px}
+:root:root:root #hud .iconb.bellb.lit{margin-left:0!important;width:var(--tag)!important;justify-content:center!important;display:inline-flex!important;align-items:center!important;gap:8px!important;height:44px!important;padding:6px 10px!important;border-radius:8px!important;background:var(--go)!important;color:var(--go-ink,#22262b)!important}
+:root:root:root #hud .iconb.bellb.lit:hover{filter:brightness(1.06)}
+:root:root:root #hud .bellb .bell-pic{display:inline-grid;place-items:center;width:32px;height:32px;flex:none}
+:root:root:root #hud .bellb .bell-pic[hidden]{display:none}
+:root:root:root #hud .bellb .bell-pic img{display:block;max-width:32px;max-height:32px;padding:0!important}
+:root:root:root #hud .bellb .belldot:not([hidden]){position:static!important;display:inline!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;color:inherit!important;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) 'Rubik',sans-serif!important;white-space:nowrap}
+html.lw-1800:root:root #hud .iconb.bellb.lit{padding:6px 4px!important;gap:6px!important}
+html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb .belldot span{display:none}
+:root:root:root #hud .bellb .belldot span{font:inherit!important}
+.bell-list .bell-h{margin:4px 0 0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) 'Rubik',sans-serif}
+.bell-list .bell-h:not(:first-child){margin-top:10px}
 }

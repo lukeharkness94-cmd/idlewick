@@ -103,7 +103,7 @@ const homeGlance = () => {
   ${place ? `<span>${esc(place.label)} <b>${place.have} / ${place.need}</b></span><progress value="${place.have}" max="${place.need}" aria-label="${esc(place.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(', ')}</span>` : ''}` : ''}
-  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
+  <div class="btnrow">${show ? button : ''}${next.skip ? `<button class="btn sm" data-do="tasteskip" data-a="${esc(next.skip)}" data-tip="text:Carry on training. You won’t be asked to try this one again.">Skip this</button>` : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
   ${late.length ? lateCards(late.filter(g => g.id !== next.late).slice(0, 3)) : ''}
   ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>

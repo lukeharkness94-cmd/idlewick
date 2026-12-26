@@ -187,7 +187,10 @@ DQ.NOTE_TIERS = [
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:|race:|wreck:)/),
-  T_(TOAST, /^(discovery:|chart:|safebp:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
+  /* a first find of an ordinary item and every Field guide entry: the bell only, always (owner, 26 Dec 2026: "Bell
+     only"); the bell shows what is in it until it is opened (js/bell_tag.js) */
+  T_(LOG, /^(discovery:|research:|beast:|mast:)/),
+  T_(TOAST, /^(chart:|safebp:|depthrare:|dpcross:|recipe:|tech:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   /* log: the bell keeps them */
   T_(LOG, /^lvlq:/),
@@ -256,21 +259,30 @@ DQ.markNoticesRead = page => {
 /* The bell keeps its newest 50 notes in the save (owner, 5 Dec 2026) as plain data (DQ.bellRecord: text, kind, key,
    time), so the history survives a reload; a restored note's button is worked out again from its key. Simulations
    never reach here and forecasts never write it. */
+/* unread: it went quietly to the bell and nothing else on screen said so. An ordinary level shows on the rail's bar and a
+   stopped task on the Now card, so they are kept without lighting the bell (owner, 26 Dec 2026: "I don't want a load of
+   stuff to be missed": the count is only of things you could miss). */
+const shownElsewhere = o => quietLevel(o) || o.key === 'stopped' || /^lvlq:/.test(o.key || '');
+const fresh = e => { if (e.fresh) return; e.fresh = true; DQ.unreadNotes++; DQ.emit && DQ.emit('bell', e.o); };
+/* opened: everything in it has been seen. The time is saved, so what is unread stays unread through a reload. */
+DQ.readBell = () => { for (const e of DQ.noteLog) e.fresh = false; DQ.unreadNotes = 0; if (DQ.S && !DQ.forecasting) DQ.S.bellSeen = Date.now(); };
 const logNote = o => {
   const silent = DQ.noteTier(o) === LOG, t = Date.now();
   let rec = null;
   if (!DQ.forecasting && DQ.S) { rec = DQ.bellRecord(o, t, silent); if (rec) { const B = Array.isArray(DQ.S.bell) ? DQ.S.bell : (DQ.S.bell = []); B.unshift(rec); if (B.length > DQ.BELL_CAP) B.length = DQ.BELL_CAP; } }
-  DQ.noteLog.unshift({ t, o, silent, rec });
+  const e = { t, o, silent, rec }; DQ.noteLog.unshift(e);
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
-  if (silent) DQ.unreadNotes++;
+  if (silent && !shownElsewhere(o)) fresh(e);
 };
 /* went quietly to the bell because of what was on screen (a fight, a hidden window, a full queue): this session's bell
    shows it quiet, but the save keeps only the note's own tier, so the save never depends on the presentation */
-const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (!seen) DQ.unreadNotes++; } };
+const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (!seen) fresh(e); } };
 /* after a load or an import: the bell shows the hero's saved history */
 DQ.restoreBell = () => {
   DQ.noteLog.length = 0; DQ.unreadNotes = 0;
   for (const rec of (DQ.S && Array.isArray(DQ.S.bell) ? DQ.S.bell : [])) DQ.noteLog.push({ t: rec.t, o: { kind: rec.kind, key: rec.key, icon: rec.icon, col: rec.col || undefined, title: rec.title, text: rec.text }, silent: rec.silent, rec });
+  const seen = DQ.S && Number.isFinite(DQ.S.bellSeen) ? DQ.S.bellSeen : Infinity;
+  for (const e of DQ.noteLog) if (e.silent && e.t > seen && !shownElsewhere(e.o)) { e.fresh = true; DQ.unreadNotes++; }
 };
 { const load0 = DQ.load, import0 = DQ.importSave;
   if (load0) DQ.load = (...a) => { const ok = load0(...a); if (ok) DQ.restoreBell(); return ok; };
@@ -459,8 +471,12 @@ const trunc = (t, n) => { t = String(t || '').replace(/<[^>]+>/g, ''); return t.
 /* The bell keeps routine information; actionable alerts appear in context. */
 const ago = t => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 DQ.openBell = () => {
-  DQ.unreadNotes = 0; const L = DQ.noteLog; /* the full history: urgent notes too (owner, 7 Dec 2026) */
-  const body = L.length ? `<div class="bell-list">${L.map((e, i) => { const o = e.o, a = inferActions(o)[0]; return `<div class="bell-row ${e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Nothing to write down yet.', 'Your news and finds are listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Your news and finds are listed here.</p>');
+  const L = DQ.noteLog; /* the full history: urgent notes too (owner, 7 Dec 2026) */
+  /* what is new since it was last opened comes first, under its own heading */
+  const news = L.filter(e => e.fresh), order = news.length ? [...news, ...L.filter(e => !e.fresh)] : L;
+  const head = (e, j) => !news.length ? '' : j === 0 ? `<h3 class="bell-h">New since you last looked (${news.length})</h3>` : j === news.length ? '<h3 class="bell-h">Earlier</h3>' : '';
+  const body = L.length ? `<div class="bell-list">${order.map((e, j) => { const o = e.o, i = L.indexOf(e), a = inferActions(o)[0]; return `${head(e, j)}<div class="bell-row ${e.fresh ? 'fresh' : e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.bellPic && DQ.bellPic(o) ? DQ.bellPic(o) : DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Nothing to write down yet.', 'Your news and finds are listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Your news and finds are listed here.</p>');
+  DQ.readBell();
   DQ.modal({ title: 'Recent activity', wide: true, body, actions: [{ label: 'Close', primary: true }] });
   /* the rows cascade in like a dropdown's options (owner, 18 Dec 2026; css/hearthside.css), all in by 0.12 s */
   { const list = document.querySelector('.bell-list'); if (list) { list.querySelectorAll('.bell-row').forEach((r, i) => r.style.setProperty('--dd-delay', Math.min(i * 20, 120) + 'ms')); list.classList.add('lw-dd-anim'); } }
@@ -495,7 +511,8 @@ function inferActions(o) {
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
   if (k === 'bond') return [{ label: 'Open Beastmastery', fn: go('beastmastery') }];
   if (k.startsWith('folk:')) return [{ label: 'Open People', fn: go('people') }];
-  if (k.startsWith('beast:')) return [{ label: 'Open Field guide', fn: go('bestiary') }];
+  if (/^(beast|research):/.test(k)) { const id = k.split(':')[1]; return [{ label: 'Open the page', fn: () => D.MON[id] && DQ.ui.openGuide ? DQ.ui.openGuide(id) : DQ.go('bestiary') }]; }
+  if (k.startsWith('mast:')) { const [, kind, ...id] = k.split(':'); return [{ label: 'Open the page', fn: () => DQ.openMast ? DQ.openMast(kind, id.join(':')) : DQ.go('bestiary') }]; }
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];

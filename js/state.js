@@ -53,7 +53,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
        n is the total (Slayer I-III), by the per-creature count (Legend Hunter); the ordinary kill counts are untouched */
     fairKills: { n: 0, by: {} },
     /* the bell's history (owner, 5 Dec 2026): the newest 50 notes as plain data, newest first (js/fx.js) */
-    bell: [],
+    bell: [], bellSeen: Date.now(),  tasteSkip: {},
   };
 };
 { let cur = DQ.newState(); Object.defineProperty(DQ, 'S', { get: () => cur, set: v => { cur = v; if (DQ.xpAliases) DQ.xpAliases(v); }, configurable: true, enumerable: true }); }
@@ -226,8 +226,9 @@ function cleanFairKills(st) {
   for (const [id, k] of Object.entries(record(f.by) ? f.by : {})) if (D.MON[id] && Number.isFinite(k) && k > 0) by[id] = Math.floor(k);
   st.fairKills = { n: Number.isFinite(f.n) && f.n > 0 ? Math.floor(f.n) : 0, by };
 }
-/* the bell keeps plain words only: no functions or markup, newest 50 */
-DQ.BELL_CAP = 50;
+/* the bell keeps plain words only: no functions or markup, newest 100 (50 until 26 Dec 2026, when first finds
+   and Field guide entries became the bell's alone) */
+DQ.BELL_CAP = 100;
 DQ.bellRecord = (o, t, silent) => {
   const str = (v, n) => typeof v === 'string' ? v.replace(/<[^>]*>/g, '').slice(0, n) : '';
   const r = { t: Number.isFinite(t) && t > 0 ? t : Date.now(), kind: str(o.kind, 24), key: str(o.key, 80), icon: str(o.icon, 40), col: /^#[0-9a-f]{3,8}$/i.test(o.col || '') ? o.col : '', title: str(o.title, 160), text: str(o.text, 400), silent: !!silent };

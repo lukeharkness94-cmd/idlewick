@@ -32,11 +32,10 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 ## Open work
 
 **The five-stage plan from the 26 Dec review** (approved 26 Dec; nothing is pushed without the owner's word). Stage 1, walk-away play and
-honest numbers, stage 2, everyday screens, stage 3, fish and motion, and stage 4, crops bought for brewing, are built. Still to come:
-
-- **5 Opening**: "New item discovered" and Field guide entries go to the bell only, always; the bell must make it much more obvious that
-  something landed (owner: "I don't want a load of stuff to be missed"), so show mock-ups first. Then short first goes at Smithing,
-  Crafting, Thieving and Magic.
+honest numbers, stage 2, everyday screens, stage 3, fish and motion, stage 4, crops bought for brewing, and stage 5, the opening (first
+finds and Field guide entries in the bell, a bell that shows what is in it, first goes at Magic, Thieving, Crafting and Smithing before
+Old Tusk), are all built. In a two-hour play, notes at the side fell from about 260 to 113. Stages 4 and 5 were built on the owner's "use your recommended suggestions" while they were away, so the
+choices in them are theirs to change: the price of crops (three times their worth), the look of the bell, and which first goes.
 
 Waiting on the owner's view once they've played it, none of it blocking:
 

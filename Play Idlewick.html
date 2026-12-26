@@ -678,7 +678,7 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root .topnav{background:transparent!important;box-shadow:none!important}
 :root .topnav .tnav{height:46px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
 :root .topnav .tnav.on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
-:root.lw-1800 .topnav .tnav{padding-inline:var(--sp-2)!important}
+:root.lw-1800 .topnav .tnav{padding-inline:6px!important}
 :root.lw-1300 .topnav .tnav{padding-inline:var(--sp-1)!important}
 :root #combatnav{display:flex!important;flex-direction:column!important;gap:2px!important}
 :root #combatnav .cg-tiles{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;padding-left:16px!important}
@@ -1259,6 +1259,19 @@ html:not(.lw-1600):root:root #view .lr-recipes .activity-stage>.activity-caption
 :root .op-title .logo h1{color:#f6f6f3!important}
 :root .op-talk .story-para{margin:0 0 8px!important}
 :root .op-talk .story-conversation .story-controls{grid-column:2!important;justify-content:flex-end!important;min-height:0!important;margin-top:6px!important}
+:root:root:root #hud .bellb{--tag:168px;width:46px!important;justify-content:center;margin-left:calc(var(--tag) - 46px)!important}
+html.lw-1800:root:root #hud .bellb{--tag:80px}
+:root:root:root #hud .iconb.bellb.lit{margin-left:0!important;width:var(--tag)!important;justify-content:center!important;display:inline-flex!important;align-items:center!important;gap:8px!important;height:44px!important;padding:6px 10px!important;border-radius:8px!important;background:var(--go)!important;color:var(--go-ink,#22262b)!important}
+:root:root:root #hud .iconb.bellb.lit:hover{filter:brightness(1.06)}
+:root:root:root #hud .bellb .bell-pic{display:inline-grid;place-items:center;width:32px;height:32px;flex:none}
+:root:root:root #hud .bellb .bell-pic[hidden]{display:none}
+:root:root:root #hud .bellb .bell-pic img{display:block;max-width:32px;max-height:32px;padding:0!important}
+:root:root:root #hud .bellb .belldot:not([hidden]){position:static!important;display:inline!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;color:inherit!important;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) 'Rubik',sans-serif!important;white-space:nowrap}
+html.lw-1800:root:root #hud .iconb.bellb.lit{padding:6px 4px!important;gap:6px!important}
+html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb .belldot span{display:none}
+:root:root:root #hud .bellb .belldot span{font:inherit!important}
+.bell-list .bell-h{margin:4px 0 0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) 'Rubik',sans-serif}
+.bell-list .bell-h:not(:first-child){margin-top:10px}
 }
 </style>
 <style>@font-face {
@@ -20675,7 +20688,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1, drills: {} }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
     ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} },
     fairKills: { n: 0, by: {} },
-    bell: [],
+    bell: [], bellSeen: Date.now(),  tasteSkip: {},
   };
 };
 { let cur = DQ.newState(); Object.defineProperty(DQ, 'S', { get: () => cur, set: v => { cur = v; if (DQ.xpAliases) DQ.xpAliases(v); }, configurable: true, enumerable: true }); }
@@ -20833,7 +20846,7 @@ function cleanFairKills(st) {
   for (const [id, k] of Object.entries(record(f.by) ? f.by : {})) if (D.MON[id] && Number.isFinite(k) && k > 0) by[id] = Math.floor(k);
   st.fairKills = { n: Number.isFinite(f.n) && f.n > 0 ? Math.floor(f.n) : 0, by };
 }
-DQ.BELL_CAP = 50;
+DQ.BELL_CAP = 100;
 DQ.bellRecord = (o, t, silent) => {
   const str = (v, n) => typeof v === 'string' ? v.replace(/<[^>]*>/g, '').slice(0, n) : '';
   const r = { t: Number.isFinite(t) && t > 0 ? t : Date.now(), kind: str(o.kind, 24), key: str(o.key, 80), icon: str(o.icon, 40), col: /^#[0-9a-f]{3,8}$/i.test(o.col || '') ? o.col : '', title: str(o.title, 160), text: str(o.text, 400), silent: !!silent };
@@ -23246,7 +23259,8 @@ DQ.NOTE_TIERS = [
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:|race:|wreck:)/),
-  T_(TOAST, /^(discovery:|chart:|safebp:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
+  T_(LOG, /^(discovery:|research:|beast:|mast:)/),
+  T_(TOAST, /^(chart:|safebp:|depthrare:|dpcross:|recipe:|tech:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   T_(LOG, /^lvlq:/),
   T_(LOG, /^(parcel:|worldaway:|worker-done:|w:|furn:|museum$|rumour:|restock$|lure:|read:|dpbait:|dpline:|herd$|flaskout:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
@@ -23300,18 +23314,23 @@ DQ.markNoticesRead = page => {
   if (DQ.S.noticeBadges) delete DQ.S.noticeBadges[page];
   $$('.note', notesEl).filter(el => el.dataset.page === page && !['unlock','level','adv'].includes(el.dataset.kind)).forEach(dismiss);
 };
+const shownElsewhere = o => quietLevel(o) || o.key === 'stopped' || /^lvlq:/.test(o.key || '');
+const fresh = e => { if (e.fresh) return; e.fresh = true; DQ.unreadNotes++; DQ.emit && DQ.emit('bell', e.o); };
+DQ.readBell = () => { for (const e of DQ.noteLog) e.fresh = false; DQ.unreadNotes = 0; if (DQ.S && !DQ.forecasting) DQ.S.bellSeen = Date.now(); };
 const logNote = o => {
   const silent = DQ.noteTier(o) === LOG, t = Date.now();
   let rec = null;
   if (!DQ.forecasting && DQ.S) { rec = DQ.bellRecord(o, t, silent); if (rec) { const B = Array.isArray(DQ.S.bell) ? DQ.S.bell : (DQ.S.bell = []); B.unshift(rec); if (B.length > DQ.BELL_CAP) B.length = DQ.BELL_CAP; } }
-  DQ.noteLog.unshift({ t, o, silent, rec });
+  const e = { t, o, silent, rec }; DQ.noteLog.unshift(e);
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
-  if (silent) DQ.unreadNotes++;
+  if (silent && !shownElsewhere(o)) fresh(e);
 };
-const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (!seen) DQ.unreadNotes++; } };
+const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (!seen) fresh(e); } };
 DQ.restoreBell = () => {
   DQ.noteLog.length = 0; DQ.unreadNotes = 0;
   for (const rec of (DQ.S && Array.isArray(DQ.S.bell) ? DQ.S.bell : [])) DQ.noteLog.push({ t: rec.t, o: { kind: rec.kind, key: rec.key, icon: rec.icon, col: rec.col || undefined, title: rec.title, text: rec.text }, silent: rec.silent, rec });
+  const seen = DQ.S && Number.isFinite(DQ.S.bellSeen) ? DQ.S.bellSeen : Infinity;
+  for (const e of DQ.noteLog) if (e.silent && e.t > seen && !shownElsewhere(e.o)) { e.fresh = true; DQ.unreadNotes++; }
 };
 { const load0 = DQ.load, import0 = DQ.importSave;
   if (load0) DQ.load = (...a) => { const ok = load0(...a); if (ok) DQ.restoreBell(); return ok; };
@@ -23462,8 +23481,11 @@ function pump() { if (document.hidden || DQ.holdNotes) return; while (queue.leng
 const trunc = (t, n) => { t = String(t || '').replace(/<[^>]+>/g, ''); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
 const ago = t => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 DQ.openBell = () => {
-  DQ.unreadNotes = 0; const L = DQ.noteLog;
-  const body = L.length ? `<div class="bell-list">${L.map((e, i) => { const o = e.o, a = inferActions(o)[0]; return `<div class="bell-row ${e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Nothing to write down yet.', 'Your news and finds are listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Your news and finds are listed here.</p>');
+  const L = DQ.noteLog;
+  const news = L.filter(e => e.fresh), order = news.length ? [...news, ...L.filter(e => !e.fresh)] : L;
+  const head = (e, j) => !news.length ? '' : j === 0 ? `<h3 class="bell-h">New since you last looked (${news.length})</h3>` : j === news.length ? '<h3 class="bell-h">Earlier</h3>' : '';
+  const body = L.length ? `<div class="bell-list">${order.map((e, j) => { const o = e.o, i = L.indexOf(e), a = inferActions(o)[0]; return `${head(e, j)}<div class="bell-row ${e.fresh ? 'fresh' : e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.bellPic && DQ.bellPic(o) ? DQ.bellPic(o) : DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Nothing to write down yet.', 'Your news and finds are listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Your news and finds are listed here.</p>');
+  DQ.readBell();
   DQ.modal({ title: 'Recent activity', wide: true, body, actions: [{ label: 'Close', primary: true }] });
   { const list = document.querySelector('.bell-list'); if (list) { list.querySelectorAll('.bell-row').forEach((r, i) => r.style.setProperty('--dd-delay', Math.min(i * 20, 120) + 'ms')); list.classList.add('lw-dd-anim'); } }
   $$('.bell-row .btn').forEach(b => b.onclick = () => { const e = L[+b.dataset.i], a = e && inferActions(e.o)[0]; DQ.closeModal(); a && a.fn && a.fn(); });
@@ -23496,7 +23518,8 @@ function inferActions(o) {
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
   if (k === 'bond') return [{ label: 'Open Beastmastery', fn: go('beastmastery') }];
   if (k.startsWith('folk:')) return [{ label: 'Open People', fn: go('people') }];
-  if (k.startsWith('beast:')) return [{ label: 'Open Field guide', fn: go('bestiary') }];
+  if (/^(beast|research):/.test(k)) { const id = k.split(':')[1]; return [{ label: 'Open the page', fn: () => D.MON[id] && DQ.ui.openGuide ? DQ.ui.openGuide(id) : DQ.go('bestiary') }]; }
+  if (k.startsWith('mast:')) { const [, kind, ...id] = k.split(':'); return [{ label: 'Open the page', fn: () => DQ.openMast ? DQ.openMast(kind, id.join(':')) : DQ.go('bestiary') }]; }
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];
@@ -23757,7 +23780,7 @@ DQ.grant = (id, n = 1) => {
   const it = D.ITEMS[id], seen = S().seen.items || (S().seen.items = {});
   if (!Object.keys(seen).length) Object.keys({ ...S().inv, ...S().bank, ...S().equip }).forEach(k => { if (D.ITEMS[k]) seen[k] = 1; });
   const fresh = !seen[id] && DQ.have(id) === 0; DQ.give(id, n);
-  if (fresh) { seen[id] = 1; if (!DQ.sim.on && !DQ.forecasting) { DQ.sfx('discover'); DQ.notify({ kind: 'discovery', key: 'discovery:' + id, icon: it.ic, col: it.col, title: 'New item discovered', text: it.name, sound: false }); } }
+  if (fresh) { seen[id] = 1; if (!DQ.sim.on && !DQ.forecasting) { DQ.sfx('discover'); DQ.notify({ kind: 'discovery', key: 'discovery:' + id, icon: it.ic, col: it.col, title: `New item: ${it.name}`, text: '', sound: false }); } }
   if (DQ.sim.on) {
     DQ.sim.items[id] = (DQ.sim.items[id] || 0) + n;
     const card = DQ.sim.activeSummary;
@@ -25216,7 +25239,7 @@ DQ.prepAdvice = (monId, fc) => {
   const m = D.MON[monId]; if (!m) return [];
   const out = [], max = DQ.maxHp(), hp = Math.ceil(S().hp), town = S().town, coins = S().coins;
   const owned = id => DQ.have(id) || (S().bank && S().bank[id]);
-  if (!(DQ.act && DQ.act.kind === 'fight') && hp < max * .9) { const per = Math.ceil(max / 50) * (1 + DQ.fx().regen), secs = Math.ceil((max - hp) / per * 3); out.push({ key: 'rest', title: 'Rest to full health first', text: `Health ${hp} / ${max}. You recover about ${secs}s outside combat, for example while fishing or cooking.`, action: 'go', a: 'fishing' }); }
+  if (!(DQ.act && DQ.act.kind === 'fight') && hp < max * .9) { const per = Math.ceil(max / 50) * (1 + DQ.fx().regen), secs = Math.ceil((max - hp) / per * 3); out.push({ key: 'rest', title: 'Rest to full health first', text: `Health ${hp} / ${max}. You recover about ${secs}s outside combat, so catch some food while you wait.`, action: 'go', a: 'fishing' }); }
   const stock = (D.SHOPS[town] || []).filter(id => !DQ.lockedSkillFor(id)), buys = [], who = (m.boss && m.boss.short) || m.name;
   { const L = S().abilities || [], slots = DQ.abilSlots(), style = DQ.weaponStyle();
     const usable = a => DQ.abilUnlocked(a) && (!a.style || a.style === style) && (!a.needShield || S().equip.shield);
@@ -25726,6 +25749,7 @@ DQ.playtestReport = () => {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const STEPS = D.MASTERY_STEPS = [25, 100, 300, 750, 1500];
 const PAST = { Catch: 'caught', Chop: 'chopped', Mine: 'mined', Pick: 'picked', Harvest: 'harvested', Collect: 'collected', Brew: 'brewed', Sail: 'sailed', 'Set traps': 'set traps at', Defeat: 'defeated', Practise: 'practised', Cook: 'cooked', Smith: 'smithed', Craft: 'crafted', Enchant: 'enchanted', Build: 'built', Make: 'made', Smelt: 'smelted' };
+DQ.openMast = (kind, id) => { const r = D.RECIPES[id]; if (kind !== 'recipe' || r) { DQ.ui.guideTopic = kind === 'recipe' ? 'recipe:' + r.skill : kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = id; } DQ.go('bestiary'); };
 const guideFirst = (kind, id) => { const a = { kind, id }, name = DQ.mastName(kind, id) || id;
       const verb = DQ.mastVerb(a.kind, a.id), done = PAST[verb] || (verb.toLowerCase() + 'ed');
       const thing = (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name);
@@ -25733,7 +25757,7 @@ const guideFirst = (kind, id) => { const a = { kind, id }, name = DQ.mastName(ki
       DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'guide', col: '#f3d58a', title: 'Field guide unlocked', name: 'Field guide unlocked', ribbon: 'New feature', keepName: true,
         text: `You’ve ${done} ${thing} ${STEPS[0]} times, which fills your first entry. The field guide keeps count of everything you fight, catch, gather and make, and each entry you fill makes you quicker at it.`,
         detail: { name: thing, art }, sound: false,
-        action: { label: 'See the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
+        action: { label: 'See the page', fn: () => DQ.openMast(a.kind, a.id) } });
 };
 DQ.on && DQ.on('ui', () => { const h = DQ.S?.seen?.guideFirstHeld; if (!h || DQ.S.q.first_steps?.s !== 'done' || DQ.sim?.on || DQ.forecasting) return; delete DQ.S.seen.guideFirstHeld; guideFirst(h.kind, h.id); });
 const YIELD_KINDS = ['fish', 'wood', 'mine', 'recipe', 'crop'];
@@ -25759,7 +25783,7 @@ DQ.mastTick = (a, n = 1) => {
     if (before === 0 && DQ.mastTotal() === after && !S().seen.guideFirst) { S().seen.guideFirst = true;
       if (S().q.first_steps?.s !== 'done') { S().seen.guideFirstHeld = { kind: a.kind, id: a.id }; return; }
       guideFirst(a.kind, a.id); return; }
-    DQ.notify({ kind: 'info', key: 'mast:' + k, icon: 'book', col: '#f3d58a', title: `Field guide: ${name}`, text: `Entry ${after} of ${STEPS.length}, ${DQ.ENTRY_NAMES[after - 1]}: ${DQ.entryPerk(a.kind, after)}.`, sound: false, ttl: 7000, action: { label: 'Open the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
+    DQ.notify({ kind: 'info', key: 'mast:' + k, icon: 'book', col: '#f3d58a', title: `Field guide: ${name}`, text: `Entry ${after} of ${STEPS.length}, ${DQ.ENTRY_NAMES[after - 1]}: ${DQ.entryPerk(a.kind, after)}.`, sound: false, ttl: 7000, action: { label: 'Open the page', fn: () => DQ.openMast(a.kind, a.id) } });
   }
 };
 DQ.ENTRY_NAMES = ['Notes', 'Quicker hands', 'Keen eye', 'Second nature', 'Mastered'];
@@ -29221,7 +29245,7 @@ UI.renderHud = () => {
     <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span>, <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}
     <div class="h-stats"><div class="h-coin" data-tip="text:Coins">${ico('coin')}<b class="mono" data-b="coins"></b></div></div>
-    <div class="h-btns"><button class="iconb bellb" data-do="bell" aria-label="Recent activity" data-tip="text:Recent activity">${ico('bell')}<i class="belldot" data-b="belldot" hidden></i></button><button class="iconb" data-do="go" data-a="settings" aria-label="Settings" data-tip="text:Settings">${ico('gear')}</button><button class="iconb" data-do="mute" aria-label="Mute" aria-pressed="${S().settings.muted ? 'true' : 'false'}" data-tip="text:${S().settings.muted ? 'Unmute (M)' : 'Mute (M)'}">${ico(S().settings.muted ? 'mute' : 'sound')}</button></div>`;
+    <div class="h-btns"><button class="iconb bellb" data-do="bell" aria-label="Recent activity" data-tip="text:Recent activity">${ico('bell')}<span class="bell-pic" aria-hidden="true" hidden></span><i class="belldot" data-b="belldot" hidden></i></button><button class="iconb" data-do="go" data-a="settings" aria-label="Settings" data-tip="text:Settings">${ico('gear')}</button><button class="iconb" data-do="mute" aria-label="Mute" aria-pressed="${S().settings.muted ? 'true' : 'false'}" data-tip="text:${S().settings.muted ? 'Unmute (M)' : 'Mute (M)'}">${ico(S().settings.muted ? 'mute' : 'sound')}</button></div>`;
   UI.markNow(); UI.upd(); UI.collectProg();
 };
 
@@ -30319,7 +30343,7 @@ const bkCard = () => {
 
 UI.homeNotices = () => awayCard() + bkCard();
 
-UI.B.belldot = e => { const n = DQ.unreadNotes || 0; e.hidden = !n; UI.set(e, n > 9 ? '9+' : String(n)); };
+UI.B.belldot = e => { const n = DQ.unreadNotes || 0; e.hidden = !n; UI.set(e, n > 99 ? '99+' : String(n)); };
 Object.assign(UI.DO, { bell: () => DQ.openBell() });
 
 const hours = ms => ms == null || !isFinite(ms) ? 'n/a' : ms < 60000 ? '<1 min' : DQ.fmtTime(ms);
@@ -30878,6 +30902,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
   const forgeLate = DQ.forgeStep(req);
   if (forgeLate) return forgeLate;
   const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false && !autoSets(x)) : [];
+  if (prep[0]?.key === 'rest') return restStep(prep[0]);
   if (prep.length && (prep[0].preparing || prep[0].afford !== false)) return step(prep[0].title, `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}${prep[0].text}`, prep[0].action || 'go', prep[0].a || 'combat');
   const provisions = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).find(x => x.key === 'food') : null;
   if (provisions) return provisionsStep(provisions, f);
@@ -30959,6 +30984,7 @@ DQ.regionNext = () => {
   if (f && f.winRate >= .75) return task(`Challenge ${short}`, `Your odds: about ${Math.round(f.winRate * 100)}% wins with what you have now.`, 'fight', b.id);
   const tip = DQ.prepAdvice?.(b.id, f).find(x => x.action && !x.info && x.actionable !== false && (x.afford !== false || x.preparing) && x.a !== 'combat' && !autoSets(x));
   if (tip?.key === 'food') return provisionsStep(tip);
+  if (tip?.key === 'rest') return restStep(tip);
   if (tip) return step(tip.title, `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}${tip.text}`, tip.action, tip.a);
   const food = DQ.foodStep?.(`Bring enough food to train for ${short}.`);
   return food || train('A bit more practice first. The boss preview shows what counters it, and your max hit.');
@@ -31162,6 +31188,7 @@ const provisionsStep = (tip, f) => {
     ? task(tip.title, text, 'recipe', fish.r.id) : task(`Catch ${D.ITEMS[fish.raw].name.toLowerCase()} for your provisions`, text, 'fish', fish.node.id);
   return recipe ? task(tip.title, text, 'recipe', recipe.id) : task('Catch shrimp for your provisions', text, 'fish', 'shrimp');
 };
+const restStep = tip => task(tip.title, tip.text, 'fish', DQ.bestFishHere()?.node.id || 'shrimp');
 const cookHeal = r => Math.max(0, ...Object.keys(r.out).map(id => D.ITEMS[id]?.heal || 0));
 DQ.bestCookNow = () => Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && DQ.canMake(r) && DQ.recipeDiscovered(r) && DQ.recipeLvlOk(r) && !DQ.recipeGate?.(r) && cookHeal(r) > 0)
   .sort((a, b) => cookHeal(b) - cookHeal(a))[0] || null;
@@ -58104,6 +58131,35 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
 </script>
 <script>
 (() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, SHOWN = 4;
+const RECIPE = id => D.RECIPES[id] && Object.keys(D.RECIPES[id].out || {})[0];
+Q.bellPic = o => { const [a, b, ...rest] = String((o && o.key) || '').split(':'), id = rest.join(':'), item = i => D.ITEMS[i] ? Q.artImage('item', i, 32) : '';
+  if (a === 'discovery' || a === 'depthrare') return item(b);
+  if (a === 'research' || a === 'beast') return D.MON[b] ? Q.artImage('creature', b, 32, '', D.MON[b].name) : '';
+  if (a !== 'mast' || !id) return '';
+  if (b === 'recipe') return item(RECIPE(id)); if (b === 'crop') return item('crop_' + id);
+  const n = D.NODE[b + ':' + id]; if (n && n.item) return item(n.item);
+  return ['animal', 'hunt', 'capture'].includes(b) ? Q.artImage('creature', id, 32) : ''; };
+const unread = () => (Q.noteLog || []).filter(e => e.fresh);
+const plain = t => String(t || '').replace(/<[^>]*>/g, '');
+UI.B.belldot = e => { const n = Q.unreadNotes || 0, b = e.closest('.bellb'); e.hidden = !n; const said = String(n > 99 ? '99+' : n);
+  if (e.dataset.n !== said) { e.dataset.n = said; e.innerHTML = `${said}<span> new</span>`; } if (!b) return;
+  b.classList.toggle('lit', n > 0);
+  const L = n ? unread() : [], top = L[0], at = top ? n + ':' + top.t + ':' + top.o.key : ''; if (b.dataset.at === at) return; b.dataset.at = at;
+  const pic = b.querySelector('.bell-pic'), src = L.find(x => Q.bellPic(x.o)); if (pic) { pic.innerHTML = src ? Q.bellPic(src.o) : ''; pic.hidden = !src; }
+  const names = [...new Set(L.map(x => plain(x.o.title)))], more = names.length - SHOWN;
+  b.dataset.tip = 'text:' + (n ? `New since you last looked: ${names.slice(0, SHOWN).join(', ')}${more > 0 ? ` and ${more} more` : ''}. Click to read.` : 'Recent activity');
+  b.setAttribute('aria-label', n ? `Recent activity, ${n} new` : 'Recent activity'); };
+const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last = -1e9;
+Q.on('bell', () => { if (Q.sim.on || Q.forecasting) return; UI.upd && UI.upd(); const el = document.querySelector('#hud .bellb .ic'), now = performance.now();
+  if (!el || !el.animate || document.hidden || still() || now - last < 1500) return; last = now;
+  el.animate([0, 16, -13, 9, -5, 0].map(d => ({ transform: `rotate(${d}deg)` })), { duration: 600, easing: 'ease-out' }); });
+})();
+
+</script>
+<script>
+(() => {
 const DQ = window.DQ, UI = DQ.ui, A = DQ.pixelArt; if (!A) return;
 const fig = (u, w, h, k, label) => u ? `<figure class="pxs-fig"><img class="pxa" src="${u}" width="${w * k}" height="${h * k}" alt="${label}"><figcaption>${label}<small>${w}×${h} at ${k}×</small></figcaption></figure>` : '';
 const group = (title, body) => `<section class="panel pxs-group"><div class="phead"><h2>${title}</h2></div><div class="pxs-row">${body}</div></section>`;
@@ -64998,7 +65054,7 @@ const homeGlance = () => {
   ${place ? `<span>${esc(place.label)} <b>${place.have} / ${place.need}</b></span><progress value="${place.have}" max="${place.need}" aria-label="${esc(place.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(', ')}</span>` : ''}` : ''}
-  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
+  <div class="btnrow">${show ? button : ''}${next.skip ? `<button class="btn sm" data-do="tasteskip" data-a="${esc(next.skip)}" data-tip="text:Carry on training. You won’t be asked to try this one again.">Skip this</button>` : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
   ${late.length ? lateCards(late.filter(g => g.id !== next.late).slice(0, 3)) : ''}
   ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>
@@ -72715,7 +72771,9 @@ const step = (title, detail, action, a, b, label) => ({ title, detail, action, a
 const task = (title, detail, kind, id) => step(title, detail, 'journeytask', kind, id);
 const known = sk => Q.skillUnlocked(sk) && Q.lvl(sk) >= 3;
 const buy = (title, detail, item, n) => S().coins >= Q.buyPrice(item) * n ? step(title, detail, 'journeysupply', item, String(n)) : null;
-const FIRST = { lap: 'speed:1', laps: 10, hunts: 3, coif: 'craft_leather_coif', coifs: 3, seeds: 10 };
+const FIRST = { lap: 'speed:1', laps: 10, hunts: 3, coif: 'craft_leather_coif', coifs: 3, seeds: 10, runes: 3, pockets: 10, twists: 10 };
+const busy = id => !!Q.act && Q.act.kind === 'recipe' && Q.act.id === id;
+const made = (kind, id) => Q.mastCount ? Q.mastCount(kind, id) : 0;
 D.TASTES = [
   { sk: 'farming', from: 4, next() {
     const plots = (S().farm || {}).plots || [], grown = p => Q.plotRipe(p);
@@ -72754,13 +72812,39 @@ D.TASTES = [
     if (Q.have('grain_mash') < (Q.skillUnlocked('hunting') ? 1 : 3)) return Q.have('bread') > 0
       ? task('Cook grain mash', 'One loaf makes ten lures, and three lures teach you Hunting.', 'recipe', 'cook_grain_mash') : buy('Buy a loaf for lures', 'Bread makes grain mash, and animals come to grain mash.', 'bread', 1);
     return Q.skillUnlocked('hunting') ? task('Go hunting', `Catch three animals on the hunting ground: ${caught} / ${FIRST.hunts}. A hunt brings home meat and feathers.`, 'hunt', first) : null;
+  } },
+  { sk: 'magic', boss: 'oldtusk', from: 9, next() {
+    const n = made('recipe', 'craft_runes'), left = FIRST.runes - n; if (left <= 0 || known('magic')) return null;
+    const need = busy('craft_runes') ? 2 : left * 2;
+    if (Q.have('ore_copper') < need) return Q.skillUnlocked('mining') ? task('Mine copper for runes', `${Q.have('ore_copper')} / ${need} copper. With logs, it makes the runes your spells use up.`, 'mine', 'copper') : null;
+    if (Q.have('log_normal') < need) return task('Chop logs for runes', `${Q.have('log_normal')} / ${need} logs. With copper, they make the runes your spells use up.`, 'wood', 'normal');
+    return task('Make your first runes', `${n} / ${FIRST.runes} batches of sixteen. With runes in your pack you cast Spark as you fight, whatever weapon you’re holding.`, 'recipe', 'craft_runes');
+  } },
+  { sk: 'thieving', boss: 'oldtusk', from: 10, next() {
+    if (!Q.skillUnlocked('thieving') || known('thieving')) return null; const n = made('thieve', 'villager');
+    return n >= FIRST.pockets ? null : task('Pick a few pockets', `${n} / ${FIRST.pockets} pockets. It’s a coin or two each, and a clip round the ear when you’re caught.`, 'thieve', 'villager');
+  } },
+  { sk: 'crafting', boss: 'oldtusk', from: 11, next() {
+    const n = made('recipe', 'craft_flax_string'), left = FIRST.twists - n; if (!Q.skillUnlocked('crafting') || left <= 0 || Q.lvl('crafting') >= 5) return null;
+    const need = busy('craft_flax_string') ? 2 : left * 2;
+    return Q.have('flax') < need ? task('Gather flax for string', `${Q.have('flax')} / ${need} flax fibres. Saltmere needs string to mend its nets.`, 'wood', 'flax')
+      : task('Twist flax into string', `${n} / ${FIRST.twists} twists. Saltmere needs thirty lengths to mend its nets.`, 'recipe', 'craft_flax_string');
+  } },
+  { sk: 'smithing', boss: 'oldtusk', from: 13, next() {
+    const r = D.RECIPES.smith_handsaw; if (!Q.skillUnlocked('smithing') || Q.skillUnlocked('carpentry') || made('recipe', 'smith_handsaw') || Q.have('tool_handsaw') || Q.lvl('smithing') < r.lvl) return null;
+    const why = 'A handsaw opens Carpentry, for planks, house fittings and ships.';
+    if (Q.have('bar_bronze') >= r.in.bar_bronze) return Q.have('log_normal') < r.in.log_normal ? task('Chop logs for a saw handle', why, 'wood', 'normal') : task('Smith a bronze handsaw', why, 'recipe', 'smith_handsaw');
+    if (Q.have('ore_copper') < 1) return task('Mine copper for a handsaw', why, 'mine', 'copper');
+    if (Q.have('ore_tin') < 1) return task('Mine tin for a handsaw', why, 'mine', 'tin');
+    return task('Smelt bronze for a handsaw', why, 'recipe', 'smelt_bronze');
   } }
 ];
-Q.tasteStep = () => { const cl = Q.combatLvl(); for (const t of D.TASTES) if (cl >= t.from) { const n = t.next(); if (n) return Object.assign(n, { sk: t.sk }); } return null; };
+Q.tasteStep = (boss = 'grubnash') => { const cl = Q.combatLvl(), off = S().tasteSkip || {}; for (const t of D.TASTES) if (cl >= t.from && (t.boss || 'grubnash') === boss && !off[t.sk + ':' + boss]) { const n = t.next(); if (n) return Object.assign(n, { sk: t.sk, skip: t.sk + ':' + boss }); } return null; };
 const next0 = Q.journeyNext;
 Q.journeyNext = (...a) => { const n = next0(...a), id = a[0] || S().journey || 'boss';
-  if (id !== 'boss' || !n || n.checklist || !/^Train for Grubnash/.test(n.title || '')) return n;
-  return Q.tasteStep() || n; };
+  const m = id === 'boss' && n && !n.checklist && /^Train for (Grubnash|Old Tusk)/.exec(n.title || '');
+  return m && Q.tasteStep(m[1] === 'Grubnash' ? 'grubnash' : 'oldtusk') || n; };
+UI.DO.tasteskip = key => { const st = S(), old = st.tasteSkip; if (!D.TASTES.some(t => t.sk + ':' + (t.boss || 'grubnash') === key)) return; st.tasteSkip = { ...old, [key]: 1 }; if (!Q.save()) st.tasteSkip = old; UI.render(false); };
 UI.DO.tasteplant = id => { Q.closeModal && Q.closeModal(); Q.plantAll(id); Q.go('farming'); };
 UI.DO.tasteharvest = () => { Q.closeModal && Q.closeModal(); Q.go('farming'); Q.harvestAll(); };
 })();

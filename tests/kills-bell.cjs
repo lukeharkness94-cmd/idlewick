@@ -1,5 +1,5 @@
 /* node tests/kills-bell.cjs — owner, 5 Dec 2026: only creatures near your level (within 5 of your Combat level) count
-   toward Legend Hunter; the Slayer counters went with the other I, II and III ones (26 Dec 2026, js/feats.js). And the bell keeps its newest 50 notes in the save. */
+   toward Legend Hunter; the Slayer counters went with the other I, II and III ones (26 Dec 2026, js/feats.js). And the bell keeps its newest 100 notes in the save (50 until 26 Dec 2026, when first finds and Field guide entries became the bell's alone). */
 const assert = require('node:assert/strict');
 const { harness } = require('./engine-harness.cjs');
 let tests = 0;
@@ -94,22 +94,37 @@ test('forecasts leave the kill counter and the bell alone', () => {
   assert.equal(JSON.stringify([q.S.fairKills, q.S.bell]), before);
 });
 
-test('the bell keeps its newest 50 notes through a save and a load', () => {
+test('the bell keeps its newest 100 notes through a save and a load', () => {
   const { q, load } = harness(); load('fx'); q.ui.view = 'quests';
-  for (let i = 0; i < 60; i++) q.notify({ kind: 'info', key: 'beast:rat', icon: 'book', col: '#d8a64a', title: 'Note ' + i, text: 'Line <b>' + i + '</b>', action: { label: 'Go', fn: () => {} } });
-  assert.equal(q.S.bell.length, 50, 'capped at 50');
-  assert.equal(q.S.bell[0].title, 'Note 59', 'newest first');
-  assert.equal(q.S.bell[0].text, 'Line 59', 'plain words, no markup');
+  for (let i = 0; i < 110; i++) q.notify({ kind: 'info', key: 'beast:rat', icon: 'book', col: '#d8a64a', title: 'Note ' + i, text: 'Line <b>' + i + '</b>', action: { label: 'Go', fn: () => {} } });
+  assert.equal(q.S.bell.length, 100, 'capped at 100');
+  assert.equal(q.S.bell[0].title, 'Note 109', 'newest first');
+  assert.equal(q.S.bell[0].text, 'Line 109', 'plain words, no markup');
   assert.ok(q.S.bell.every(r => Object.values(r).every(v => typeof v !== 'function' && typeof v !== 'object')), 'plain data only');
   assert.ok(q.save());
   q.S = q.newState('Other'); q.noteLog.length = 0;
   assert.ok(q.load(), 'loads');
-  assert.equal(q.S.bell.length, 50);
-  assert.equal(q.noteLog.length, 50, 'the bell shows the saved history');
-  assert.equal(q.noteLog[0].o.title, 'Note 59'); assert.equal(q.noteLog[49].o.title, 'Note 10');
+  assert.equal(q.S.bell.length, 100);
+  assert.equal(q.noteLog.length, 100, 'the bell shows the saved history');
+  assert.equal(q.noteLog[0].o.title, 'Note 109'); assert.equal(q.noteLog[99].o.title, 'Note 10');
   /* new notes after the load keep going on top, still capped */
   q.notify({ kind: 'info', key: 'beast:rat', title: 'After load' });
-  assert.equal(q.S.bell[0].title, 'After load'); assert.equal(q.S.bell.length, 50);
+  assert.equal(q.S.bell[0].title, 'After load'); assert.equal(q.S.bell.length, 100);
+});
+
+test('what went only to the bell stays unread until the bell is opened, through a reload too', () => {
+  const { q, load } = harness(); load('fx'); q.ui.view = 'quests'; const rung = []; q.on('bell', o => rung.push(o.key));
+  q.S.bellSeen = Date.now() - 5000;
+  for (const key of ['discovery:ore_tin', 'research:rat', 'mast:fish:shrimp']) q.notify({ kind: 'info', key, title: key });
+  assert.equal(q.unreadNotes, 3); assert.deepEqual(rung, ['discovery:ore_tin', 'research:rat', 'mast:fish:shrimp'], 'the bell rings for each');
+  /* an ordinary level and a stopped task already show on the rail: kept, never counted */
+  q.notify({ kind: 'info', key: 'lvlq:mining', title: 'Mining 4' }); q.notify({ kind: 'info', key: 'stopped', title: 'Stopped' });
+  assert.equal(q.unreadNotes, 3); assert.equal(q.noteLog.length, 5);
+  assert.ok(q.save()); assert.ok(q.load()); assert.equal(q.unreadNotes, 3, 'still unread after a reload');
+  let html = ''; q.modal = o => { html = o.body; }; q.openBell();
+  assert.match(html, /New since you last looked \(3\)/); assert.ok(html.indexOf('mast:fish:shrimp') < html.indexOf('Earlier') && html.indexOf('Mining 4') > html.indexOf('Earlier'), 'new ones first');
+  assert.equal(q.unreadNotes, 0, 'opening it reads them'); assert.ok(q.save()); assert.ok(q.load()); assert.equal(q.unreadNotes, 0, 'and they stay read');
+  const old = JSON.parse(JSON.stringify(q.S)); delete old.bellSeen; q.S = q.validateSave(old); q.restoreBell(); assert.equal(q.unreadNotes, 0, 'an older save does not light up with its whole history');
 });
 
 test('older or damaged bell data loads without trouble', () => {
@@ -117,9 +132,9 @@ test('older or damaged bell data loads without trouble', () => {
   const old = JSON.parse(JSON.stringify(q.S)); delete old.bell;
   assert.deepEqual(JSON.parse(JSON.stringify(q.validateSave(old).bell)), []);
   const bad = JSON.parse(JSON.stringify(q.S));
-  bad.bell = [{ t: 5, title: 'Fine', text: 'ok', kind: 'info' }, 'x', null, { t: 6 }, { title: '<img src=x onerror=1>Hi', col: 'red;x' }, ...Array.from({ length: 80 }, (_, i) => ({ t: 9, title: 'n' + i }))];
+  bad.bell = [{ t: 5, title: 'Fine', text: 'ok', kind: 'info' }, 'x', null, { t: 6 }, { title: '<img src=x onerror=1>Hi', col: 'red;x' }, ...Array.from({ length: 130 }, (_, i) => ({ t: 9, title: 'n' + i }))];
   const st = q.validateSave(bad);
-  assert.equal(st.bell.length, 50); assert.equal(st.bell[0].title, 'Fine'); assert.equal(st.bell[1].title, 'Hi'); assert.equal(st.bell[1].col, '');
+  assert.equal(st.bell.length, 100); assert.equal(st.bell[0].title, 'Fine'); assert.equal(st.bell[1].title, 'Hi'); assert.equal(st.bell[1].col, '');
 });
 
 console.log(`${tests} kill-achievement and bell checks passed`);

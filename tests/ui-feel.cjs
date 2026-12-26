@@ -60,7 +60,7 @@ const fresh = async (b, opts = {}) => {
         const t1 = performance.now(), wait = setInterval(() => { if (!document.querySelector('.xp-flow') || performance.now() - t1 > 5000) { clearInterval(wait); setTimeout(() => { DQ.ui.upd(); res({ w0, w1, after: e.style.width, real: DQ.pctNext('fishing').toFixed(1) + '%' }); }, 100); } }, 50); } }, 20); }));
     await p.evaluate(() => { DQ.paused = false; });
     assert.equal(bar.w0, bar.w1, 'the rail bar holds while the XP is in the air: ' + JSON.stringify(bar));
-    assert.equal(bar.after, bar.real, 'and fills to the real value when it lands');
+    assert.equal(parseFloat(bar.after), parseFloat(bar.real), 'and fills to the real value when it lands');
     /* bursts merge: three gains at once launch at most one flight now */
     const burst = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 700)); const f0 = DQ.feel.flights; DQ.flyToPack(DQ.data.NODE['fish:shrimp'].item, 1); DQ.flyToPack(DQ.data.NODE['fish:shrimp'].item, 1); DQ.flyToPack(DQ.data.NODE['fish:shrimp'].item, 1); const now = DQ.feel.flights - f0; await new Promise(r => setTimeout(r, 700)); return { now, later: DQ.feel.flights - f0 }; });
     assert.ok(burst.now <= 1 && burst.later <= 2, 'one flight per 0.6 s at most: ' + JSON.stringify(burst));

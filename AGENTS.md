@@ -672,19 +672,24 @@ dated line to the history file.
   finished (a main quest's story scene is its moment); every quest done; a legend, a named weapon or a rare curio found
   for the first time; a companion gained (caught or hatched). **Toast**: everyday news rises at the side (a level that opens something to do, make or catch, and milestones 10, 25,
   50, 75, 90 and 99; any other level goes to the bell and the rail bar's pop, and a skill's small perks are never
-  announced, the progress card above Uses showing one running "Perks so far" line instead; owner, 19 Dec 2026; quests ready, new and done, mini-bosses, defeats, a stopped task, achievements, field-guide ranks,
-  finds, eggs, world events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
-  over the Combat page in a fight, on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026), and anywhere they rise above a gold button they would cover, the shop's Buy included (22 Dec 2026). Layers, low to high: the page, a world event's pill, notes, pop-ups, tooltips, the big moments, which put a tooltip away as they open. **Log**: the bell only (a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
+  announced, the progress card above Uses showing one running "Perks so far" line instead; owner, 19 Dec 2026; quests ready, new and done, mini-bosses, defeats, achievements, eggs,
+  world events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
+  over the Combat page in a fight, on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026), and anywhere they rise above a gold button they would cover, the shop's Buy included (22 Dec 2026). Layers, low to high: the page, a world event's pill, notes, pop-ups, tooltips, the big moments, which put a tooltip away as they open. **Log**: the bell only (the first time you find an ordinary item, and every Field guide entry after the first; owner, 26 Dec 2026: "Bell only, always"; a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
   is missing; worker jobs, furniture, rumours, bait
   and read hints, museum entries, loot). One act is one treatment (`DQ.foldNotes`): a quest hand-in that teaches a
   skill, levels it and finishes the quest shows its biggest note (or its story scene) and the rest go quietly to the
   bell. Time away raises nothing on screen: every note goes to the bell, Welcome Back lists them (`sum.awayNotes`), and
   at most one big moment follows it, the largest by the table's order (`DQ.awayNotes`). **No activity digest** (owner, 4
   Dec 2026): nothing is batched into a summary; items you gain fly to the backpack and are not listed; the bell is the
-  whole history of notes, urgent ones too, with no category switches in Settings; its newest 50 are kept in the save
+  whole history of notes, urgent ones too, with no category switches in Settings; its newest 100 are kept in the save
   (owner, 5 Dec 2026; `S.bell`, `DQ.bellRecord`: title, text, kind, key, icon, colour and time as plain words, restored
   on load, a restored note's button worked out again from its key), never written by a simulation or forecast
-  (`tests/kills-bell.cjs`). A new note picks its row in the table. **Corrections sit where they are made** (owner, 18 Dec 2026, Pass 1): a reason
+  (`tests/kills-bell.cjs`). **The bell says what is in it** (owner, 26 Dec 2026: "make it more obvious when something goes to the
+  notification bell though. I don't want a load of stuff to be missed"; js/bell_tag.js, `tests/bell-tag.cjs`): while anything
+  went only to the bell and hasn't been read, it is a gold tag with its icon, the newest thing's picture and "3 new", its tooltip
+  naming the newest four; it swings once as something lands (still under calm) and stays lit, through a reload (`S.bellSeen`),
+  until the bell is opened, which lists the new ones first. On a page under 1800 px it is the bell and the count alone; its place is as wide
+  as the tag, so nothing beside it moves. An ordinary level and a stopped task show on the rail, so they don't light it. A new note picks its row in the table. **Corrections sit where they are made** (owner, 18 Dec 2026, Pass 1): a reason
   an action you just pressed cannot go ahead shows beside that control (`.lw-blocked`, js/fx.js, gone on the next click,
   scroll or Escape), and a field's error under the field with focus back in it and the entry kept (`DQ.fieldError`, the
   save import); never only a floating toast. Dialogs open with one short fade; under calm and reduced motion every
@@ -1534,7 +1539,10 @@ dated line to the history file.
   for Grubnash again it steps through one short first task in the next skill that can open: the farm from Combat 4
   (clear the plot, buy ten seeds, plant, harvest), ten laps of the flour sack from 5, Hettie's quest and three coifs from
   6, three animals on the hunting ground from 7. Food, gear, quests and the fight still come first, Grubnash's level
-  stays, a step the hero can't pay for or a skill already tried is passed over, and nothing is saved.
+  stays, a step the hero can't pay for or a skill already tried is passed over. In Mossbarrow the same goes for "Train for Old Tusk"
+  (owner, 26 Dec 2026): three batches of runes from Combat 9, ten pockets from 10, ten twists of string from 11 and the handsaw
+  that opens Carpentry from 13, about three minutes in all, each gathered for in one go. Every taste has a pale Skip this, which
+  puts that one away for good (`S.tasteSkip`).
 - **First-visit guides and unlock moments** are on by default. A skill or feature page's first visit points
   at its key controls with two or three small arrows of a few words each (owner, 19 Dec 2026: "use arrows or something to
   point to what the player needs to know"; `TIPS` in js/onboarding.js, `S.tut.inline`): the pick, the main button and
@@ -1877,4 +1885,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`, and from the 26 Dec review `bell-tag`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`. `ls tests` is the full list.

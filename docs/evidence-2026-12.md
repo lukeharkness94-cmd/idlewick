@@ -348,6 +348,25 @@ What Mucklefen's and Smeltham's quests are worth, as a share of the XP their gat
 - A page you had left was never let go: about 6 MB a visit, so an evening's play could reach several gigabytes. `tests/page-memory.cjs`.
 - A tooltip whose button changed in the 150 ms before it was due threw an error. Nothing showed on screen.
 
+## The first two hours after review stage 5 (26 December)
+
+`MIN=134` (the older pair stops at minute 131 to 134, so notes are counted to 131), seeds 7 and 19, the kitchen opening, the game as it was on the morning of 26 December against stage 5. One run a seed, and a
+script pressing Home's button, so a boss ten minutes either way is luck.
+
+| | Seed 7 before | after | Seed 19 before | after |
+| --- | ---: | ---: | ---: | ---: |
+| Notes at the side, first 131 minutes | 258 | 114 | 266 | 112 |
+| Full-screen moments, first 131 minutes | 14 | 17 | 16 | 15 |
+| Grubnash beaten, minute | 36 | 32 | 40 | 39 |
+| Old Tusk beaten, minute | 88 | 84 | 97 | 105 |
+| Magic at the end | 1 | 4 | 1 | 4 |
+| Thieving at the end | none | 2 | none | 2 |
+| Carpentry opened, minute | never | 50 | never | 65 |
+
+Both heroes did all four first goes, runes, string, pockets and the handsaw, and went back to fighting after each. Smithing and Crafting
+barely move in level (3 or 4, and 1): the first goes show the bench, they don't train it. Both seeds' old runs, and seed 19's new one, sat for a
+minute or two at "Rest to full health first", whose button only opened the Fishing page; it now starts fishing (found by these runs, fixed after them).
+
 ## Crops bought for brewing (26 December, review stage 4)
 
 Every brew takes crops, so the 93 hours to 99 above are bench time only: eight plots replanted without a break would take about 1,800 hours
