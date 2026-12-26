@@ -43,7 +43,10 @@ XP taper, changing rent.
 
 ## Known test problems (last seen 26 Dec 2026)
 
-- The full run for step 13 is under way; its result goes here.
+- **Last full run**: 26 Dec, step 13 (8ce150e), 272 files without the owner's three long ones, 43 minutes: 269 passed, 2 flaky, 1 failed.
+  The failure was a test reading an item's name off a button that now says only Equip; it reads the button's label now. The flaky two
+  are steadied: `page-memory` looked once while the last fight page was still being let go (the step 12 build does the same; nothing
+  grows over six rounds), and `progress-digest` counted a note that landed while the bell was open. All three pass since.
 - **Flaky on a busy machine, pass alone**: `ui-feel`, `combat-journal`, `world-life`, `opening-routes-ui`, `quest-combat-controls`,
   `skill-realism`, `combat-motion`, `ability-triggers`, `ui-current`, `player-feedback-ui`, `bell-raids`, `polish-frame`, `real-scale`.
   Each reads something that lasts a fraction of a second, or times the drawing. Say so when one turns up; steady it when you next

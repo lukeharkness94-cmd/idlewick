@@ -51,10 +51,10 @@ const { chromium } = require('playwright');
     assert.equal(await page.evaluate(() => DQ.act), null);
     assert.equal(await page.evaluate(() => DQ.lvl('fishing')), 3);
     assert.match(await page.locator('[data-home-unit="activity"], #nowcard').allTextContents().then(text => text.join(' ')), /stopped at level 3/);
-    await page.evaluate(() => DQ.openBell());
+    /* read as it opens: a note that lands while the list is up is a new one (26 Dec 2026) */
+    assert.equal(await page.evaluate(() => { DQ.openBell(); return DQ.unreadNotes; }), 0);
     await page.locator('.bell-list').getByText('Fishing level 2').first().waitFor();
     assert.equal(await page.locator('.bell-list').getByText('Items gained').count(), 0);
-    assert.equal(await page.evaluate(() => DQ.unreadNotes), 0);
     console.log('PASS levels and finds without a digest, no modal replacement, and a saved level-3 stop rule');
   } finally {
     await browser.close();

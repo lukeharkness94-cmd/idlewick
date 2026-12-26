@@ -13,10 +13,12 @@ try { const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), cd
   const held = async () => { await p.waitForTimeout(1500); await cdp.send('HeapProfiler.collectGarbage'); const pr = await cdp.send('Runtime.evaluate', { expression: 'HTMLElement.prototype' }), q = await cdp.send('Runtime.queryObjects', { prototypeObjectId: pr.result.objectId });
     const r = await cdp.send('Runtime.callFunctionOn', { objectId: q.objects.objectId, returnByValue: true, functionDeclaration: `function(){const m={n:0,mb:0,top:{}};for(const e of this){try{if(e.isConnected)continue;m.n++;const px=e.tagName==='CANVAS'?e.width*e.height*4/1048576:0;if(px&&/work-layer|rig-|poke|maplife|town/.test(e.className))m.mb+=px;let t=e;while(t.parentElement)t=t.parentElement;const k=t.tagName+'.'+String(t.className).slice(0,50);m.top[k]=(m.top[k]||0)+1;}catch(_){}}return m;}` });
     await cdp.send('Runtime.releaseObject', { objectId: q.objects.objectId }); return r.result.value; };
-  await round(); const a = await held(); await round(); await round(); const c = await held();
+  /* the last fight page can still be waiting to be let go when it looks (up to 730 parts, or none), so the least of three later looks
+     counts: a page that is really kept is there in every one of them, and grows (26 Dec 2026) */
+  await round(); const a = await held(); await round(); let c = null; for (let i = 0; i < 3; i++) { await round(); const h = await held(); if (!c || h.n < c.n) c = h; }
   const grew = Object.entries(c.top).map(([k, n]) => [k, n - (a.top[k] || 0)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 8);
   if (process.env.SHOW) console.log(JSON.stringify(await p.evaluate(() => window.SPENT)), a.n, c.n, a.mb.toFixed(1), c.mb.toFixed(1), JSON.stringify(grew));
-  ok(c.n - a.n < 400, `two more rounds of ${PAGES.length} pages leave ${c.n - a.n} more elements held off the page (under 400)${c.n - a.n >= 400 ? ': ' + JSON.stringify(grew) : ''}`);
+  ok(c.n - a.n < 400, `more rounds of ${PAGES.length} pages leave ${c.n - a.n} more elements held off the page (under 400)${c.n - a.n >= 400 ? ': ' + JSON.stringify(grew) : ''}`);
   ok(c.mb - a.mb < 3, `and ${(c.mb - a.mb).toFixed(1)} MB more of old scenes (under 3)`);
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs[0] : ''));
 } finally { await b.close(); } })().catch(e => { console.error(e); process.exitCode = 1; });
