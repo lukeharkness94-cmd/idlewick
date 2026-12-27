@@ -92,7 +92,7 @@ const found = (key, name, text, xp) => {
   if (Q.notify) Q.notify({ kind: 'discovery', key: 'chart:' + key, icon: 'map', page: 'exploration', col: '#8fc7ff', title: `Found: ${name}`, text, sound: false, action: { label: 'See the map', fn: () => UI.openChart && UI.openChart(key.split(':')[0]) } }); };
 /* a place's name in a sentence: "the sunken lane", "nobody's field", but "the Whalebone Arch" */
 Q.lowPlace = n => /^(The (?!Whalebone|Sleeping|King)|Nobody|A )/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : /^The /.test(n) ? 'the ' + n.slice(4) : 'the ' + n.charAt(0).toLowerCase() + n.slice(1);
-Q.placeGives = (town, kind) => kind === 'way' ? `Walks round ${townName(town)} are 25% quicker.` : kind === 'goods' ? `Walks round ${townName(town)} can bring back ${Q.lowItem(nm(second(town).id))} instead.` : `Rebuild it and it helps ${townName(town)} and ${townName(C.towns[town].next)}.`;
+Q.placeGives = (town, kind) => kind === 'way' ? `Walks round ${townName(town)} are 25% quicker.` : kind === 'goods' ? `Walks round ${townName(town)} can bring back ${Q.lowItem(nm(second(town).id))} instead.` : `Rebuild the ruin to help ${townName(town)} and ${townName(C.towns[town].next)}.`;
 Q.walkDone = id => { const r = D.RECIPES[id]; if (!r || Q.forecasting) return;
   /* a quest that asks for a walk round a town counts a long one through it as well (js/quest_people.js) */
   if (Q.qev) for (const t of r.walk ? [r.walk] : r.long ? C.walk[r.long].towns : []) Q.qev('walk', t, 1);

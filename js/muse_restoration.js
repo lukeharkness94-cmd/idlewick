@@ -28,7 +28,7 @@ UI.projectLabourHtml = id => {
   const here = S().town === D.PROJECTS[id].town, affordable = S().coins >= offer.coins;
   const material = D.ITEMS[offer.material];
   const detail = `A salvage crew recovers ${offer.n} ${material.name.toLowerCase()} for ${offer.coins} coins.` +
-    (!here ? ` Hire it in ${D.TOWN[D.PROJECTS[id].town].name}.` : !affordable ? ` You have ${Q.fmt(S().coins)} coins.` : '');
+    (!here ? ` Hire the crew in ${D.TOWN[D.PROJECTS[id].town].name}.` : !affordable ? ` You have ${Q.fmt(S().coins)} coins.` : '');
   return `<button class="btn sm muse-labour" data-do="projectcrew" data-a="${id}" aria-label="${Q.esc(detail)}" data-tip="text:${Q.esc(detail)}" ${here && affordable ? '' : 'disabled'}>Hire crew: ${offer.n} ${Q.esc((Q.plural || (n => n))(material.name).toLowerCase())} for ${UI.money(offer.coins)}</button>`;
 };
 UI.DO.projectcrew = id => { if (Q.hireProjectCrew(id)) UI.render(false); };

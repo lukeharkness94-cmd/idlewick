@@ -509,7 +509,7 @@ function inferActions(o) {
     if (/material|transmute/i.test(txt)) return [{ label: 'Open bank', fn: go('bank') }, { label: 'Shop', fn: go('shop') }];
     return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
   }
-  if (k.startsWith('rare:') || k.startsWith('drop:') || k.startsWith('discovery:') || k === 'chest' || k.startsWith('pet:')) { const id = k.split(':')[1], it = id && D.ITEMS[id]; if (!it) return [{ label: 'Open inventory', fn: go('character') }]; return [{ label: it.slot ? 'See it and equip' : 'See it', fn: () => DQ.ui.showItem(id) }]; }
+  if (k.startsWith('rare:') || k.startsWith('drop:') || k.startsWith('discovery:') || k === 'chest' || k.startsWith('pet:')) { const id = k.split(':')[1], it = id && D.ITEMS[id]; if (!it) return [{ label: 'Open inventory', fn: go('character') }]; return [{ label: `See the ${DQ.nameOr(it.name, it.slot ? 'gear' : 'item')}`, fn: () => DQ.ui.showItem(id) }]; }
   if (k === 'overflow') return [{ label: 'Open bank', fn: go('bank') }, { label: 'Backpack', fn: go('character') }];
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
   if (k === 'bond') return [{ label: 'Open Beastmastery', fn: go('beastmastery') }];
@@ -519,7 +519,7 @@ function inferActions(o) {
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];
-  if (o.art && o.art.kind === 'item' && D.ITEMS[o.art.id]) return [{ label: 'See it', fn: () => DQ.ui.showItem(o.art.id) }];
+  if (o.art && o.art.kind === 'item' && D.ITEMS[o.art.id]) return [{ label: `See the ${DQ.nameOr(D.ITEMS[o.art.id].name, 'item')}`, fn: () => DQ.ui.showItem(o.art.id) }];
   return [{ label: 'Open Home', fn: go('overview') }];
 }
 /* toasts rise at the bottom right; on Combat they rise above the tray under the stage so they never cover Food,

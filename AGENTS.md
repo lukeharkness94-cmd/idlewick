@@ -657,7 +657,7 @@ dated line to the history file.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`, green enough, red short), and
   the thing needed is itself the route (owner, 18 Dec 2026: no skill button beside it; `UI.needTile`, `UI.needLink`,
-  `DQ.sourceReach`): its hover says where it comes from ("Iron bar: 20 / 2. Smelt it in Smithing (level 15). Click to
+  `DQ.sourceReach`): its hover says where it comes from ("Iron bar: 20 / 2. Smelt iron bar in Smithing (level 15). Click to
   go there.") and a click selects that source without starting it; with no source the hero can work now it is not
   clickable and its hover says what unlocks one ("Learn Carpentry first", "Mine Iron ore first").
 - **Pop-ups** open at their top (`DQ.modal` focuses with `preventScroll`). **One notification hierarchy** (owner, 7 Dec
@@ -815,7 +815,7 @@ dated line to the history file.
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
   waiting; opened on parchment, kept under Letters in the Journal. A lodger's letters (below, Town houses) come with a parcel, taken as it is opened, and don't count toward the three. "Nearly there" once every skill is open, and the Before <boss>
   checklist when it applies. Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Next step", the step, one line on why it
-  matters, its gold button (the title always shows; a button that would only repeat it says the act: "Wear it", "Start fighting"; owner, 22 Dec 2026) and, where there is another way forward, "Something else", which swaps between the road's
+  matters, its gold button (the title always shows; a button that would only repeat it says the act: "Wear bronze helm", "Start fighting"; owner, 22 Dec 2026) and, where there is another way forward, "Something else", which swaps between the road's
   step and the town's restoration (`S.homeAlt`), never to nothing. A quest's count is never repeated here: quest progress lives in the row under the menu, and pinning
   picks which quest that row shows (owner, 22 Dec 2026). From First Steps' hand-in one track sits
   beneath it: a long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term
@@ -871,6 +871,11 @@ dated line to the history file.
   guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
   automatically" (a trap: "A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.";
   `tests/ui-rules.cjs` R7).
+- **Name the thing** (owner, 27 Dec 2026: "name the thing instead of them/it/him"; `tests/name-the-thing.cjs`): every button,
+  tooltip, guide, note and pop-up names what it is about ("Fight Grubnash again", "Rebuild the ruin", "See what the trap
+  caught"), never it, them, him, her or one with nothing named before it in the same line. A button uses the exact name while
+  that fits on one line, else the kind of thing (`DQ.nameOr`, `DQ.siteName`); something not discovered yet is only ever its
+  kind. People's speech and descriptions keep it, he and they wherever the listener can tell what is meant.
 - **Keep it short** (owner, 6 Dec 2026: "Far too much info ... it repeats a lot. Simplify it. Apply across the entire
   UI - keep it simple for players to read"): a panel names the thing, says what it is or does in one short line, shows
   what it needs and gives its actions; nothing else. Nothing is said twice on one screen: a state a button, bar, sign or
@@ -979,7 +984,7 @@ dated line to the history file.
   attack (as before), on the first blow then the rhythm, once the foe is below half or a quarter, or on its special's
   wind-up, which also staggers the special (`DQ.TRIG_T.stagger`, half its damage and no freeze or hex); charges wait,
   two at most. Shield Bash and Arcane Ward answer a special on its wind-up or only below 75% or half health; Brace is
-  "Its special"; the rest are always on. The Opening Move is one burst, Steady Aim or Shield Bash (the foe loses its
+  "Foe’s special"; the rest are always on. The Opening Move is one burst, Steady Aim or Shield Bash (the foe loses its
   first attack) used as the first action of every fight, slotted or not. The presets are starting trigger sets
   (Balanced: the rhythm; Finish strong: below half; Guarded: on the wind-up). Auto picks the preset's triggers and no
   Opening Move, so Auto and the plain hero fight as before; a trigger or Opening Move set by hand turns Auto off.
@@ -1254,7 +1259,7 @@ dated line to the history file.
   words in `js/orders_data.js`, `tests/orders.cjs`): people ask for things, each in their own words. Somebody starts asking once
   you've finished a job for them (their first quest says so; Mother Silt once her ledger is found, Coach Marro once you run laps
   and have been to Cold Edge). One note at a time until a skill reaches 25, then three, from three people and for three skills.
-  Hand one in and somebody else asks; "Not this one" swaps it, once every five minutes of play. They replaced the daily errands
+  Hand one in and somebody else asks; "Not this job" swaps it, once every five minutes of play. They replaced the daily errands
   and the order each skill kept from 60 or 70: no day, no streak, nothing that runs out. Notes come from a shuffled bag and the
   last eight are never asked again at once. **Nobody orders what a shop in reach sells**, nor anything the hero can't make or
   hasn't found. Amounts and pay grow with the skill ("Grow with your level"); goods pay a quarter over their price plus an
@@ -1885,4 +1890,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`, and from the 26 Dec review `bell-tag`, `clean-edges`. The programme (docs/programme-2026-12-22.md): `save-safety`, `save-file`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`, and from the 26 Dec review `bell-tag`, `clean-edges`. The programme (docs/programme-2026-12-22.md): `save-safety`, `save-file`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`, `name-the-thing` (Node only). `ls tests` is the full list.

@@ -10,7 +10,7 @@
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
 /* a technique's trade-off as chips and one line on when it helps, read from its numbers (owner, 21 Dec 2026) */
 const pctChip = (v, n) => `<span class="arts-chip ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}% ${n}</span>`;
-const artChips = a => [a.dtype ? `<span class="arts-chip">${esc(D.DTYPES[a.dtype] ? D.DTYPES[a.dtype].name : a.dtype)} damage</span>` : '', a.bleed ? '<span class="arts-chip">Hits make it bleed</span>' : '', a.pin ? '<span class="arts-chip">Hits pin it</span>' : '',
+const artChips = a => [a.dtype ? `<span class="arts-chip">${esc(D.DTYPES[a.dtype] ? D.DTYPES[a.dtype].name : a.dtype)} damage</span>` : '', a.bleed ? '<span class="arts-chip">Hits make the foe bleed</span>' : '', a.pin ? '<span class="arts-chip">Hits pin the foe</span>' : '',
   a.twice ? `<span class="arts-chip">Every ${a.twice}th attack hits twice</span>` : '', a.animals ? pctChip(a.animals, 'Damage to animals') : '', a.others ? pctChip(a.others, 'Damage to others') : '',
   a.acc ? pctChip(a.acc, 'Accuracy') : '', a.dmg ? pctChip(a.dmg, 'Damage') : '', a.dr ? pctChip(-a.dr, 'Damage taken').replace('down', 'up') : ''].join('');
 const artWhen = a => a.animals ? 'Good against animals and weaker against everything else.' : a.bleed ? 'Good in long fights, where the bleeding adds up.'
@@ -28,7 +28,7 @@ D.ARTS = {
     ART('thrust', 'Piercing Thrust', 15, 'Stab damage', { dtype: 'stab' }),
     ART('crush_art', 'Crushing Blows', 22, 'Crush damage', { dtype: 'crush' }),
     ART('heavy', 'Heavy Swing', 30, 'Damage +14%, but accuracy −12%', { dmg: .14, acc: -.12 }),
-    ART('bleed', 'Bleeding Edge', 40, 'Hits make it bleed, but damage −8%', { bleed: true, dmg: -.08 }),
+    ART('bleed', 'Bleeding Edge', 40, 'Hits make the foe bleed, but damage −8%', { bleed: true, dmg: -.08 }),
     ART('breaker', 'Guard Breaker', 50, 'Accuracy +15%, but damage −10%', { acc: .15, dmg: -.1 }),
     ART('riposte', 'Riposte', 62, 'Damage taken −8%, but damage dealt −8%', { dr: .08, dmg: -.08 }),
     ART('whirl', 'Whirlwind', 75, 'Every 5th attack strikes twice, but damage −12%', { twice: 5, dmg: -.12 }),
@@ -39,7 +39,7 @@ D.ARTS = {
     ART('broadhead', 'Broadheads', 8, 'Damage +10%, but accuracy −8%', { dmg: .1, acc: -.08 }),
     ART('fire_arrows', 'Fire Arrows', 16, 'Fire damage', { dtype: 'fire' }),
     ART('frost_arrows', 'Frost Arrows', 28, 'Frost damage', { dtype: 'frost' }),
-    ART('pinning', 'Pinning Shot', 36, 'Hits pin it, but damage −8%', { pin: true, dmg: -.08 }),
+    ART('pinning', 'Pinning Shot', 36, 'Hits pin the foe, but damage −8%', { pin: true, dmg: -.08 }),
     ART('storm_arrows', 'Storm Arrows', 46, 'Storm damage', { dtype: 'storm' }),
     ART('hunters_mark', 'Hunter’s Mark', 55, 'Animals: damage +20%; others: damage −6%', { animals: .2, others: -.06 }),
     ART('volley_art', 'Volley', 66, 'Every 5th shot hits twice, but damage −12%', { twice: 5, dmg: -.12 }),

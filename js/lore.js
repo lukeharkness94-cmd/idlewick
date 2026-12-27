@@ -28,7 +28,7 @@ Object.values(D.RECIPES).forEach(r => { const out = Object.keys(r.out || {})[0];
 
 /* ---------- The research ladder: what each kind of defeat count teaches you ---------- */
 D.RESEARCH = {
-  ranks: [['sighted', 'Sighted', 'Name, level and where it lives'], ['weak', 'Weak points', 'What hurts it, and what doesn’t'], ['vitals', 'Vitals', 'Health, biggest hit and what it carries'], ['drops', 'Drop table', 'Everything it can drop, and how rare'], ['notes', 'Field notes', 'How it behaves'], ['legend', 'Legend', 'Its story']],
+  ranks: [['sighted', 'Sighted', 'Name, level and home town'], ['weak', 'Weak points', 'What hurts most, and what hurts least'], ['vitals', 'Vitals', 'Health, biggest hit and coins'], ['drops', 'Drop table', 'Every drop, and how rare'], ['notes', 'Field notes', 'How this creature behaves'], ['legend', 'Legend', 'The old story']],
   regular: [1, 3, 10, 25, 50, 100], boss: [1, 1, 3, 5, 8, 12],
 };
 

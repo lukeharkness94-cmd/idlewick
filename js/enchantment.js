@@ -41,7 +41,7 @@ const heldKinds = () => [...new Set(PLACES.flatMap(pl => inPlace(S(), pl).filter
 Q.refitRows = to => { if (!gear(to)) return []; const mine = Q.enchantOf(to), was = words(mine.rank, mine.els, mine.ins);
   return heldKinds().filter(k => k !== key(to) && Q.refitBetter(k, to)).map(from => { const e = Q.enchantOf(from); if (!e.rank && !e.els.length && !e.ins) return null;
     const els = e.els.length ? e.els : mine.els, ins = e.ins || mine.ins, after = words(e.rank, els, ins), n = Math.max(1, e.rank);
-    const why = e.rank < mine.rank ? `It has ${e.rank ? '+' + e.rank : 'no strength'}, less than this one` : after === was ? 'It has nothing this one lacks' : '';
+    const why = e.rank < mine.rank ? `That weapon has ${e.rank ? '+' + e.rank : 'no strength'}, less than this one` : after === was ? 'That enchantment adds nothing new' : '';
     return { from, to, rank: e.rank, els, ins, has: words(e.rank, e.els, e.ins), after, was, why, cost: { coins: n * 75, rune: n * 5 } }; }).filter(Boolean); };
 Q.refitOptions = () => inPlace(S(), 'worn').flatMap(([to]) => Q.refitRows(to)).filter(o => !o.why);
 const undo = before => { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); Q.fxDirty(); Q.invDirty = true; };

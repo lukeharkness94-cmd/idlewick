@@ -25,7 +25,7 @@ Q.supperDish = id => { const s = D.SUPPERS[id], n = Q.supperTold(id); return s &
 Q.supperWait = () => { const l = S() && Z().last; return l == null ? 0 : Math.max(0, HOUR - ((+S().gameTime || 0) - l)); };
 const known = id => Q.folkMet().some(f => f.id === id), rook = id => id === 'rook' && Q.rookBeat && Q.rookBeat() < ROOK;
 Q.supperWhy = id => { const s = D.SUPPERS[id], f = FOLK[id]; if (!s || !f) return 'Nobody by that name.'; if (Q.forecasting || (Q.sim && Q.sim.on)) return 'Not in a forecast.'; if (!known(id)) return 'You haven’t met.';
-  if (Q.supperTold(id) >= FULL) return 'You’ve heard all their stories.'; if (rook(id)) return `Rook keeps to the road for now. Serve a warrant in ${ROOK - Q.rookBeat()} more ${ROOK - Q.rookBeat() === 1 ? 'town' : 'towns'}.`;
+  if (Q.supperTold(id) >= FULL) return `You’ve heard all of ${Q.folkShort ? Q.folkShort(FOLK[id].n) : FOLK[id].n}’s stories.`; if (rook(id)) return `Rook keeps to the road for now. Serve a warrant in ${ROOK - Q.rookBeat()} more ${ROOK - Q.rookBeat() === 1 ? 'town' : 'towns'}.`;
   const w = Q.supperWait(); if (w > 0) return `You’re still washing up from last time. ${Math.ceil(w / 60000)} min left.`;
   const d = Q.supperDish(id), have = Q.have(d); return have < EACH ? `You need ${EACH - have} more ${lowName(d)}.` : ''; };
 Q.supperReady = () => Q.folkMet().filter(f => !Q.supperWhy(f.id)).map(f => f.id);
@@ -40,7 +40,7 @@ Q.supperHost = id => { if (Q.supperWhy(id)) return false; const before = JSON.pa
 if (Q.goalLongTracks) Q.goalLongTracks.suppers = { label: 'Supper stories', ic: 'cooking', page: 'people', count: Q.supperCount };
 if (Array.isArray(D.LATE_GOALS)) D.LATE_GOALS.push({ id: 'suppers', name: 'Suppers', page: 'people', open: () => Q.folkMet().length > 0, said: 'stories heard', count: Q.supperCount,
   step: () => { const f = Q.folkMet().filter(x => Q.supperTold(x.id) < FULL && !rook(x.id)).sort((a, b) => Q.supperTold(b.id) - Q.supperTold(a.id))[0]; if (!f) return null; const d = Q.supperDish(f.id);
-    return { title: `Have ${f.n} round`, detail: `They’d like ${lowName(d)}. ${Q.supperTold(f.id)} of ${FULL} stories heard.`, action: 'folkfrom', a: f.n, label: 'Open People' }; } });
+    return { title: `Have ${f.n} round`, detail: `${f.n} would like ${lowName(d)}. ${Q.supperTold(f.id)} of ${FULL} stories heard.`, action: 'folkfrom', a: f.n, label: 'Open People' }; } });
 
 if (!UI.V || !UI.V.people) return;
 const NTH = ['First', 'Second', 'Third'];
@@ -52,14 +52,14 @@ UI.supperScene = (id, n) => { const f = FOLK[id], back = layer('back'), dish = D
 const story = (id, n, fresh) => { const f = FOLK[id], s = D.SUPPERS[id], [line, says] = s.say[n], gift = fresh && n === FULL - 1 && D.DECOR && D.DECOR['keep_' + id];
   return `<div class="supper">${UI.supperScene(id, n)}<div class="journal-reading supper-read"><p class="supper-line">${esc(line)}</p><p>“${esc(says)}”</p>${gift ? `<div class="supper-gift"><img class="pxa" src="${A.decorUrl(gift.id, 4)}" width="64" height="64" alt="" draggable="false"><span><b>${esc(gift.name)}</b><small>${esc(gift.line)}</small></span></div>` : ''}</div></div>`; };
 const show = (id, n, fresh) => { const f = FOLK[id], done = () => { Q.closeModal(); UI.render && UI.render(false); }, gift = fresh && n === FULL - 1;
-  Q.modal({ title: `${f.n} at your table`, wide: true, body: story(id, n, fresh), actions: [...(gift ? [{ label: 'Find it a place', role: 'plain', fn: () => { Q.closeModal(); UI.DO.supperkeep(); } }] : []), { label: fresh ? 'Say goodnight' : 'Close', primary: true, role: 'plain', fn: done }] }); };
+  Q.modal({ title: `${f.n} at your table`, wide: true, body: story(id, n, fresh), actions: [...(gift ? [{ label: 'Choose where the keepsake goes', role: 'plain', fn: () => { Q.closeModal(); UI.DO.supperkeep(); } }] : []), { label: fresh ? 'Say goodnight' : 'Close', primary: true, role: 'plain', fn: done }] }); };
 
 /* where a keepsake can be stood: the cottage's rooms if you have it, else a town house, else it waits in the cupboard */
 const placed = id => { const w = Q.decorWhere && Q.decorWhere('keep_' + id); return !w ? 'In the cupboard' : UI.decorSays ? UI.decorSays(w) : ''; };
 const hasRoom = () => !!(S().house && S().house.owned) || !!(Q.housesOwned && Q.housesOwned().length);
 const box = f => { const id = f.id, s = D.SUPPERS[id]; if (!s) return ''; const n = Q.supperTold(id), why = Q.supperWhy(id), dish = Q.supperDish(id), short = Q.folkShort ? Q.folkShort(f.n) : f.n;
-  const heard = n ? `<div class="btnrow supper-told"><small>Hear it again</small>${NTH.slice(0, n).map((t, i) => `<button class="btn sm" data-do="supperread" data-a="${id}" data-b="${i}" aria-label="${t} supper’s story">${t}</button>`).join('')}</div>` : '';
-  if (n >= FULL) { const k = D.DECOR && D.DECOR['keep_' + id]; return `<section class="folk-supper" aria-label="Supper"><h3>Supper</h3>${k ? `<div class="supper-gift"><img class="pxa" src="${A.decorUrl(k.id, 4)}" width="64" height="64" alt="" draggable="false"><span><b>${esc(k.name)}</b><small>${esc(placed(id))}</small></span>${hasRoom() ? '<button class="btn sm" data-do="supperkeep">Find it a place</button>' : ''}</div>` : ''}${heard}</section>`; }
+  const heard = n ? `<div class="btnrow supper-told"><small>Hear a story again</small>${NTH.slice(0, n).map((t, i) => `<button class="btn sm" data-do="supperread" data-a="${id}" data-b="${i}" aria-label="${t} supper’s story">${t}</button>`).join('')}</div>` : '';
+  if (n >= FULL) { const k = D.DECOR && D.DECOR['keep_' + id]; return `<section class="folk-supper" aria-label="Supper"><h3>Supper</h3>${k ? `<div class="supper-gift"><img class="pxa" src="${A.decorUrl(k.id, 4)}" width="64" height="64" alt="" draggable="false"><span><b>${esc(k.name)}</b><small>${esc(placed(id))}</small></span>${hasRoom() ? '<button class="btn sm" data-do="supperkeep">Place this keepsake</button>' : ''}</div>` : ''}${heard}</section>`; }
   if (rook(id)) return `<section class="folk-supper" aria-label="Supper"><h3>Supper</h3><p>${esc(why)}</p></section>`;
   const wait = Q.supperWait() > 0;
   return `<section class="folk-supper" aria-label="Supper"><h3>Supper</h3><p>${esc(n ? `${short} would come again for ${lowName(dish)}.` : `${short} would like ${lowName(dish)}. Cook enough for two.`)}</p>${UI.needTiles ? UI.needTiles({ [dish]: EACH }, { compact: true, live: true }) : ''}
@@ -67,10 +67,10 @@ const box = f => { const id = f.id, s = D.SUPPERS[id]; if (!s) return ''; const 
 const ico = n => (Q.ico ? Q.ico(n) : '');
 { const v0 = UI.V.people; UI.V.people = () => { let h = v0(); const f = FOLK[UI.tab.folk]; if (!f || !h.includes('<ul class="folk-notes">')) return h; h = h.replace('<ul class="folk-notes">', box(f) + '<ul class="folk-notes">');
     /* a plate on the card of anybody who could come tonight */
-    for (const id of Q.supperReady()) h = h.replace(new RegExp(`(<button class="folk-card[^>]*data-a="${id}"[^>]*>)`), `$1<i class="folk-plate" role="img" aria-label="Supper’s ready" data-tip="text:You have what they’d like for supper.">${ico('cooking')}</i>`);
+    for (const id of Q.supperReady()) h = h.replace(new RegExp(`(<button class="folk-card[^>]*data-a="${id}"[^>]*>)`), `$1<i class="folk-plate" role="img" aria-label="Supper’s ready" data-tip="text:You have what ${esc(FOLK[id].n)} would like for supper.">${ico('cooking')}</i>`);
     return h; }; }
 UI.DO = UI.DO || {};
 UI.DO.supperhost = id => { const why = Q.supperWhy(id); if (why) { if (Q.toast) Q.toast(why, true); return; } const n = Q.supperHost(id); if (n === false) return; if (Q.sfx) Q.sfx('quest'); if (UI.renderHud) UI.renderHud(); show(id, n, true); };
 UI.DO.supperread = (id, n) => { n = +n; if (D.SUPPERS[id] && n < Q.supperTold(id)) { if (Q.sfx) Q.sfx('page'); show(id, n, false); } };
-UI.DO.supperkeep = () => { if (S().house && S().house.owned) { UI.tab.houseView = 'decor'; Q.go('house'); } else if (Q.housesOwned && Q.housesOwned().length) { UI.tab.houseTown = Q.housesOwned()[0]; UI.tab.houseTab = 'decor'; UI.tab.houseSpot = 0; Q.go('houses'); } else if (Q.toast) Q.toast('It’s in the cupboard. Buy the cottage or a town house and you can stand it somewhere.'); };
+UI.DO.supperkeep = () => { if (S().house && S().house.owned) { UI.tab.houseView = 'decor'; Q.go('house'); } else if (Q.housesOwned && Q.housesOwned().length) { UI.tab.houseTown = Q.housesOwned()[0]; UI.tab.houseTab = 'decor'; UI.tab.houseSpot = 0; Q.go('houses'); } else if (Q.toast) Q.toast('The keepsake is in the cupboard. Buy the cottage or a town house and you can put the keepsake out.'); };
 })();

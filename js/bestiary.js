@@ -17,7 +17,7 @@ DQ.understanding = m => {
   const B = S().beast, T = DQ.researchAt(m), k = B.kills[m.id] || 0;
   if (m.boss) { const a = (B.answered || {})[m.id] || 0; return { main: 'Answer its special 5 times (Brace, Shield Bash, Arcane Ward, or survive it)', have: Math.min(5, a), need: 5, alt: 'or defeat it 3 times', altHave: Math.min(3, k), altNeed: 3, done: a >= 5 || k >= 3 }; }
   const w = (B.weakWins || {})[m.id] || 0, altNeed = (T[1] || 1) + 25;
-  return { main: 'Win 10 times using its weak point', have: Math.min(10, w), need: 10, alt: `or reach ${altNeed} defeats`, altHave: Math.min(altNeed, k), altNeed, done: w >= 10 || k >= altNeed };
+  return { main: 'Win 10 times on the weak point', have: Math.min(10, w), need: 10, alt: `or reach ${altNeed} defeats`, altHave: Math.min(altNeed, k), altNeed, done: w >= 10 || k >= altNeed };
 };
 DQ.understood = id => { const m = D.MON[id]; return !!m && DQ.understanding(m).done; };
 DQ.research = m => {
@@ -94,13 +94,13 @@ UI.openGuide = id => {
   const legendLocked = `<div class="gsec locked"><div class="gh">${ico('lock')}<b>${RANKS[5][1]}</b><small>${RANKS[5][2]}</small></div><p class="legend dim">Undiscovered</p></div>`;
   const story = `${sec(4, `<p>${esc(lore.note || 'No notes yet.')}</p>`)}
     ${r.rank > 5 ? sec(5, `<p class="legend">${esc(lore.legend || 'Undiscovered')}</p>`) : legendLocked}
-    ${seen ? UI.slayerHtml(m) : ''}<p class="sm dim gstars">Slayer stars: <span class="stars">${'★'.repeat(DQ.beastStars(id))}${'☆'.repeat(3 - DQ.beastStars(id))}</span> (+${DQ.beastStars(id) * 4}% damage against it)</p>`;
-  const body = `<div class="fguide"><div class="ghero">${ghead}${gladder}</div><div class="gcols"><div class="gcol gcol-know"><div class="gcol-h">Know it</div>${know}</div><div class="gcol gcol-drops"><div class="gcol-h">What it carries</div>${carries}</div><div class="gcol gcol-story"><div class="gcol-h">Its story and your goals</div>${story}</div></div></div>`; UI.guideOpen = id;
+    ${seen ? UI.slayerHtml(m) : ''}<p class="sm dim gstars">Slayer stars: <span class="stars">${'★'.repeat(DQ.beastStars(id))}${'☆'.repeat(3 - DQ.beastStars(id))}</span> (+${DQ.beastStars(id) * 4}% damage against this creature)</p>`;
+  const body = `<div class="fguide"><div class="ghero">${ghead}${gladder}</div><div class="gcols"><div class="gcol gcol-know"><div class="gcol-h">What you know</div>${know}</div><div class="gcol gcol-drops"><div class="gcol-h">What this creature carries</div>${carries}</div><div class="gcol gcol-story"><div class="gcol-h">This creature’s story and your goals</div>${story}</div></div></div>`; UI.guideOpen = id;
   /* a hunting-ground animal is hunted, never fought (owner, 6 Dec 2026): its page opens Hunting with it selected
-     (DQ.guideRoute, js/guide_materials.js); a creature keeps Prepare for it and Fight it in its own town */
+     (DQ.guideRoute, js/guide_materials.js); a creature keeps Get ready first and Fight in its own town */
   const hunt = m.hl ? DQ.guideRoute && DQ.guideRoute('creature', id) : null;
-  const acts = m.hl ? (hunt ? [{ label: hunt.label, primary: true, fn: () => hunt.go() }] : [])
-    : [...(m.town === S().town && !m.boss ? [{ label: 'Prepare for it', fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); } }] : []), ...(m.town === S().town ? [{ label: 'Fight it', primary: true, fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); DQ.startAct('fight', id); } }] : [])];
+  const acts = m.hl ? (hunt ? [{ label: seen ? `Hunt ${DQ.nameOr(m.name, 'this animal')}` : hunt.label, primary: true, fn: () => hunt.go() }] : [])
+    : [...(m.town === S().town && !m.boss ? [{ label: 'Get ready first', fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); } }] : []), ...(m.town === S().town ? [{ label: `Fight ${seen ? DQ.nameOr(m.boss?.short || m.name, 'this creature') : 'this creature'}`, primary: true, fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); DQ.startAct('fight', id); } }] : [])];
   DQ.modal({ title: 'Field guide', wide: true, body, actions: [{ label: 'Close' }, ...acts] });
 };
 Object.assign(UI.DO, { guide: a => UI.openGuide(a) });
@@ -147,7 +147,7 @@ DQ.recordKill = (m, drops) => {
   if (!knew && DQ.understanding(m).done && !DQ.forecasting && DQ.journal) DQ.journal('title', `You understand ${m.name} now. The field guide fills in its next entry${m.boss ? ', and its trophy gains a gold rim' : ''}.`, 'book');
   if (DQ.forecasting) return;
   const crossed = n => before < n && after >= n;
-  if (m.boss && crossed(10)) DQ.notify({ kind: 'unlock', key: 'slayer:trophy:' + m.id, icon: 'trophy', col: '#d8a64a', title: `Trophy earned: ${m.boss.short || m.name}`, text: `Ten victories over ${m.name}. ${S().house.owned ? 'Hang it on your cottage wall.' : 'You can hang it up once you own a cottage.'}`, action: { label: 'Open the field guide', fn: () => UI.openGuide(m.id) }, sound: 'quest', ttl: 12000 });
+  if (m.boss && crossed(10)) DQ.notify({ kind: 'unlock', key: 'slayer:trophy:' + m.id, icon: 'trophy', col: '#d8a64a', title: `Trophy earned: ${m.boss.short || m.name}`, text: `Ten victories over ${m.name}. ${S().house.owned ? 'Hang the trophy on your cottage wall.' : 'You can hang the trophy up once you own a cottage.'}`, action: { label: 'Open the field guide', fn: () => UI.openGuide(m.id) }, sound: 'quest', ttl: 12000 });
   const tn = m.boss ? 50 : 250;
   if (crossed(tn)) DQ.notify({ kind: 'unlock', key: 'slayer:title:' + m.id, icon: 'star', col: '#d8a64a', title: `Title earned: ${DQ.beastTitleName(m)}`, text: `${fmt(tn)} victories over ${m.name}. Wear it from the field guide.`, action: { label: 'Wear title', fn: () => { DQ.setTitle('beast:' + m.id); UI.renderHud && UI.renderHud(); } }, sound: 'quest', ttl: 12000 });
 };

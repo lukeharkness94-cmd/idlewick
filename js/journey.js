@@ -84,7 +84,7 @@ D.PROJECT_VOICES = {
   hearth: ['A Cold Edge miner', 'You come up off a shift and there’s a fire going. I’ve wanted that since about March.'],
   lanterns: ['A Mucklefen guide', 'Follow the yellow ones. If it’s green and it moves, that isn’t one of ours.'],
   cistern: ['A fireguard of Smeltham', 'We filled every bucket in the place. Warden Ignis did the last forty herself.'],
-  bridge: ['A Highstairs monk', 'They sing on the way across now. They used to hold their breath.'],
+  bridge: ['A Highstairs monk', 'The brothers sing on the way across now. They used to hold their breath.'],
   refuge: ['A weary traveller', 'Is this for anybody? I’ve been sleeping in a wardrobe.']
 };
 /* Regional projects use that region's own materials and give a distinct benefit. Every regional project also keeps the
@@ -126,13 +126,13 @@ const moreProjects = {
   ['fen_herbary','herbary','Reopen the herbary','There’s bogmint and goldleaf hung up to dry, and you have to duck.',{coins:4500,crop_goldleaf:20,log_maple:25},{xp_herbalism:.05},'Herbalism XP +5%.',['Herbwife Mora','Bogmint for a fever and goldleaf for a cough. If you’ve got both, you want your bed.']],
   ['fen_stilthouse','stilthouse','Raise the stilt houses','Six houses up out of the wet, with new ladders, and curtains in one of them.',{coins:5500,log_mangrove:40,bogscale:10},{heal:.03},'Food restores 3% more health.',['A fen mother','The baby crawled right across the floor yesterday and came up dry.']],
   ['fen_eelweir','eelweir','Mend the eel weir','They’ve woven the gap shut with willow, and the baskets fill up overnight.',{coins:6500,raw_catfish:30,log_maple:30},{speed_fishing:.03},'Fishing is 3% faster.',['Eel-catcher Pip','Half for us and half goes through to breed, that’s how Dad did it. Mind your fingers.']],
-  ['fen_shrine','shrine','Rekindle the marsh shrine','There’s one small flame, kept in by a glass, and the mist stops about ten yards short.',{coins:8000,ore_bogiron:20,bar_steel:20},{xp_magic:.05},'Magic XP +5%.',['Sister Wyn','They used to come right up to the window. It’s nice to have the curtain open.']]],
+  ['fen_shrine','shrine','Rekindle the marsh shrine','There’s one small flame, kept in by a glass, and the mist stops about ten yards short.',{coins:8000,ore_bogiron:20,bar_steel:20},{xp_magic:.05},'Magic XP +5%.',['Sister Wyn','The lights used to come right up to the window. It’s nice to have the curtain open.']]],
  emberfall: [
   ['ember_kiln','kiln','Restore the glass kiln','They blow window glass on the early shift. The chapel’s getting the first of it.',{coins:7000,ore_obsidian:20,log_cinderbark:30},{speed_crafting:.03},'Crafting is 3% faster.',['Glassblower Ines','Blow gently, turn it, keep turning it. If you need to sneeze, put it down first. I didn’t.']],
   ['ember_armoury','armoury','Restock the armoury','Blades on the left, shields on the right, and a list on the door of who’s got what.',{coins:9000,bar_mithril:15,log_yew:30},{xp_smithing:.05},'Smithing XP +5%.',['Armourer Vass','That’s eighty straps replaced. One patrol’s been going out tied together with string.']],
   ['ember_baths','baths','Reopen the hot baths','Three pools, hot, very hot and one for people who’ve made a mistake.',{coins:11000,ore_obsidian:25,bar_mithril:10},{regen:.05},'You heal 5% faster outside fights.',['A fireguard of Smeltham','I went in at six with a bad shoulder, and by eight I couldn’t tell you which one.']],
   ['ember_ward','ward','Raise the flame wards','They’re cut into the outside wall every ten feet, and the paint’s stopped blistering.',{coins:13000,ember_core:3,bar_mithril:20},{dr:.01},'Creatures deal 1% less damage.',['Warden Ignis','I held my hand against it at noon and it was only warm. We’re keeping the buckets.']],
-  ['ember_forge','greatforge','Relight the dragon forge','The mountain’s own fire comes up through the floor. They’ve had to move the coat hooks.',{coins:16000,drakehide:6,log_cinderbark:40},{speed_smithing:.03},'Smithing is 3% faster.',['Old Brannoc’s cousin','It’s hotter than the one at home. Don’t tell him, he’ll want to come and look at it.']]],
+  ['ember_forge','greatforge','Relight the dragon forge','The mountain’s own fire comes up through the floor. They’ve had to move the coat hooks.',{coins:16000,drakehide:6,log_cinderbark:40},{speed_smithing:.03},'Smithing is 3% faster.',['Old Brannoc’s cousin','It’s hotter than Brannoc’s forge at home. Don’t tell him, he’ll want to come and look.']]],
  skyreach: [
   ['sky_windchimes','chimes','Hang the wind chimes','Thirty-two of them. You can tell which way the wind is with your eyes shut.',{coins:12000,ore_skyglass:10,log_windpine:30},{xp_research:.05},'Scholarship XP +5%.',['Brother Aldous','I sat under them for an hour and I didn’t think of anything! Then I thought of lunch.']],
   ['sky_terraces','terraces','Replant the terraces','Sunbloom on twelve terraces. The top one gets watered with a jug on a rope.',{coins:15000,crop_sunbloom:20,log_magic:20},{grow:.03},'Crops grow 3% faster.',['Gardener Lio','The plants at the top are twice as tall as the ones at the bottom, and so are the slugs.']],
@@ -290,7 +290,7 @@ const learnStep = (sk, depth) => {
   }
   const seed = !open.length && left.find(r => r.item && r.item.startsWith('seed_')); if (!seed || !UI.DO.tasteplant) return null;
   const name = D.ITEMS[seed.item].name.toLowerCase();
-  if (seed.have >= seed.need) return { ...step(`Plant your ${name}`, `Planting them opens ${D.SK[sk].name}.`, 'tasteplant', seed.item.slice(5)), label: 'Plant them' };
+  if (seed.have >= seed.need) return { ...step(`Plant your ${name}`, `Planting ${name} opens ${D.SK[sk].name}.`, 'tasteplant', seed.item.slice(5)), label: `Plant ${name}` };
   return (D.SHOPS[S().town] || []).includes(seed.item) && S().coins >= DQ.buyPrice(seed.item) ? step(`Buy ${name}`, `${tally(seed)}${name}${to}`, 'journeysupply', seed.item, '10') : null;
 };
 const workFor = (item, n, gap, depth = 0, why = '') => {
@@ -310,14 +310,14 @@ const workFor = (item, n, gap, depth = 0, why = '') => {
   if (src.kind === 'farm') {
     const crop = item.replace(/^crop_/, ''), seed = 'seed_' + crop, plots = F.plots || [], can = UI.DO.tasteplant && UI.DO.tasteharvest;
     if (!can) return step(`Grow ${name}`, detail, 'route', item);
-    if (plots.some(p => p.crop === crop && DQ.plotRipe(p))) return { ...step(`Harvest your ${name} crop`, detail, 'tasteharvest'), label: 'Harvest it' };
+    if (plots.some(p => p.crop === crop && DQ.plotRipe(p))) return { ...step(`Harvest your ${name} crop`, detail, 'tasteharvest'), label: 'Harvest the crop' };
     if (plots.some(p => p.crop === crop) || !plots.some(p => !p.crop)) return null; /* growing, or no plot free */
-    if (DQ.have(seed) > 0) return { ...step(`Plant ${name} seeds`, detail, 'tasteplant', crop), label: 'Plant them' };
+    if (DQ.have(seed) > 0) return { ...step(`Plant ${name} seeds`, detail, 'tasteplant', crop), label: 'Plant the seeds' };
     return sold(seed) ? step(`Buy ${name} seeds`, detail, 'journeysupply', seed) : null;
   }
   if (src.kind === 'animal') {
     const animal = D.ANIMALS.find(a => a.prod === item), mine = (F.animals || []).filter(a => a.id === animal.id);
-    if (mine.some(a => a.stored)) return { ...step(`Collect your ${name}`, detail, 'collectall'), label: 'Collect it' };
+    if (mine.some(a => a.stored)) return { ...step(`Collect your ${name}`, detail, 'collectall'), label: `Collect ${name}` };
     return !mine.length && S().coins >= animal.price && (F.animals || []).length < DQ.penSlots() ? step(`Buy a ${animal.name.toLowerCase()} for ${name}`, detail, 'route', item) : null;
   }
   if (src.kind === 'shop') return sold(item) ? step(`Buy ${name}`, detail, 'journeysupply', item, gap >= 10 ? '10' : '1') : src.town !== S().town && S().coins >= DQ.buyPrice(item) ? away(`Buy ${name}`) : null;
@@ -338,7 +338,7 @@ const projectStep = id => DQ.journeyNext(id);
 /* the closest restoration here with something to do for it now, or undefined */
 DQ.workableRestoration = () => openRestorations().find(id => !projectStep(id).blocked);
 DQ.journeyNext = (id = S().journey || 'boss') => {
-  if (id === 'village') { const v = nextVillageProject(), next = v && DQ.journeyNext(v); return v ? next.blocked ? DQ.journeyNext('boss') : next : step('Withy Green is restored', 'Every project here is finished. Their bonuses are yours for good.', 'go', 'projects'); }
+  if (id === 'village') { const v = nextVillageProject(), next = v && DQ.journeyNext(v); return v ? next.blocked ? DQ.journeyNext('boss') : next : step('Withy Green is restored', 'Every project here is finished. The buildings’ bonuses are yours for good.', 'go', 'projects'); }
   if (D.PROJECTS[id]) {
     const project = D.PROJECTS[id];
     if (S().projects[id]) return step('Project complete', project.story + ' ' + project.reward, 'go', 'map');
@@ -371,7 +371,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     const hc = DQ.buildCost ? DQ.buildCost('house') : { coins: D.HOUSE.price }, why = DQ.buildReason ? DQ.buildReason(hc) : (S().coins < D.HOUSE.price ? 'x' : '');
     if (S().coins < D.HOUSE.price) return step('Save for your cottage', fmt(S().coins) + ' / ' + fmt(D.HOUSE.price) + ' coins. Sell spare resources and claim quests.', 'go', 'character');
     if (why) return step('Gather materials for your cottage', why, 'go', 'house');
-    return step('Buy your cottage', 'You have the level, coins and materials for it.', 'go', 'house');
+    return step('Buy your cottage', 'You have the level, coins and materials.', 'go', 'house');
   }
   const bossQuest = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === 'grubnash'));
   if (bossQuest && DQ.questState(bossQuest) === 'ready') return step('Claim your reward', `${bossQuest.giver} is waiting to thank you.`, 'qclaim', bossQuest.id);
@@ -379,13 +379,13 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
   if (S().town !== 'willowbrook') return step('Return to Withy Green', 'Grubnash is still out past the last fence.', 'journeytravel', 'willowbrook');
   const first = D.QM.first_steps, firstState = DQ.questState(first);
   if (firstState === 'new') return step('Meet Elder Peg', 'Goblins broke the well. Elder Peg needs food and timber.', 'qstart', first.id);
-  if (firstState === 'ready') return step('Claim First Steps', 'Collect your XP and coins from Elder Peg. Her broken well is waiting on timber, and Grubnash on you.', 'qclaim', first.id);
+  if (firstState === 'ready') return step('Claim First Steps', 'Collect your XP and coins from Elder Peg. Her broken well is waiting on timber, and Grubnash is still up at the fort.', 'qclaim', first.id);
   if (firstState === 'active') {
     const p = S().q[first.id], index = first.obj.findIndex((o, i) => DQ.objProg(first, p, i) < o.n);
     if (index >= 0) return index === 0 ? task('Catch five shrimp', 'First Steps: 5 shrimp and 5 logs.', 'fish', 'shrimp') : task('Chop five logs', 'First Steps: 5 logs for the well.', 'wood', 'normal');
   }
-  if (bossQuest && DQ.questState(bossQuest) === 'new') return step(`Accept “${bossQuest.name}”`, `${bossQuest.giver} asks you to beat Grubnash. Accept it first so the win counts.`, 'qstart', bossQuest.id);
-  if (!DQ.skillUnlocked('cooking')) return (S().stats.catch || 0) < 5 ? task('Learn Cooking', 'Catch five fish and chop five logs to learn it.', 'fish', 'shrimp') : task('Learn Cooking', 'Chop five logs for a cooking fire, then cook your catch.', 'wood', 'normal');
+  if (bossQuest && DQ.questState(bossQuest) === 'new') return step(`Accept “${bossQuest.name}”`, `${bossQuest.giver} asks you to beat Grubnash. Accept the quest first so the win counts.`, 'qstart', bossQuest.id);
+  if (!DQ.skillUnlocked('cooking')) return (S().stats.catch || 0) < 5 ? task('Learn Cooking', 'Catch five fish and chop five logs to learn Cooking.', 'fish', 'shrimp') : task('Learn Cooking', 'Chop five logs for a cooking fire, then cook your catch.', 'wood', 'normal');
   const food = DQ.foods().reduce((n, id) => n + DQ.have(id) * D.ITEMS[id].heal, 0), req = D.MON.grubnash.boss.req;
   /* never send a beginner to fight with nothing to eat: mudlings swing back, and a knock-out ends the session's training */
   if (DQ.combatLvl() < req && food < DQ.maxHp()) return DQ.have('raw_shrimp') >= 12 || (DQ.act && DQ.act.kind === 'recipe' && DQ.have('raw_shrimp') > 0)
@@ -401,7 +401,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
      The Cold Forge, enough smelting for Smithing 3 and a bronze helm the hero made, worn before the first try */
   const forge = DQ.combatLvl() < req && DQ.forgeStep(req);
   if (forge) return forge;
-  if (DQ.combatLvl() < req) return task('Train for Grubnash', 'Combat ' + DQ.combatLvl() + ' / ' + req + '. Every mudling you beat raises it.' + (food < DQ.maxHp() ? ' Cook a little food on the way.' : ''), 'fight', 'mudling');
+  if (DQ.combatLvl() < req) return task('Train for Grubnash', 'Combat ' + DQ.combatLvl() + ' / ' + req + '. Every mudling you beat raises your Combat level.' + (food < DQ.maxHp() ? ' Cook a little food on the way.' : ''), 'fight', 'mudling');
   /* Ready by level: let the battle forecast decide what, if anything, is missing. */
   const f = DQ.bossForecast ? DQ.bossForecast('grubnash') : null;
   if (f && f.winRate >= .75) return task('Challenge Grubnash', `Your odds: about ${Math.round(f.winRate * 100)}% wins with the gear and food you have now.`, 'fight', 'grubnash');
@@ -425,7 +425,7 @@ DQ.forgeStep = req => {
   const pick = D.QM.miners_pick, forge = D.QM.mq_smithing, helm = 'bronze_helm', r = D.RECIPES.smith_bronze_helm;
   if (!pick || !forge || !r || !D.ITEMS[helm]) return null;
   if (S().equip.head && DQ.questState(forge) === 'done') return null;
-  if (!S().equip.head && DQ.have(helm) > 0) return step('Wear your bronze helm', 'Put it on before Grubnash.', 'equip', helm);
+  if (!S().equip.head && DQ.have(helm) > 0) return step('Wear your bronze helm', 'Put the helm on before you fight Grubnash.', 'equip', helm);
   const ps = DQ.questState(pick);
   if (ps === 'new' && !DQ.questUnlocked(pick)) return null;
   if (ps === 'new') return step(`Accept “${pick.name}”`, `${pick.giver}’s spare pickaxe opens Mining, and bronze armour for Grubnash starts there.`, 'qstart', pick.id);
@@ -438,8 +438,8 @@ DQ.forgeStep = req => {
     if (o.ev === 'kill') return step(o.label, more, 'huntquest', o.key);
     return step(`Continue “${q.name}”`, o.label, 'questcontinue', q.id);
   };
-  if (ps === 'active') return objStep(pick, `${pick.giver}’s spare pickaxe is yours for it.`);
-  if (ps === 'ready') return step('Collect your pickaxe', `${pick.giver} has it ready. Mining opens with it.`, 'qclaim', pick.id);
+  if (ps === 'active') return objStep(pick, `${pick.giver}’s spare pickaxe is yours for finishing the job.`);
+  if (ps === 'ready') return step('Collect your pickaxe', `${pick.giver} has the pickaxe ready. Mining opens with it.`, 'qclaim', pick.id);
   const fs = DQ.questState(forge);
   if (fs === 'new' && DQ.questUnlocked(forge)) return step(`Accept “${forge.name}”`, `${forge.giver} will show you the furnace. Bronze bars make a helm for Grubnash.`, 'qstart', forge.id);
   if (fs !== 'done' && !DQ.questUnlocked(forge) && DQ.skillUnlocked('mining')) {
@@ -456,7 +456,7 @@ DQ.forgeStep = req => {
   if (lv < r.lvl) {
     const xpTo = Math.max(0, D.XPF[r.lvl] - (S().xp.smithing || 0)), smelts = Math.ceil(xpTo / (D.RECIPES.smelt_bronze.xp || 6));
     if (pairs >= smelts || (pairs > 0 && DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === 'smelt_bronze'))
-      return task('Smelt bronze bars', `Smithing ${lv} / ${r.lvl} for the helm. Every bar counts towards it.`, 'recipe', 'smelt_bronze');
+      return task('Smelt bronze bars', `Smithing ${lv} / ${r.lvl} for the helm. Every bar counts towards that level.`, 'recipe', 'smelt_bronze');
     return mineLow(`${smelts - pairs} more of each to smelt your way to Smithing ${r.lvl} for the helm.`, smelts);
   }
   if (bars >= (r.in.bar_bronze || 2)) return task('Smith a bronze helm', `${D.ITEMS[helm].name}: +${(D.ITEMS[helm].b || {}).def || 1} Defence for Grubnash.`, 'recipe', r.id);
@@ -475,13 +475,13 @@ DQ.regionNext = () => {
   const town = D.TOWN[b.town], short = b.boss.short || b.name, bq = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === b.id));
   if (S().town !== b.town) return step(`Travel to ${town.name}`, `${short} is the next challenge on the road.`, 'journeytravel', b.town);
   if (bq && DQ.questState(bq) === 'ready') return step('Claim your reward', `${bq.giver} is waiting to thank you.`, 'qclaim', bq.id);
-  if (bq && DQ.questState(bq) === 'new') return step(`Accept “${bq.name}”`, `${bq.giver} asks you to beat ${short}. Accept it first so the win counts.`, 'qstart', bq.id);
+  if (bq && DQ.questState(bq) === 'new') return step(`Accept “${bq.name}”`, `${bq.giver} asks you to beat ${short}. Accept the quest first so the win counts.`, 'qstart', bq.id);
   const req = b.boss.req;
   if (DQ.combatLvl() < req) { const fs = DQ.foodStep && DQ.foodStep(`Training here hits back harder than mudlings.`); if (fs) return fs; }
   const targets = D.MONLIST.filter(m => m.town === b.town && !m.boss && !m.mini && !m.hl && !m.tower);
   const trainingLevel = b.id === 'oldtusk' ? Math.min(16, DQ.combatLvl()) : DQ.combatLvl() + 2;
   const candidate = targets.filter(m => m.cl <= trainingLevel).sort((a, c) => c.cl - a.cl)[0] || targets[0];
-  const train = detail => task(`Train for ${short}`, `${detail}${candidate ? ` Fight ${DQ.plural(candidate.name).toLowerCase()} to raise it.` : ''}`, 'fight', candidate?.id || b.id);
+  const train = detail => task(`Train for ${short}`, `${detail}${candidate ? ` Fight ${DQ.plural(candidate.name).toLowerCase()} to raise your Combat level.` : ''}`, 'fight', candidate?.id || b.id);
   if (DQ.combatLvl() < req) {
     const detail = `Combat ${DQ.combatLvl()} / ${req}.`;
     if (false /* 4 Dec 2026: no Train Defence focus */ && candidate && DQ.weaponStyle() === 'melee') {
@@ -503,7 +503,7 @@ DQ.regionNext = () => {
   if (tip?.key === 'rest') return restStep(tip);
   if (tip) return step(tip.title, `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}${tip.text}`, tip.action, tip.a);
   const food = DQ.foodStep?.(`Bring enough food to train for ${short}.`);
-  return food || train('A bit more practice first. The boss preview shows what counters it, and your max hit.');
+  return food || train('A bit more practice first. The boss preview shows what counters the boss, and your max hit.');
 };
 /* Optional goals beside the one primary action: something short, something over a few sessions, a long pursuit */
 DQ.optionalGoals = () => {
@@ -569,7 +569,7 @@ UI.journeyPanel = () => {
   if (DQ.goalDone(goal)) {
     /* the chosen goal is finished: say so, offer the natural next goal and a way to choose another */
     const t = goal === 'boss' ? DQ.goalTarget() : null, nextTown = t && D.TOWNS[D.TOWN[t.town].idx + 1], bq = t && D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === t.id)), claim = bq && DQ.questState(bq) === 'ready';
-    const nb = DQ.regionBoss(), detail = goal === 'boss' ? `${t.name} is defeated.${nextTown ? ` ${nextTown.name} is now open.` : ''}` : goal === 'house' ? 'Your cottage is yours. Rooms and fittings add lasting bonuses.' : goal === 'village' ? 'Every Withy Green project is finished, and you keep their bonuses.' : `${D.PROJECTS[goal].name} is complete. ${D.PROJECTS[goal].reward}`;
+    const nb = DQ.regionBoss(), detail = goal === 'boss' ? `${t.name} is defeated.${nextTown ? ` ${nextTown.name} is now open.` : ''}` : goal === 'house' ? 'Your cottage is yours. Rooms and fittings add lasting bonuses.' : goal === 'village' ? 'Every Withy Green project is finished, and you keep the buildings’ bonuses.' : `${D.PROJECTS[goal].name} is complete. ${D.PROJECTS[goal].reward}`;
     const primary = claim ? `<button class="btn primary" data-do="qclaim" data-a="${bq.id}">Claim reward</button>` : goal === 'boss' && nb ? `<button class="btn primary" data-do="destination" data-a="boss">Next goal: defeat ${esc(nb.boss.short || nb.name)}</button>` : '';
     return `<section class="panel journey goal-done"><div class="phead"><div><span class="k">Goal complete</span><h2>${ico('check')} ${esc(label)}</h2></div></div>
       <p class="journey-why">${esc(detail)}</p>
@@ -601,7 +601,7 @@ UI.projectsPanel = () => {
   /* each count is a button (owner, 6 Dec 2026: "the needs and finished areas should be clickable"): it selects the
      next site in that state after the one shown, so repeated clicks walk through them */
   const order = entries.map(([k]) => k), nextIn = k => { const of = order.filter(x => DQ.projectState(x) === k); return of[(of.indexOf(id) + 1) % of.length] || of[0]; };
-  const legend = `<div class="site-legend" role="group" aria-label="Sites by what they need">${states.map(({ k, n }) => `<button class="sl ps-${k}" ${n ? `data-do="projectpick" data-a="${nextIn(k)}"` : 'disabled'} aria-label="${n} ${esc(DQ.PROJECT_STATE[k][0].toLowerCase())}${n ? ': show ' + (n > 1 ? 'the next one' : 'it') : ''}" data-tip="text:${esc(DQ.PROJECT_STATE[k][0])}${n ? '. Click to show ' + (n > 1 ? 'the next one' : 'it') : ''}"><span class="sl-sign">${esc(SITE_WORD[k])}</span><b>${n}</b></button>`).join('')}</div>`;
+  const legend = `<div class="site-legend" role="group" aria-label="Sites by what each one needs">${states.map(({ k, n }) => `<button class="sl ps-${k}" ${n ? `data-do="projectpick" data-a="${nextIn(k)}"` : 'disabled'} aria-label="${n} ${esc(DQ.PROJECT_STATE[k][0].toLowerCase())}${n ? ': show ' + (n > 1 ? 'the next site' : 'the site') : ''}" data-tip="text:${esc(DQ.PROJECT_STATE[k][0])}${n ? '. Click to show ' + (n > 1 ? 'the next site' : 'the site') : ''}"><span class="sl-sign">${esc(SITE_WORD[k])}</span><b>${n}</b></button>`).join('')}</div>`;
   const now = DQ.projectState(id), nowGive = DQ.contributionText(id);
   const shortfall = DQ.projectShortfall(id);
   const [missing, count] = shortfall.find(([item]) => item !== 'coins') || shortfall[0] || [];
@@ -610,7 +610,7 @@ UI.projectsPanel = () => {
   const siteNow = `<small class="site-now ps-${done ? 'done' : now}">${esc(D.TOWN[town].name)}: ${esc(DQ.PROJECT_STATE[done ? 'done' : now][0])}</small>`;
   const gain = String(done ? DQ.projectGain(id) : project.reward || '').split(/(?<=\.)\s/)[0];
   const story = `<p class="proj-story">${esc(done ? project.story : D.PROJECT_NOW[id] || '')}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
-  const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
+  const lines = done ? '' : `<div class="proj-lines" aria-label="What this building needs">${Object.entries(project.cost).map(([material, n]) => {
     const got = Math.min(n, g[material] || 0), left = n - got;
     /* one row per need (owner, 22 Dec 2026): its picture and name lead to its source, one count says what is delivered
        or in hand against what it takes (things that stand in for each other share the row), and a row with something to
@@ -623,7 +623,7 @@ UI.projectsPanel = () => {
     }).map((h, i) => i ? `<span class="proj-alt"><span class="proj-or">or</span>${h}</span>` : h).join('');
     const give = left && have && (material !== 'coins' || have >= left) ? opts.find(item => Math.floor(held(item)) > 0) : null, amount = Math.min(left, have);
     const what = give && `Deliver ${fmt(amount)} ${esc((amount === 1 ? nameOf(give) : give === 'coins' ? 'coins' : DQ.plural(nameOf(give))).toLowerCase())}`;
-    const tip = left ? ` data-tip="text:${got ? `${fmt(got)} delivered, ${fmt(have)} in hand. ` : ''}${project.relic ? '' : `${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in`}"` : '';
+    const tip = left ? ` data-tip="text:${got ? `${fmt(got)} delivered, ${fmt(have)} in hand. ` : ''}${project.relic ? '' : `${esc(bundleLabel(id, material))}: the crew give you a loaf when everything’s in`}"` : '';
     return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-need">${names}</span><b class="proj-n ${n0 >= n ? 'good' : 'short'}">${left ? '' : '✓ '}${count}</b>${give ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${give}" data-b="each" aria-label="${what}" data-tip="text:${what}">Deliver</button>` : ''}</section>`;
   }).join('')}</div>`;
   const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver what you have">Deliver what you have</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;

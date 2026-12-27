@@ -36,7 +36,7 @@ for (const k of ['abil', 'abilswap', 'spell', 'spelltoggle', 'artspell']) { cons
 
 /* ---------- the board button and its sheet ---------- */
 /* the presets are starting trigger sets (js/ability_triggers.js) */
-const TACTICS = () => [['automatic', 'Balanced', 'Attack abilities on their usual rhythm.'], ['finish', 'Finish strong', 'Attack abilities wait until the foe is below half.'], ['guarded', 'Guarded', 'Attack abilities land on its special. Retreats under half health once the food runs out.']];
+const TACTICS = () => [['automatic', 'Balanced', 'Attack abilities on their usual rhythm.'], ['finish', 'Finish strong', 'Attack abilities wait until the foe is below half.'], ['guarded', 'Guarded', 'Attack abilities land on the foe’s special. Retreats under half health once the food runs out.']];
 UI.tacticsButton = () => { const auto = Q.boardAuto(), p = D.PACE[Q.fightPace()].name, lab = `${auto ? 'Auto' : 'Custom'}, ${p}`;
   return `<button class="btn sm cb-open" data-do="board" aria-label="Your board: ${lab}" data-tip="text:Your board: ${auto ? 'Auto picks abilities and a spell for each foe' : 'you set abilities and spell yourself'}, ${p} pace">${ico('shield')}<span class="muse-tactic-label">${lab}</span></button>`; };
 const floorPct = k => Math.round(Q.RETREAT_FLOORS[k] * 100);
@@ -63,7 +63,7 @@ UI.DO.boardtactic = id => { if (!TACTICS().some(t => t[0] === id)) return; keep(
 const secs = ms => (ms / 1000).toFixed(1).replace(/\.0$/, '');
 UI.spellLabel = () => { const sp = Q.spellKnown && Q.skillUnlocked('magic') ? Q.spellKnown() : null; if (!sp) return null; const on = Q.spellOn(), dry = on && Q.have('rune') < Q.spellCost(sp);
   return { sp, on, dry, name: on ? sp.name : 'No spell', small: !on ? 'Spell' : dry ? 'Out of runes' : `${Q.spellCost(sp)} rune${Q.spellCost(sp) > 1 ? 's' : ''}, ${secs(Q.spellEvery(sp))}s`,
-    tip: on ? `Spell: ${sp.name} hits up to ${Q.spellTop(sp)} every ${secs(Q.spellEvery(sp))} seconds for ${Q.spellRunesSay(sp)}, beside your weapon${dry ? '. You are out of runes, so it rests' : ''}. Click to choose another.` : 'No spell: your weapon fights alone and your runes are kept. Click to choose a spell.' }; };
+    tip: on ? `Spell: ${sp.name} hits up to ${Q.spellTop(sp)} every ${secs(Q.spellEvery(sp))} seconds for ${Q.spellRunesSay(sp)}, beside your weapon${dry ? '. You are out of runes, so the spell rests' : ''}. Click to choose another.` : 'No spell: your weapon fights alone and your runes are kept. Click to choose a spell.' }; };
 const picker = () => { const cur = Q.spellOn() ? (Q.spellKnown() || {}).id : null, runes = Q.have('rune');
   const cards = D.SPELLS.map(sp => { const known = Q.lvl('magic') >= sp.lvl, el = D.DTYPES[D.SPELL_EL[sp.id]];
     return known ? `<button class="btn muse-choice cb-spell ${cur === sp.id ? 'on' : ''}" data-do="boardspell" data-a="${sp.id}" aria-pressed="${cur === sp.id}" style="--c:${el.col}"><b>${ico(el.ic)}${esc(sp.name)}</b><span>${esc(el.name)}, hits up to ${Q.spellTop(sp)}, ${Q.spellRunesSay(sp)}</span></button>`

@@ -34,7 +34,7 @@ const tick = () => { if (!S() || !S().chart) return; const gt = GT();
 { const w0 = Q.advanceWorld; Q.advanceWorld = dt => { w0(dt); if (!Q.forecasting) tick(); }; }
 
 /* ---------- rebuilding it, and changing what it's for ---------- */
-Q.ruinWhy = town => !Q.placeHas(town, 'ruin') ? 'You haven’t found it yet.' : Q.lvl('exploration') < C.buildLvl ? `Needs Exploration ${C.buildLvl}` : Q.buildReason(C.towns[town].cost) || '';
+Q.ruinWhy = town => !Q.placeHas(town, 'ruin') ? 'You haven’t found this ruin yet.' : Q.lvl('exploration') < C.buildLvl ? `Needs Exploration ${C.buildLvl}` : Q.buildReason(C.towns[town].cost) || '';
 const commit = (before, sorry) => { if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; if (Q.toast) Q.toast(sorry, true); return false; } return true; };
 Q.ruinSet = (town, use) => { if (off() || !C.towns[town] || !Object.hasOwn(C.uses, use)) return false; const now = Q.ruinUse(town); if (now === use) return false;
   const before = JSON.parse(JSON.stringify(S()));

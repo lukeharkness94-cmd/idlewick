@@ -28,7 +28,7 @@ const beastOdds = id => { const own = S().pets.owned[id], egg = Q.eggOf && Q.egg
   const o = Q.petOdds(id); if (!o || o.where === 'Unknown') return '';
   const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `${oneIn(o.p)} each task, ${oneIn(o.kill)} each victory` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% chance a try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
   const counted = o.p && !o.luck && o.per !== 'try' && !o.price;
-  return `<div class="mu-odds"><span class="k">How to get one</span>${row('', '', esc(o.where), '', `<b>${esc(odds)}</b>${counted ? tries(o.tries || 0, o.unit, o.p) : ''}`)}</div>`; };
+  return `<div class="mu-odds"><span class="k">How to get this beast</span>${row('', '', esc(o.where), '', `<b>${esc(odds)}</b>${counted ? tries(o.tries || 0, o.unit, o.p) : ''}`)}</div>`; };
 /* a boss's or mini-boss's rare drops, in the Trophy Hall */
 UI.bossDropRows = m => { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || (Q.combatLvl && Q.combatLvl() >= (m.boss || m.mini || {}).req);
   return (m.drops || []).filter(([id, , p]) => { const it = D.ITEMS[id]; return it && p < .2 && (it.slot || it.unique || it.rare); }).map(([id, , p]) => { const found = !!(S().beast.drops || {})[m.id + ':' + id];
@@ -38,8 +38,8 @@ const trophyOdds = id => { const m = D.MON[id]; if (!m || m.tower) return ''; co
 const luckyOdds = id => { const r = Q.depthRareInfo && Q.depthRareInfo(id); if (!r) return '';
   const give = r.held && !r.donated ? `<div class="btnrow"><button class="btn primary" data-do="depthdonate" data-a="${esc(id)}">Donate to the museum</button></div>` : '';
   if (r.found) return r.donated ? '' : `<p class="mu-odds-line">Found${r.held ? '' : ', but no longer held'}.</p>${give}`;
-  if (!r.chance) return `<div class="mu-odds"><span class="k">Where it turns up</span>${row('', '', esc(r.where), '', r.open ? '<b>The first time you finish it</b>' : `<span class="tag">Lv ${r.lvl}</span>`)}</div>`;
-  return `<div class="mu-odds"><span class="k">Where it turns up</span>${row('', '', esc(r.where), '', r.open ? `<b>${oneIn(r.chance)} per ${esc(r.per)}, certain by ${fmt(r.pity)}</b><small class="mu-tries">${fmt(r.tries)} of ${fmt(r.pity)} so far</small>${meter(r.tries, 1 / r.pity)}` : `<span class="tag">Lv ${r.lvl}</span>`)}</div>${give}`; };
+  if (!r.chance) return `<div class="mu-odds"><span class="k">Where this turns up</span>${row('', '', esc(r.where), '', r.open ? '<b>The first time you finish the job</b>' : `<span class="tag">Lv ${r.lvl}</span>`)}</div>`;
+  return `<div class="mu-odds"><span class="k">Where this turns up</span>${row('', '', esc(r.where), '', r.open ? `<b>${oneIn(r.chance)} per ${esc(r.per)}, certain by ${fmt(r.pity)}</b><small class="mu-tries">${fmt(r.tries)} of ${fmt(r.pity)} so far</small>${meter(r.tries, 1 / r.pity)}` : `<span class="tag">Lv ${r.lvl}</span>`)}</div>${give}`; };
 /* the drop a creature's Hall of Creatures entry asks for (js/museum.js), once you have met it */
 const hallOdds = id => { const m = D.MON[id], want = Q.hallDrop ? Q.hallDrop(id) : null, kills = S().beast.kills[id] || 0; if (!m || !want || !kills) return '';
   if (Q.hallGiven(id)) return `<p class="mu-odds-line">Given: ${esc(D.ITEMS[want.id].name)}</p>`;

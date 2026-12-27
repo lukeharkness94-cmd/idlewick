@@ -50,7 +50,7 @@ DQ.luckLeft = () => { const b = DQ.buffs().find(x => x.type === 'luck'); return 
 DQ.buyTonic = () => {
   const o = DQ.rareOffers().tonic; if (!o.open) return DQ.toast(o.need, true);
   if (S().coins < o.price) return DQ.toast('Not enough coins', true);
-  const left = DQ.luckLeft(); if (left >= TONIC_MAX - 1000) return DQ.toast('You’ve had one of those. Wait until it wears off.', true);
+  const left = DQ.luckLeft(); if (left >= TONIC_MAX - 1000) return DQ.toast('You’ve had a tonic already. Wait until it wears off.', true);
   const before=JSON.parse(JSON.stringify(S()));S().coins -= o.price; S().tonicBoughtAt=GT(); const until = GT() + Math.min(TONIC_MAX, left + TONIC_MS);
   S().buffs = DQ.buffs().filter(b => b.type !== 'luck').concat({ type: 'luck', mult: 1.5, until, name: 'Fortune' }); if(!DQ.save()){DQ.S=before;DQ.fxDirty();return false;} DQ.sfx('buy'); DQ.emit('shop'); return true;
 };
@@ -81,7 +81,7 @@ UI.rarePage = () => {
     ...offers.gear.map(g => ({ ...g, key: 'gear:' + g.id, name: D.ITEMS[g.id].name, owned: DQ.rareSold(g.id), text: g.trophy ? 'A replacement boss trophy. Defeat the town boss to unlock it.' : 'Local masterwork, one of each', count: 1 })),
     ...offers.mats.map(m => ({ ...m, key: 'mat:' + m.id, name: D.ITEMS[m.id].name, count: qty })),
     ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Coins, gems and sometimes a piece of local gear.' : 'Sold in ' + c.need, count: 1 })),
-    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Drops are 1.5 times as likely for 30 minutes. You can buy one every 6 game hours, whichever town you’re in. Brew Potion of Fortune if you want more.' : offers.tonic.need, count: 1 }
+    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Drops are 1.5 times as likely for 30 minutes. You can buy a tonic every 6 game hours, whichever town you’re in. Brew Potion of Fortune if you want more.' : offers.tonic.need, count: 1 }
   ];
   /* Only what I can buy (js/shop_upgrades.js): the one picked stays until another is, or until the switch goes on */
   const toggle = UI.hideLockedToggle ? UI.hideLockedToggle() : '', only = toggle && UI.shopHideLocked(), T = UI.tab;

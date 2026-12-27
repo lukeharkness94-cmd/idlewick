@@ -212,7 +212,7 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'm
       let next = c && fromB && Q.infuseTo(c.id), turns = ''; for (let i = 0, was = c && c.id; next; i++, was = next, next = Q.infuseTo(next)) { const r = Q.infuseRecipe(was), dark = Object.keys(Q.infuseCost(was)).find(k => Q.itemDiscovered && !Q.itemDiscovered(k)), lvl = r.lvl, short = !Q.skillUnlocked('enchanting') || !Q.recipeLvlOk(r);
         const st = i ? { ok: null, text: `After ${tierName(was).toLowerCase()}, Enchanting ${lvl}` } : dark ? { ok: false, text: `${Q.findVerb ? Q.findVerb(dark) : 'Find'} ${Q.lowItem(D.ITEMS[dark].name)} first` } : short ? { ok: false, text: `Needs Enchanting ${lvl}` } : status(Q.infuseCost(was));
         turns += optRow('forgeinfuse', next, F.to === next, dark ? '' : icoBig(next), dark ? '???' : tierName(next), st, { locked: !!(i || dark || short) }); }
-      if (copies.length) rows = `<p class="forge-sub">Yours</p>${rows}${turns ? `<p class="forge-sub">Turn it into</p>${turns}` : ''}<p class="forge-sub">${c ? 'Or start a new one' : 'New'}</p>`; }
+      if (copies.length) rows = `<p class="forge-sub">Yours</p>${rows}${turns ? `<p class="forge-sub">Turn this weapon into</p>${turns}` : ''}<p class="forge-sub">${c ? 'Or start a new one' : 'New'}</p>`; }
     /* usable choices first, then the ones a level away, then the undiscovered */
     const rank = m => (K.tool && m.tier === cur) || m.open ? 0 : m.known ? 1 : 2;
     for (const m of metals(F.kind).map((m, i) => [m, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0])) { const lower = K.tool && cur && m.tier < cur, own = K.tool && m.tier === cur;
@@ -223,12 +223,12 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'm
       rows += optRow('forgemetal', m.key, F.metal === m.key && !fromB, icoBig(m.id), m.label, st, { locked: !m.open && !own }); } }
   /* a tool's handle is a list; a weapon's is a tile a wood, so the handle and Masterwork fit one panel (owner, 26 Dec 2026) */
   if (K.tool && part === 'wood') { const k = kitNow(F.kind), curW = k.handle;
-    rows += optRow('forgewood', 'basic', !F.wood, '', 'Basic', { ok: true, text: curW ? 'Free' : 'The one it has' });
-    for (const w of WOODS()) { const pl = 'plank_' + w; rows += optRow('forgewood', w, F.wood === w, icoBig(pl), WN(w), curW === w ? { ok: true, text: 'The one it has' } : status({ [pl]: D.MODULAR_TOOL.planks })); } }
-  if (!K.tool && part === 'finish') { const has = fromB ? fromB.grip : null, heals = w => { const g = D.GRIPS[w]; return `${g.heal} HP every ${g.every} ordinary wins`; }, tile = (w, pic, name) => { const st = !w ? { ok: true, text: has ? 'Free' : 'No planks' } : has === w ? { ok: true, text: 'The one it has' } : status({ ['plank_' + w]: D.CUSTOM_WEAPON.planks });
+    rows += optRow('forgewood', 'basic', !F.wood, '', 'Basic', { ok: true, text: curW ? 'Free' : 'On this tool now' });
+    for (const w of WOODS()) { const pl = 'plank_' + w; rows += optRow('forgewood', w, F.wood === w, icoBig(pl), WN(w), curW === w ? { ok: true, text: 'On this tool now' } : status({ [pl]: D.MODULAR_TOOL.planks })); } }
+  if (!K.tool && part === 'finish') { const has = fromB ? fromB.grip : null, heals = w => { const g = D.GRIPS[w]; return `${g.heal} HP every ${g.every} ordinary wins`; }, tile = (w, pic, name) => { const st = !w ? { ok: true, text: has ? 'Free' : 'No planks' } : has === w ? { ok: true, text: 'On this weapon now' } : status({ ['plank_' + w]: D.CUSTOM_WEAPON.planks });
       return `<button type="button" class="forge-wood ${(F.wood || null) === w ? 'on' : ''} ${st.ok ? '' : 'short'}" data-do="forgewood" data-a="${w || 'basic'}" aria-pressed="${(F.wood || null) === w}" data-tip="text:${esc(w ? `Heals ${heals(w)}. ${st.text}` : `Heals nothing. ${st.text}`)}"><span class="forge-opt-pic">${pic}</span><b>${esc(name)}</b></button>`; };
     rows += `<p class="forge-sub">${esc(gp.charAt(0).toUpperCase() + gp.slice(1))}</p><div class="forge-woods">${tile(null, plainPic(p), 'Plain')}${WOODS().map(w => tile(w, icoBig('plank_' + w), WN(w))).join('')}</div>`;
-    rows += `<p class="forge-say">${F.wood ? `${WN(F.wood)} heals ${heals(F.wood)}.` : 'A plain one heals nothing.'}${has && has !== F.wood ? ` The ${has} on it now heals ${D.GRIPS[has].heal} every ${D.GRIPS[has].every}.` : ''}</p>`; }
+    rows += `<p class="forge-say">${F.wood ? `${WN(F.wood)} heals ${heals(F.wood)}.` : `A plain ${gp} heals nothing.`}${has && has !== F.wood ? ` The ${has} one on this weapon heals ${D.GRIPS[has].heal} every ${D.GRIPS[has].every}.` : ''}</p>`; }
   if (part === 'oil') { const k = kitNow(F.kind);
     rows += optRow('forgeoil', 0, !F.oil, '', 'None', null, { locked: k.oiled });
     rows += optRow('forgeoil', 1, F.oil, icoBig(D.MODULAR_TOOL.oil), 'Linseed oil', k.oiled ? { ok: true, text: 'Already in the wood' } : status(Q.oilCost()));
@@ -238,7 +238,7 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'm
        a second click on the picked one puts it back */
     const has = hasMw | 0, sel = Math.max(has, F.mw | 0);
     for (let n = 1; n <= Q.mwTop; n++) { const done = n <= has, next = n === has + 1 && (n === 1 || fromB);
-      const st = done ? { ok: true, text: 'Already on it' } : !next ? { ok: null, text: n > 1 && !fromB ? `Make it first, then add ${Q.mwName(n - 1)}` : `After ${Q.mwName(n - 1)}` } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId, n)) : null;
+      const st = done ? { ok: true, text: 'On this weapon now' } : !next ? { ok: null, text: n > 1 && !fromB ? `Make the weapon first, then add ${Q.mwName(n - 1)}` : `After ${Q.mwName(n - 1)}` } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId, n)) : null;
       rows += optRow('forgefinish', n, !done && sel === n, Q.ico ? Q.ico('star') : '', `${Q.mwName(n)}, +${Math.round(Q.mwXp(n) * 100)}% XP`, st, { locked: !done && (!next || anv < needA), done, tip: `+${Math.round(Q.mwXp(n) * 100)}% combat XP in ordinary fights` }); } }
   return `<aside class="forge-picker" aria-label="Choices">${head}<div class="forge-opts">${rows}</div></aside>`; };
 
@@ -257,7 +257,7 @@ const said = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.lengt
 const keeps = p => { const b = Q.buildOf(p.from.id), on = [b.grip && b.grip === (F.wood || null) ? `its ${WN(b.grip).toLowerCase()} ${Q.gripPart(p.from.id)}` : '', b.mw && !p.fin ? Q.mwName(b.mw) : '', Q.enchLine(p.from.id, p.from.place)].filter(Boolean);
   if (p.idle) { const l = [Q.infuseTo(p.from.id) ? 'the next metal' : '', `a new ${Q.gripPart(p.from.id)}`, (b.mw | 0) < Q.mwTop ? 'the next finish' : ''].filter(Boolean); return `Pick ${l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1] : l[0]}.`; }
   const others = p.turn && Q.rankOf(b.base) && mine(F.kind).filter(c => Q.baseOf(c.id) === b.base).reduce((n, c) => n + c.n, 0) > 1;
-  return (on.length ? `It keeps ${said(on.join(', ').split(', '))}.` : '') + (others ? ` Your other ${Q.lowItem(D.ITEMS[b.base].name)} loses the enchantment.` : ''); };
+  return (on.length ? `The weapon keeps ${said(on.join(', ').split(', '))}.` : '') + (others ? ` Your other ${Q.lowItem(D.ITEMS[b.base].name)} loses the enchantment.` : ''); };
 const bench = () => { const K = kindOf(F.kind), p = plan(), b = F.build;
   const coins = (p.cost || {}).coins || 0, saving = K.tool && p.head && toolTier(F.kind) ? Q.headSaving(p.head) : null;
   const save = saving && Object.keys(saving).length ? `<p class="forge-save">Head only: saves ${Object.entries(saving).map(([k, n]) => `${n} ${esc(D.ITEMS[k].name.toLowerCase())}`).join(', ')} against the whole tool</p>` : '';

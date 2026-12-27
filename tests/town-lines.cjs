@@ -60,7 +60,7 @@ bad(P.filter(([id]) => !/^the /.test(DQ.projectPlace(id))).map(([id]) => `${id}:
 /* 5 the crew's loaf */
 UI.tab.projectChoice = 'inn'; const work = UI.projectsPanel();
 assert.doesNotMatch(work, /each delivery also pays/, 'the loaf comes once a line is all in');
-assert.match(work, /a loaf when it’s all in/);
+assert.match(work, /a loaf when everything’s in/);
 assert.ok(work.includes(D.PROJECT_NOW.inn) && !work.includes(D.PROJECTS.inn.story), 'an unfinished site says what is wrong with it now');
 bad(P.filter(([id]) => !D.PROJECT_NOW[id] || D.PROJECT_NOW[id].length > 90).map(([id]) => id), 'every site has a line for how it stands now, at most 90 characters');
 

@@ -86,7 +86,7 @@ const kill0 = DQ.recordKill;
 DQ.recordKill = (m, drops) => {
   kill0(m, drops); if (DQ.forecasting || !DQ.journal) return;
   const k = S().beast.kills[m.id] || 0;
-  if ((k === 100 || k === 1000) && mem(`kills:${m.id}:${k}`)) DQ.journal('memory', `Your ${fmt(k)}th ${m.name.toLowerCase()}. ${k === 1000 ? 'People you’ve never met know about it.' : 'You could do it in your sleep, and once you nearly did.'}`, 'skull');
+  if ((k === 100 || k === 1000) && mem(`kills:${m.id}:${k}`)) DQ.journal('memory', `Your ${fmt(k)}th ${m.name.toLowerCase()}. ${k === 1000 ? 'People you’ve never met know the number.' : 'You could fight one in your sleep, and once you nearly did.'}`, 'skull');
 };
 const qev0 = DQ.qev;
 DQ.qev = (ev, key, n) => {

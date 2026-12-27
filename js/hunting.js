@@ -68,9 +68,9 @@ D.MONLIST.filter(m=>!m.boss).forEach((m,i)=>{
 DQ.collectiblePets=()=>D.PETS.filter(p=>p.collectible||S().pets.owned[p.id]);
 const oldPetSprite=DQ.petSprite;DQ.petSprite=(p,size=48,cls='')=>p?.mon?DQ.artImage('creature',p.mon,size,cls,p.name):oldPetSprite(p,size,cls);
 DQ.creatureAbilities=(id)=>{const p=D.PET[id],lv=DQ.petLevel(id);return [
-  {lv:2,name:'Keen senses',text:'Its passive bonus becomes 25% stronger.'},
-  {lv:3,name:'Battle instinct',text:'Its passive bonus becomes 50% stronger.'},
-  {lv:5,name:'True bond',text:'Its passive bonus is doubled.'}
+  {lv:2,name:'Keen senses',text:'The companion’s bonus becomes 25% stronger.'},
+  {lv:3,name:'Battle instinct',text:'The companion’s bonus becomes 50% stronger.'},
+  {lv:5,name:'True bond',text:'The companion’s bonus is doubled.'}
 ].map(a=>({...a,open:lv>=a.lv,creature:p}));};
 DQ.creatureGainXp=m=>{const id=S().pets.active,o=id&&S().pets.owned[id],p=id&&D.PET[id];if(!o||!p)return;
   const before=DQ.petLevel(id);if(!Number.isFinite(o.xp))o.xp=D.CREATURE_LEVELS[Math.max(0,before-1)]||0;o.xp+=Math.max(1,1+m.cl/8);const after=DQ.petLevel(id);

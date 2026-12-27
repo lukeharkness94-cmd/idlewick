@@ -106,7 +106,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       /* a busy machine can redraw the stage in between: read the result strip at once, else keep looking while the
          game still shows the result (1.6 s from the emit, timed on the same clock) rather than a fixed 50 ms */
       const t0 = performance.now(), look = () => { const li = document.querySelector('#view .hunt-track-steps li[data-st="fail"]'); if (!li && performance.now() - t0 < 1500) { DQ.emit('ui'); return setTimeout(look, 40); } out.fail = li?.dataset.i; out.text = document.querySelector('#view .hunt-track-out')?.textContent; DQ.stopAct(); res(out); }; look(); }));
-    assert.deepEqual(r13, { tabs: 2, tiers: 5, cards: 6, count: '3', strip: true, unknown: true, stages: 'Wary>Curious>Trusting', answer: 3, plan: 2, fail: '1', text: 'Call was not what it wanted. Wary again.' });
+    assert.deepEqual(r13, { tabs: 2, tiers: 5, cards: 6, count: '3', strip: true, unknown: true, stages: 'Wary>Curious>Trusting', answer: 3, plan: 2, fail: '1', text: 'Call was not what the beast wanted. Wary again.' });
     /* 14. trust rules on a fresh species: nothing stored is Wary; nothing about its answers is known or shown before a
        try; a wrong answer is learned after the roll and sets it back (never below Wary); a right one is learned and
        moves it up; two wrong ones name the third; the beast is there throughout */

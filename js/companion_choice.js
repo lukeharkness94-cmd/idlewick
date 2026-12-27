@@ -7,8 +7,8 @@ if (!D.BEAST_SPECIES) return;
 const JOBS = {
   crit: { role: 'Striker', what: 'critical hits', short: 'more critical hits', fit: 'You land a few more heavy hits in every fight.' },
   coin: { role: 'Provider', what: 'coins from every source', short: 'more coins', fit: 'Useful when you’re short of coins for gear, restorations or a ship.' },
-  xpAll: { role: 'Scholar', what: 'XP from everything', short: 'more XP from everything', fit: 'It speeds up every skill, so it suits a long session.' },
-  boss: { role: 'Bossbreaker', what: 'damage against bosses', short: 'more damage against bosses', fit: 'It only helps in boss fights, so train with a different companion.' }
+  xpAll: { role: 'Scholar', what: 'XP from everything', short: 'more XP from everything', fit: 'This companion speeds up every skill, so it suits a long session.' },
+  boss: { role: 'Bossbreaker', what: 'damage against bosses', short: 'more damage against bosses', fit: 'This companion only helps in boss fights, so train with a different companion.' }
 };
 const pct = v => `${+(v * 100).toFixed(1)}%`;
 Q.beastJob = id => { const sp = Q.beastSpec(id); return sp && JOBS[sp.passive] ? JOBS[sp.passive] : null; };
@@ -16,8 +16,8 @@ Q.beastJob = id => { const sp = Q.beastSpec(id); return sp && JOBS[sp.passive] ?
 const gives = id => { const sp = Q.beastSpec(id), j = Q.beastJob(id); if (!sp || !j) return null; return { now: sp.base, max: sp.base + .03, job: j, sp }; };
 const same = (a, b) => a && b && a === b;
 Q.beastCompare = id => { const g = gives(id), cur = S().pets.active, cg = cur && cur !== id ? gives(cur) : null; if (!g) return '';
-  if (!cg) return cur === id ? 'Your companion.' : cur ? `${esc(D.PET[cur] ? D.PET[cur].name : 'Your companion')} is your companion. This beast would replace it.` : 'No companion yet: it would start helping at once.';
-  return same(g.job.role, cg.job.role) ? `Same job as your ${esc(D.PET[cur].name)} (${esc(cg.job.role)}): ${pct(g.max)} at Bond 10 against ${pct(cg.max)}.${Q.lvl('beastmastery') >= 75 ? '' : ' Only one of them can help at a time.'}`
+  if (!cg) return cur === id ? 'Your companion.' : cur ? `${esc(D.PET[cur] ? D.PET[cur].name : 'Your companion')} is your companion. This beast would replace it.` : 'No companion yet: this beast would start helping at once.';
+  return same(g.job.role, cg.job.role) ? `Same job as your ${esc(D.PET[cur].name)} (${esc(cg.job.role)}): ${pct(g.max)} at Bond 10 against ${pct(cg.max)}.${Q.lvl('beastmastery') >= 75 ? '' : ' Only one beast can help at a time.'}`
     : `Different job from your ${esc(D.PET[cur].name)}: a ${esc(g.job.role.toLowerCase())} (${pct(g.now)} ${esc(g.job.what)}) instead of a ${esc(cg.job.role.toLowerCase())} (${pct(cg.now)} ${esc(cg.job.what)}). You can swap at any time.`; };
 /* a beast comes home: compare it with the companion you have and offer to bring it along */
 const resolve0 = Q.resolveBeastTrap;

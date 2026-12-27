@@ -35,7 +35,7 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q
 if (!D.HUNT_TIERS || !D.MYTHS || !Q.KIND_EXT || !Q.KIND_EXT.hunt) return;
 D.CAPTURE_STEPS = [['Approaching', .55, 'paw'], ['Reading', .45, 'heart']];
 D.TRUST = ['Wary', 'Curious', 'Trusting'];
-D.READS = [{ id: 'calm', name: 'Calm', does: 'Stand still and talk low' }, { id: 'call', name: 'Call', does: 'Call it over' }, { id: 'feed', name: 'Feed', does: 'Toss it a little of the bait' }];
+D.READS = [{ id: 'calm', name: 'Calm', does: 'Stand still and talk low' }, { id: 'call', name: 'Call', does: 'Call the beast over' }, { id: 'feed', name: 'Feed', does: 'Toss the beast a little of the bait' }];
 D.READ = Object.fromEntries(D.READS.map(r => [r.id, r]));
 /* what the beast does on the Read, by kind and by what it wants: the same tell means the same thing across a kind */
 D.CAPTURE_TELLS = {
@@ -127,7 +127,7 @@ Q.KIND_EXT.capture = {
       event('capture', pid(m.id), text);
       if (!Q.sim.on) { Q.log(text, 'quest'); Q.sfx && Q.sfx('gem');
         Q.notify({ kind: 'unlock', key: 'capture:' + m.id, art: { kind: 'creature', id: m.id }, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `It’s at home in your yard. As your companion, ${p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus'}.`, sound: false, burst: true, ttl: 9000,
-          action: S().pets.active === pid(m.id) ? { label: 'See them at home', fn: () => { UI.beastMode = 'beasts'; Q.go('beastmastery'); } } : { label: 'Make companion', fn: () => Q.setPet(pid(m.id)) } });
+          action: S().pets.active === pid(m.id) ? { label: `See ${m.name.toLowerCase()} at home`, fn: () => { UI.beastMode = 'beasts'; Q.go('beastmastery'); } } : { label: 'Make companion', fn: () => Q.setPet(pid(m.id)) } });
         Q.emit('pets'); Q.emit('capturekept', m); }
     } else if (!Q.forecasting) {
       C.released = (C.released || 0) + 1;
@@ -219,7 +219,7 @@ UI.DO.captureworked = id => { let n = 0; for (const st of [0, 1]) { const a = Q.
 /* an answer given by hand for the running try only; the standing instruction is untouched */
 UI.DO.captureanswer = ans => { const a = Q.act; if (!a || a.kind !== 'capture' || !D.READ[ans]) return; a.live = { st: Q.captureTrust(a.id), ans }; Q.emit('ui'); };
 const planBlock = id => { const plan = Q.capturePlan(id), pr = Math.round(Q.readChance(id, true) * 100), pw = Math.round(Q.readChance(id, false) * 100);
-  const row = st => `<div class="capture-plan-row"><span class="cp-stage">When ${D.TRUST[st].toLowerCase()}</span>${D.READS.map(r => { const k = Q.readKnown(id, st, r.id), on = plan[st] === r.id, say = k === true ? `what it wants, ${pr}%` : k === false ? `not what it wants, ${pw}%` : 'not tried yet';
+  const row = st => `<div class="capture-plan-row"><span class="cp-stage">When ${D.TRUST[st].toLowerCase()}</span>${D.READS.map(r => { const k = Q.readKnown(id, st, r.id), on = plan[st] === r.id, say = k === true ? `right answer, ${pr}%` : k === false ? `wrong answer, ${pw}%` : 'not tried yet';
     return `<button type="button" class="btn sm hunt-lure capture-ans ${on ? 'on' : ''} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="captureplan" data-a="${id}|${st}|${r.id}" aria-pressed="${on}" data-tip="text:${esc(r.name)}: ${esc(r.does.toLowerCase())}, ${say}" aria-label="When ${D.TRUST[st].toLowerCase()}, ${esc(r.name)}: ${say}"><span class="hl-name">${esc(r.name)}</span><i aria-hidden="true">${k === true ? '♥' : k === false ? '✗' : '?'}</i></button>`; }).join('')}</div>`;
   const better = [0, 1].some(st => { const a = Q.readLearned(id, st); return a && a !== plan[st]; });
   return `<div class="capture-plan"><span class="k">Standing instruction</span>${row(0)}${row(1)}${better ? `<button type="button" class="btn sm capture-worked" data-do="captureworked" data-a="${id}">${ico('check')}Use what worked</button>` : ''}<small class="dim">What you answer on every try, here or away. The right answer works ${pr}% of the time, a wrong one ${pw}%.</small></div>`; };
@@ -258,9 +258,9 @@ UI.captureView = () => {
 let showing = null, showTimer = 0;
 const stripHtml = () => `<div class="hunt-track capture-track" role="status" aria-live="polite"><ol class="hunt-track-steps">${D.TRUST.map((t, i) => `<li data-i="${i}"><span class="ht-name">${t}</span><span class="ht-mark" aria-hidden="true"></span></li>`).join('')}</ol><div class="hunt-track-out"></div><div class="capture-answer" hidden><span class="k">Answer</span>${D.READS.map(r => `<button type="button" class="btn sm" data-do="captureanswer" data-a="${r.id}" data-tip="text:${esc(r.does)}. This try only; the standing instruction stays as it is.">${esc(r.name)}</button>`).join('')}</div></div>`;
 const resultText = r => { const an = D.READ[r.ans] ? D.READ[r.ans].name : 'That';
-  if (r.c) return r.k ? 'Trusting. The trap springs: it’s yours.' : 'Trusting. Caught, checked over and let go.';
-  if (r.r) return r.right ? `${an} was right. Curious now.` : `${an} was not what it wanted, but it came closer. Curious now.`;
-  const where = r.s0 ? 'Wary again' : 'Still wary'; return r.right ? `${an} was right, but it shied. ${where}.` : `${an} was not what it wanted. ${where}.`; };
+  if (r.c) return r.k ? 'Trusting. The trap springs: the beast’s yours.' : 'Trusting. Caught, checked over and let go.';
+  if (r.r) return r.right ? `${an} was right. Curious now.` : `${an} was not what the beast wanted, but it came closer. Curious now.`;
+  const where = r.s0 ? 'Wary again' : 'Still wary'; return r.right ? `${an} was right, but the beast shied. ${where}.` : `${an} was not what the beast wanted. ${where}.`; };
 const paint = () => {
   if (UI.view !== 'beastmastery' || UI.beastMode !== 'capture') return;
   const stage = document.querySelector('#view .activity-stage'), sc = stage && stage.querySelector('.activity-scene.capture'); if (!sc) return;
@@ -290,7 +290,7 @@ const paint = () => {
 Q.on('ui', paint);
 Q.on('captureresult', res => {
   showing = res; clearTimeout(showTimer);
-  const sc = document.querySelector('#view .activity-scene.capture'); if (sc) { sc.dataset.result = res.c ? (res.k ? 'kept' : 'caught') : res.r ? 'closer' : 'shied'; sc.dataset.step = '1'; if (Q.floatAt) Q.floatAt(sc, res.c ? (res.k ? 'Caught alive!' : 'Let it go') : res.r ? 'Closer' : 'It backs off', res.c || res.r ? '#f3d58a' : '#d9a066'); }
+  const sc = document.querySelector('#view .activity-scene.capture'); if (sc) { sc.dataset.result = res.c ? (res.k ? 'kept' : 'caught') : res.r ? 'closer' : 'shied'; sc.dataset.step = '1'; if (Q.floatAt) Q.floatAt(sc, res.c ? (res.k ? 'Caught alive!' : 'Beast let go') : res.r ? 'Closer' : 'The beast backs off', res.c || res.r ? '#f3d58a' : '#d9a066'); }
   /* the card's stage and the learned marks are on the page: redraw them once the result has been read */
   paint(); showTimer = setTimeout(() => { showing = null; const s2 = document.querySelector('#view .activity-scene.capture'); if (s2) delete s2.dataset.result; if (UI.view === 'beastmastery' && UI.beastMode === 'capture' && !res.k && (res.reveal || res.s0 !== Math.min(1, res.s1))) UI.render(false); paint(); }, 1600);
 });

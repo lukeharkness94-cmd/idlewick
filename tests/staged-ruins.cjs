@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
     /* more than half the coins: held, as every big buy is */
     await build.hover(); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(150);
     assert.deepEqual(await go(() => [DQ.ruinUse('willowbrook'), DQ.S.coins]), ['garden', 5]); assert.equal(await build.count(), 0, 'nothing to press for the use it has');
-    await page.locator('.ch-use').filter({ hasText: 'Market stall' }).click(); await page.getByRole('button', { name: 'Make it a market stall' }).click(); assert.deepEqual(await go(() => [DQ.ruinUse('willowbrook'), DQ.S.coins]), ['stall', 5]);
+    await page.locator('.ch-use').filter({ hasText: 'Market stall' }).click(); await page.getByRole('button', { name: 'Make the ruin a market stall' }).click(); assert.deepEqual(await go(() => [DQ.ruinUse('willowbrook'), DQ.S.coins]), ['stall', 5]);
     await page.getByText('The stall does lunch').waitFor(); assert.equal(await page.locator('.ch-do .need-tile').count(), 0, 'no bread needed');
     /* nothing you act on is outside the window, and the page never scrolls */
     for (const [width, height] of [[1920, 1080], [1440, 900]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(350); await go(() => DQ.ui.render(true)); await page.waitForTimeout(150);

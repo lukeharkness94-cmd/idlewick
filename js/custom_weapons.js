@@ -128,14 +128,14 @@ const swap = (from, to, place) => { const st = S();
   Q.invDirty = true; Q.fxDirty && Q.fxDirty(); return true; };
 const commit = (before, msg) => { if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); Q.fxDirty && Q.fxDirty(); Q.invDirty = true; Q.toast && Q.toast(msg, true); return false; } return true; };
 Q.refitWeapon = (id, place, w) => { if (Q.forecasting || (Q.sim && Q.sim.on)) return { ok: false };
-  const b = Q.buildOf(id); w = WOODS.includes(w) ? w : null; if (!b || w === b.grip) return { ok: false, reason: 'That is the grip it has.' };
+  const b = Q.buildOf(id); w = WOODS.includes(w) ? w : null; if (!b || w === b.grip) return { ok: false, reason: 'This weapon has that handle already.' };
   const cost = plankCost(w), miss = short(cost); if (miss) return { ok: false, reason: `You need ${miss[1]} ${D.ITEMS[miss[0]].name.toLowerCase()}.` };
   const to = Q.buildId(b.base, w, b.mw); if (to !== b.base) Q.ensureBuild(to);
   const before = JSON.parse(JSON.stringify(S())); pay(cost); if (!swap(id, to, place)) { Q.S = before; return { ok: false, reason: 'That copy has moved.' }; }
   if (!commit(before, 'The refit could not be saved, so nothing changed.')) return { ok: false };
   return { ok: true, id: to }; };
 Q.finishWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) return { ok: false };
-  const b = Q.buildOf(id); if (!b) return { ok: false }; if (b.mw >= MW.length) return { ok: false, reason: 'It has the finest finish already.' }; const n = (b.mw | 0) + 1;
+  const b = Q.buildOf(id); if (!b) return { ok: false }; if (b.mw >= MW.length) return { ok: false, reason: 'This weapon has the finest finish already.' }; const n = (b.mw | 0) + 1;
   const need = Q.mwAnvil(id); if (anvilOwned() < need) return { ok: false, reason: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', need).toLowerCase() : 'anvil'}.` };
   const cost = Q.mwCost(id, n), miss = short(cost); if (miss) return { ok: false, reason: miss[0] === 'coins' ? 'Needs coins.' : `You need ${miss[1]} ${D.ITEMS[miss[0]].name.toLowerCase()}.` };
   const to = Q.buildId(b.base, b.grip, n); Q.ensureBuild(to);
@@ -152,7 +152,7 @@ Q.infuseCost = id => { const r = Q.infuseRecipe(id); if (!r) return null; const 
 Q.infuseWhy = (id, place) => { const r = Q.infuseRecipe(id), to = Q.infuseTo(id); if (!r) return 'There’s no metal past this one.';
   if (!Q.skillUnlocked('enchanting')) return 'Learn Enchanting first.'; if (!Q.recipeLvlOk(r)) return `Needs Enchanting ${r.lvl}.`;
   const unknown = Q.itemDiscovered && Object.keys(Q.infuseCost(id)).find(k => !Q.itemDiscovered(k)); if (unknown) return `${Q.findVerb ? Q.findVerb(unknown) : 'Find'} ${Q.lowItem(D.ITEMS[unknown].name)} first.`;
-  if (place === 'worn') { const gap = Object.entries(D.ITEMS[to].req || {}).find(([sk, l]) => Q.lvl(sk) < l); if (gap) return `You couldn’t hold it before ${D.SK[gap[0]].name} ${gap[1]}. Take it off first.`; }
+  if (place === 'worn') { const gap = Object.entries(D.ITEMS[to].req || {}).find(([sk, l]) => Q.lvl(sk) < l); if (gap) return `You couldn’t hold the new weapon before ${D.SK[gap[0]].name} ${gap[1]}. Take this one off first.`; }
   return ''; };
 Q.infuseWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) return { ok: false };
   const b = Q.buildOf(id), r = Q.infuseRecipe(id); if (!b || !r) return { ok: false }; const why = Q.infuseWhy(id, place); if (why) return { ok: false, reason: why };

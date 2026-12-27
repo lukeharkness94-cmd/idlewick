@@ -14,7 +14,7 @@
           action: 'journeytask', a: 'wood', b: 'normal',
         };
       }
-      if (!S.equip.weapon) return { title: 'Equip your starter weapon', detail: 'Equip a weapon before finishing it.', action: 'go', a: 'character' };
+      if (!S.equip.weapon) return { title: 'Equip your starter weapon', detail: 'Your weapon has to be equipped before you can finish it.', action: 'go', a: 'character' };
       const weapon = D.ITEMS[S.equip.weapon]?.name || 'starter weapon';
       return {
         title: 'Finish your ' + weapon.toLowerCase(), detail: 'Use 1 log to finish your weapon.',

@@ -11,16 +11,16 @@ UI.museumAll = new Set();
 const nextHow = (e, w) => { try {
   const cl = Q.combatLvl(), m = e.mon && D.MON[e.mon];
   if (w.id === 'creatures' && m && (S().beast.kills[m.id] || 0) > 0) { const want = Q.hallDrop && Q.hallDrop(m.id); if (!want) return null; const it = D.ITEMS[want.id];
-    return Q.have(want.id) > 0 ? { how: `Give its ${it.name.toLowerCase()}`, d: 0 } : { how: `${m.hl ? 'Catch' : 'Defeat'} it for its ${it.name.toLowerCase()}`, d: 3 }; }
-  if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Hunt one, Lv ${m.hl}`, d: L - m.hl } : null; }
-    return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat one in ${D.TOWN[m.town].name}, Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
+    return Q.have(want.id) > 0 ? { how: `Give the ${it.name.toLowerCase()}`, d: 0 } : { how: `${m.hl ? 'Catch' : 'Defeat'} more for the ${it.name.toLowerCase()}`, d: 3 }; }
+  if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Hunt this animal, Lv ${m.hl}`, d: L - m.hl } : null; }
+    return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat this creature in ${D.TOWN[m.town].name}, Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
   if (w.id === 'trophies' && m) return Q.townUnlocked(m.town) && !m.tower ? { how: `Beat ${m.boss ? m.boss.short || m.name : m.mini ? m.mini.short || m.name : m.name}, Lv ${m.cl}`, d: Math.max(0, m.cl - cl) + 2 } : null;
   if (w.id === 'beasts' && e.pet) { if (e.evolved) { const own = S().pets.owned[e.pet]; return own ? { how: `Raise ${D.PET[e.pet].name} to Bond 10`, d: 6 } : null; }
     const o = Q.petOdds ? Q.petOdds(e.pet) : null; if (!o || o.where === 'Unknown') return null;
     return o.price ? { how: `Buy at ${o.where.replace('Shop, ', '')}, ${fmt(o.price)} coins`, d: S().coins >= o.price ? 1 : 8 } : o.trap ? { how: `${o.where}, ${o.tracks}/5 tracks`, d: 5 - o.tracks } : o.p ? { how: `${o.where}, ${Q.chancePct(o.p)} chance per ${o.per}`, d: 12 } : null; }
-  if (w.id === 'relics' && e.item) { const pr = Object.values(D.PROJECTS || {}).find(p => p.relic === e.item); return Q.have(e.item) > 0 && pr ? { how: `Use it: ${pr.name}`, d: 0 } : null; }
+  if (w.id === 'relics' && e.item) { const pr = Object.values(D.PROJECTS || {}).find(p => p.relic === e.item); return Q.have(e.item) > 0 && pr ? { how: `Use this: ${pr.name}`, d: 0 } : null; }
   if (w.id === 'bellroom' && e.floor) { if (!Q.raidsOpen || !Q.raidsOpen()) return null; const best = (S().raids || {}).best || 0; return { how: `Clear floor ${e.floor} of the Bell Raids`, d: Math.max(0, e.floor - best) }; }
-  if (w.id === 'rarefinds' && e.item) { const r = D.DEPTH_RARE[e.item]; return Q.have(e.item) > 0 && r ? { how: `Donate it from the ${D.SK[r.skill].name} page`, d: 0 } : null; }
+  if (w.id === 'rarefinds' && e.item) { const r = D.DEPTH_RARE[e.item]; return Q.have(e.item) > 0 && r ? { how: `Donate this from the ${D.SK[r.skill].name} page`, d: 0 } : null; }
 } catch (x) {} return null; };
 /* a creature you have met keeps its face and name while its hall entry waits for its drop */
 const met = e => !!(e.mon && (S().beast.kills[e.mon] || 0) > 0);
@@ -34,7 +34,7 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
   /* what champions, quests and finished wings leave you: no entries to fill, only things to put on show (js/on_show.js) */
   const keeps = (Q.showKeepsakes ? Q.showKeepsakes() : []).map(x => ({ key: x.key, name: x.name, text: x.text, keep: true, art: k => Q.showUrl ? Q.showUrl(x, 2 * k) : '' })), KP = { wing: { id: 'keeps', name: 'Keepsakes' } };
   if (!sel) { const e = keeps.find(x => x.key === UI.museumSel); if (e) sel = { e, p: KP }; }
-  const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mu-n">${p.done ? 'All' : p.got + ' of'} ${p.total} found</span><span class="mu-gives ${p.done ? 'ok' : ''}">${p.done ? '✓ ' : 'When it’s full: '}${esc(p.wing.gives)}</span></div>
+  const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mu-n">${p.done ? 'All' : p.got + ' of'} ${p.total} found</span><span class="mu-gives ${p.done ? 'ok' : ''}">${p.done ? '✓ ' : 'When this wing’s full: '}${esc(p.wing.gives)}</span></div>
     <div class="mu-tiles">${(() => { const all = UI.museumAll.has(p.wing.id), sorted = p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => e);
       const shown = all ? sorted : sorted.filter(e => rank(e) < 2 || sel && sel.e.key === e.key), rest = sorted.filter(e => !shown.includes(e));
       const tile = e => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k || met(e))}</button>`; };
@@ -68,7 +68,7 @@ UI.eventArt = e => { if (!e || e.type !== 'world') return ''; Q.inboxRefresh && 
     else if (e.ev === 'merchant' && x.offer) art = x.offer.kind === 'egg' ? (Q.eggImg ? Q.eggImg(x.offer.id, 96) : '') : it(x.offer.id);
     else if (e.ev === 'star') art = it('star_shard'); } catch (z) { art = ''; }
   const when = e.how === 'away' ? 'While you were away' : e.how === 'idle' ? 'While you were busy elsewhere' : '';
-  return `<span class="we-art">${art || ico(e.ic)}</span>${when ? `<span class="we-when">${when}, it waited for you</span>` : ''}`; };
+  return `<span class="we-art">${art || ico(e.ic)}</span>${when ? `<span class="we-when">${when}. This event waited for you</span>` : ''}`; };
 /* a funded festival: a tag on the day, in the town that holds it (the same place as the market day's) */
 UI.festivalTag = () => { if (!Q.S || !Q.festivalToday || !Q.festivalToday(S().town)) return ''; return `<span class="market-tag festival-tag" data-tip="text:${esc(Q.festivalLine(S().town))}">${ico('star')}Festival today</span>`; };
 Q.worldShow = id => { if (UI.DO.openevent) UI.DO.openevent(id); };

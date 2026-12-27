@@ -70,7 +70,7 @@ const sheet = () => { const sites = DQ.signSites(); if (!sites.includes(pick)) p
   const why = DQ.signWhy(pick, motif), held = DQ.have ? DQ.have('plank_normal') : 0;
   return `<div class="sg-sheet"><div class="sg-sites">${siteBtns}</div>
     <div class="sg-work"><div class="sg-preview"><img class="px" src="${A.signUrl(motif, 8)}" width="88" height="96" alt="${esc(D.SIGN_MOTIFS[motif].name)} sign"></div>
-      <div class="sg-side"><b>${esc(placeName(pick))}</b><small>${cur ? `Hangs there now: ${esc(D.SIGN_MOTIFS[cur].name.toLowerCase())}. A new carving replaces it.` : 'No sign yet. It will hang outside in the town.'}</small>
+      <div class="sg-side"><b>${esc(placeName(pick))}</b><small>${cur ? `Hangs there now: ${esc(D.SIGN_MOTIFS[cur].name.toLowerCase())}. A new carving replaces it.` : 'No sign yet. Yours will hang outside in the town.'}</small>
         <div class="sg-row sg-motifs" role="group" aria-label="Motif">${motifBtns}</div>
         <div class="sg-row">${UI.needTiles ? UI.needTiles(D.SIGN_COST) : `Planks ${held} / ${D.SIGN_COST.plank_normal}`}<button class="btn primary" data-do="signcarve" ${why ? 'disabled' : ''}>Carve sign</button></div>
         ${why ? `<small class="warn">${esc(why)}</small>` : ''}</div></div></div>`; };

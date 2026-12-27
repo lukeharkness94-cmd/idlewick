@@ -76,7 +76,7 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       /* no weapon of yours deals what it is weak to: the kind that does, with a way to get one */
       const none = await p.evaluate(() => { const m = Object.values(DQ.data.MON).find(m => !m.boss && (DQ.weakOf(m).weak || []).includes('crush') && !(DQ.weakOf(m).weak || []).includes('slash')); if (!m) return 'none';
         for (const id of ['bronze_hammer']) { delete DQ.S.inv[id]; delete (DQ.S.bank || {})[id]; } return DQ.ui.cwWeakHint(m); });
-      if (none !== 'none') assert.match(none, /Weak to Crush: warhammers deal it/, 'names the weapon kind that deals it: ' + none);
+      if (none !== 'none') assert.match(none, /Weak to Crush: warhammers deal crush/, 'names the weapon kind that deals it: ' + none);
       if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'combat-journal-1920x1080.png') });
       assert.deepEqual(errors, []); await p.close(); }
     /* ---- 1440 x 900: the journal slides out ---- */

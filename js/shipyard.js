@@ -77,8 +77,8 @@
   function harbourServices(id) {
     if (!Q.have(id)) return '';
     const keel = id !== 'boat_skiff' ? '' : Q.itemDiscovered('shallow_refit') ? '<p>She has a shallow keel, so her trips take 15% less time.</p>' :
-      '<p>A shallow keel would make her trips 15% quicker. <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build it in Carpentry</button></p>';
-    const launch = hull()?.[0]===id ? '<p>You sail this one yourself.</p>' : `<p><button class="btn" data-do="yardselect" data-a="${id}" ${Q.act?.kind==='sail'?'disabled data-tip="text:Finish the trip you’re on first"':''}>Sail this one yourself</button></p>`;
+      '<p>A shallow keel would make her trips 15% quicker. <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build the keel in Carpentry</button></p>';
+    const launch = hull()?.[0]===id ? '<p>You sail this ship yourself.</p>' : `<p><button class="btn" data-do="yardselect" data-a="${id}" ${Q.act?.kind==='sail'?'disabled data-tip="text:Finish the trip you’re on first"':''}>Sail this ship yourself</button></p>`;
     return launch + keel;
   }
   UI.DO.yardselect = id => {
@@ -153,7 +153,7 @@
   const pctOf = (id, i) => fittedOf(id, i) / partsFor(id)[i].count;
   const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
     return now >= need ? null : `Level ${need}, ${need - now} to go`; };
-  const stateOf = id => { if (Q.have(id)) { const out = Q.fleetOut?.().includes(id) && Q.fleetRoute(id).to; return { text: hull()?.[0] === id ? 'You sail this one' : out ? `Goes to ${D.VOYAGE[out].name}` : 'Moored at Saltmere', ok: true }; }
+  const stateOf = id => { if (Q.have(id)) { const out = Q.fleetOut?.().includes(id) && Q.fleetRoute(id).to; return { text: hull()?.[0] === id ? 'You sail this ship' : out ? `Goes to ${D.VOYAGE[out].name}` : 'Moored at Saltmere', ok: true }; }
     const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
     const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
     return { text: started ? `${n} of ${partsFor(id).length} parts fitted` : 'Not started' }; };
@@ -219,7 +219,7 @@
     const sec = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m${s % 60 ? ' ' + (s % 60) + 's' : ''}` : `${s}s`; };
     const cards = list.map(v => `<div class="yard-voy"><span class="yard-voy-txt"><b>${Q.esc(v.name)}</b><small>Sailing ${v.lvl}, ${sec(v.t)}</small></span><span class="yard-loot">${v.loot.map(([k]) => { const it = D.ITEMS[k], seen = !Q.itemDiscovered || Q.itemDiscovered(k);
         return seen ? `<span class="yard-li">${Q.itemIco(it)}</span>` : `<span class="yard-li unk" data-tip="text:Not found yet" aria-label="Not found yet">?</span>`; }).join('')}</span><small class="yard-voy-line">${Q.esc(v.blurb)}</small></div>`).join('');
-    return `<section class="yard-where" aria-label="${own ? 'Sails to' : 'Where it sails'}"><p class="yard-k">${own ? 'Sails to' : 'Where it sails'}</p><div class="yard-voys">${cards}</div></section>`;
+    return `<section class="yard-where" aria-label="${own ? 'Sails to' : 'Where this ship sails'}"><p class="yard-k">${own ? 'Sails to' : 'Where this ship sails'}</p><div class="yard-voys">${cards}</div></section>`;
   }
   function shipyard() {
     const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0], id = selected[0], name = selected[1];
@@ -270,7 +270,7 @@
   const source0 = Q.sourceOf;
   if (source0) Q.sourceOf = id => boatFor(id) ? { kind: 'ship', id, page: 'sailing', skill: 'sailing', lvl: 1, town: 'saltmere', name: 'the ship screen' } : source0(id);
   const sources0 = Q.sourcesOf;
-  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: lvlLine(id) || 'Fit its parts as the materials arrive', ok: dockOpen() && !lvlLine(id) }] : sources0(id);
+  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: lvlLine(id) || 'Fit the ship’s parts as the materials arrive', ok: dockOpen() && !lvlLine(id) }] : sources0(id);
   const verb0 = Q.findVerb;
   if (verb0) Q.findVerb = id => boatFor(id) ? 'Build' : verb0(id);
   UI.DO.yardfit = (id, index) => { if (UI.yardBuild) { UI.yardBuild.t0 = performance.now() - BUILD_MS; return; } const i = Number(index), lock = lvlLine(id), from = boatFor(id) ? pctOf(id, i) : 0;

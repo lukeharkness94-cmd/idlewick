@@ -50,7 +50,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.failed, false); assert.ok(r.keptOnFail, 'a failed save gives nothing');
     assert.match(r.trophy, /Rare drops/); assert.match(r.trophy, /chance per victory/); assert.match(r.trophy, /2 victories so far/);
     assert.equal(r.wingName, 'Lucky finds'); assert.match(r.lucky, /120 of 4,000 so far/); assert.ok(!r.lucky.includes(r.luckyName), 'an unfound lucky find is not named');
-    assert.match(r.beast, /How to get one/); assert.match(r.beast, /chance per/);
+    assert.match(r.beast, /How to get this beast/); assert.match(r.beast, /chance per/);
     assert.ok(r.fits, 'the side card fits the window');
     assert.deepEqual(r.retired, [], 'retired achievements are gone'); assert.deepEqual(r.kept, [], 'feats stay'); assert.ok(r.qm, 'Questmaster stays');
     assert.equal(r.achN, 39, 'a tile for each of the 22 skills and seventeen feats'); assert.ok(r.coinsKept); assert.match(r.achHead, /Level 99\d+ of 22, Feats\d+ of 17/);

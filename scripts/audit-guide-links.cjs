@@ -9,9 +9,9 @@
        creatures to Combat, mythical beasts to Beastmastery's Capture, livestock and crops to the farm, recipes to their
        skill's page (Herbalism's to the Brewery), fish/trees/ore/marks to their skill, voyages to Sailing, trap lines to
        Hunting's Fieldwork, drills to their style, courses to Athleticism;
-     - its label says what it does ("Hunt it", "Fight it", "Catch it" or "Go there");
-     - a creature's full page (UI.openGuide) never offers "Fight it" or "Prepare for it" for a hunting animal, and offers
-       "Hunt it" instead;
+     - its label says what it does ("Hunt this animal", "Fight", "Catch this beast" or "Go there");
+     - a creature's full page (UI.openGuide) never offers "Fight" or "Get ready first" for a hunting animal, and offers
+       "Hunt this animal" instead;
      - following the route really lands there: the view is the expected page and the entry itself is the selected
        choice on it (the selected task's action button, the seed, the livestock row, the potion's Brew button).
    Following a route renders a page, so by default three entries per topic are followed (first, middle, last);
@@ -46,7 +46,7 @@ const audit = async (p, { all = false } = {}) => p.evaluate(async all => {
     if (kind === 'recipe') { const sk = D.RECIPES[key].skill; return D.SK[sk].page || sk; }
     return { crop: 'farming', animal: 'farming', sail: 'sailing', train: 'hunting', capture: 'beastmastery', course: 'athletics' }[kind] || (kind === 'drill' ? String(key).split(':')[0] : null);
   };
-  const expectLabel = (kind, key) => kind === 'creature' ? (D.MON[key].hl ? 'Hunt it' : 'Fight it') : kind === 'capture' ? 'Catch it' : 'Go there';
+  const expectLabel = (kind, key) => kind === 'creature' ? (D.MON[key].hl ? 'Hunt this animal' : 'Fight this creature') : kind === 'capture' ? 'Catch this beast' : 'Go there';
   const wait = () => new Promise(r => setTimeout(r, 30));
   /* is the entry the selected thing on the page we landed on? */
   const selected = (kind, key, r) => {
@@ -77,10 +77,10 @@ const audit = async (p, { all = false } = {}) => p.evaluate(async all => {
         const m = D.MON[e.key], here = DQ.S.town; DQ.S.town = m.town;
         UI.openGuide(e.key); const labels = [...document.querySelectorAll('.modal .actions button, .modal footer button, .modal button')].map(b => b.textContent.trim());
         DQ.closeModal(); DQ.S.town = here;
-        row.full = labels.filter(l => /it$/.test(l));
-        if (m.hl && labels.some(l => /^(Fight it|Prepare for it)$/.test(l))) why.push('full page offers a fight for a hunting animal');
-        if (m.hl && !labels.includes('Hunt it')) why.push('full page has no Hunt it');
-        if (!m.hl && !labels.includes('Fight it')) why.push('full page has no Fight it in its own town');
+        row.full = labels.filter(l => /^(Hunt|Fight|Get ready)/.test(l));
+        if (m.hl && labels.some(l => /^(Fight |Get ready first)/.test(l))) why.push('full page offers a fight for a hunting animal');
+        if (m.hl && !labels.some(l => /^Hunt /.test(l))) why.push('full page has no Hunt this animal');
+        if (!m.hl && !labels.some(l => /^Fight /.test(l))) why.push('full page has no Fight in its own town');
         /* a creature you fight is somewhere to fight it: one of its town's combat areas, or a boss/mini-boss challenge */
         if (!m.hl && !m.boss && !m.mini && D.AREAS && !(D.AREAS[m.town] || []).some(a => !a.hunt && (a.monsters || []).some(x => x.id === m.id))) why.push(`not in any ${m.town} combat area`);
         /* a locked (never met) animal stays unnamed in the album */

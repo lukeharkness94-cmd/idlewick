@@ -67,13 +67,14 @@ DQ.sourceReach = id => {
   const dest = (D.SK[src.skill] && D.SK[src.skill].name) || titleOf(src.page), verb = DQ.findVerb(id);
   const away = src.town && src.town !== S().town && D.TOWN[src.town] ? ` in ${D.TOWN[src.town].name}` : '';
   const lvl = src.skill && D.SK[src.skill] && src.lvl > 1 ? ` (${D.SK[src.skill].name} ${src.lvl})` : '';
-  const how = src.kind === 'recipe' ? `${verb} it in ${dest}${src.lvl > 1 ? ` (level ${src.lvl})` : ''}`
-    : src.kind === 'shop' ? `Buy it at the ${D.TOWN[src.town].name} shop`
-    : src.kind === 'fight' ? `Loot it from ${src.name}${away}`
-    : src.kind === 'hunt' ? `Hunt it: ${src.name}${lvl}`
-    : src.kind === 'farm' ? `Grow it on the farm${lvl}`
+  const what = id === 'coins' ? 'coins' : D.ITEMS[id] ? DQ.lowItem(D.ITEMS[id].name) : 'this';
+  const how = src.kind === 'recipe' ? `${verb} ${what} in ${dest}${src.lvl > 1 ? ` (level ${src.lvl})` : ''}`
+    : src.kind === 'shop' ? `Buy ${what} at the ${D.TOWN[src.town].name} shop`
+    : src.kind === 'fight' ? `Loot ${what} from ${src.name}${away}`
+    : src.kind === 'hunt' ? `Hunt the ${src.name.toLowerCase()}${lvl}`
+    : src.kind === 'farm' ? `Grow ${what} on the farm${lvl}`
     : src.kind === 'animal' ? `Raise ${src.name} on the farm${lvl}`
-    : `${verb} it in ${dest} (${src.name}${src.lvl > 1 ? `, level ${src.lvl}` : ''})${away}`;
+    : `${verb} ${what} in ${dest} (${src.name}${src.lvl > 1 ? `, level ${src.lvl}` : ''})${away}`;
   return { ok: true, src, how, dest };
 };
 /* the action word that gets an item, from where it really comes from (owner, 29 Nov 2026: action words cue how to
@@ -203,7 +204,7 @@ DQ.tips.item = id => {
   const h = tipInfo0(id); if (!h) return h;
   const p = DQ.purposeOf(id), src = DQ.sourcesOf(id);
   const line = p && !h.includes(esc(p)) ? `<div class="item-purpose">${esc(p)}</div>` : '';
-  const add = src.length ? `<div class="tt-k">How to get it</div><ul class="tt-list">${src.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tt-pic">${x.pic}</span><span class="tt-l">${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
+  const add = src.length ? `<div class="tt-k">How to get this</div><ul class="tt-list">${src.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tt-pic">${x.pic}</span><span class="tt-l">${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
   const withLine = line ? h.replace(/<div class="dim">(?=Worth|Can’t be sold)/, m => line + m) : h;
   return add ? withLine.replace(/<\/div>\s*$/, add + '</div>') : withLine;
 };

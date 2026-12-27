@@ -26,8 +26,8 @@ UI.teaser = o => `<section class="panel locked-page teaser fancy" style="--c:${o
   <div class="tz-prog"><div class="tz-row"><span>Hero level <b class="mono" data-b="adv"></b> / ${o.adv}</span></div><span class="bar"><i style="width:${Math.min(100, DQ.totalXp() / Math.max(1, D.advReq(o.adv)) * 100).toFixed(1)}%"></i></span>${heroEta(o.adv) ? `<small class="dim">${heroEta(o.adv)}</small>` : ''}</div>
   <div class="quick"><button class="btn primary" data-do="go" data-a="overview">${ico('arrow')}See what to do next</button></div></section>`;
 const TEASERS = {
-  house: () => ({ ic: 'house', title: 'Your own house', adv: D.HOUSE.adv, col: '#d8a64a', blurb: `Buy ${D.HOUSE.where} and make it yours.`, bullets: ['Build rooms and fit them out with logs, bars and coins', 'Fittings give permanent bonuses: more XP, faster crops, health regeneration', 'A storage chest adds backpack slots, and the trophy room shows your boss kills'] }),
-  hirelings: () => ({ ic: 'users', title: 'Workers', adv: D.HIRE.adv, col: '#8fc7ff', blurb: 'Hire people who work for you, even while you are away.', bullets: ['Fishers, woodcutters, miners and farmhands', 'They level up as they work and send you what they gather', 'Look after them and they work harder. If you don’t, they sulk'] })
+  house: () => ({ ic: 'house', title: 'Your own house', adv: D.HOUSE.adv, col: '#d8a64a', blurb: `Buy ${D.HOUSE.where} for yourself.`, bullets: ['Build rooms and fit them out with logs, bars and coins', 'Fittings give permanent bonuses: more XP, faster crops, health regeneration', 'A storage chest adds backpack slots, and the trophy room shows your boss kills'] }),
+  hirelings: () => ({ ic: 'users', title: 'Workers', adv: D.HIRE.adv, col: '#8fc7ff', blurb: 'Hire people who work for you, even while you are away.', bullets: ['Fishers, woodcutters, miners and farmhands', 'Workers level up as they go and send you what they gather', 'Look after your workers and they work harder. If you don’t, they sulk'] })
 };
 ['house', 'hirelings'].forEach(k => {
   const orig = UI.V[k], need = () => k === 'house' ? D.HOUSE.adv : D.HIRE.adv;
@@ -199,7 +199,7 @@ const sg = n => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n);
 UI.compareHtml = id => {
   const c = DQ.compareItem(id); if (!c) return '';
   if (c.same) return `<div class="cmp"><span class="k">Currently equipped, ${esc(DQ.SLOT_NAMES[c.slot])}</span></div>`;
-  if (c.tool) return c.better ? `<div class="cmp"><span class="k">Compared with ${c.cur ? esc(c.cur.name) : 'no tool'}</span>${c.rows.map(r => `<div class="cmprow up"><span>${r.n}</span><b class="mono">${r.a}% \u2192 ${r.b}%</b><em>\u25B2 ${sg(r.d)}%</em></div>`).join('')}</div>` : `<div class="cmp"><span class="k">You already own one as good or better</span></div>`;
+  if (c.tool) return c.better ? `<div class="cmp"><span class="k">Compared with ${c.cur ? esc(c.cur.name) : 'no tool'}</span>${c.rows.map(r => `<div class="cmprow up"><span>${r.n}</span><b class="mono">${r.a}% \u2192 ${r.b}%</b><em>\u25B2 ${sg(r.d)}%</em></div>`).join('')}</div>` : `<div class="cmp"><span class="k">You already own a tool as good or better</span></div>`;
   const combat = c.rows.filter(r => r.key && r.d !== 0);
   /* a charm has no combat stats: no verdict, no empty table (its one line says what it does) */
   if (!c.itemRows.length) return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])}, equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div></div>`;
@@ -217,7 +217,7 @@ UI.gearChange = id => {
   const chip = (d, label) => `<span class="gc ${d > 0 ? 'up' : 'down'}">${sg(d)} ${esc(label)}</span>`;
   const vs = c.cur ? `Compared with your ${c.cur.name}` : `Your ${String(DQ.SLOT_NAMES[c.slot] || 'slot').toLowerCase()} slot is empty`;
   let chips = '';
-  if (c.tool) chips = c.better ? c.rows.map(r => chip(r.d, `${r.n}`).replace(/(\d)( )/, '$1%$2')).join('') : `<span class="gc same">You already have one as good</span>`;
+  if (c.tool) chips = c.better ? c.rows.map(r => chip(r.d, `${r.n}`).replace(/(\d)( )/, '$1%$2')).join('') : `<span class="gc same">You already have a tool as good</span>`;
   else if (c.same) chips = `<span class="gc same">You’re wearing this</span>`;
   else { const ch = c.itemRows.filter(r => r.d); chips = ch.length ? ch.map(r => chip(r.d, UI.statNames[r.key] || r.n)).join('') : `<span class="gc same">Same stats as your ${esc(c.cur ? c.cur.name : 'gear')}</span>`; }
   const fx = it.unique ? `<span class="gc fx" data-tip="text:${esc(it.unique.name)}: ${esc(it.unique.text)}">★ ${esc(it.unique.name)}</span>` : '';

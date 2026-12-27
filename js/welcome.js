@@ -83,7 +83,7 @@
     const quest = ready.find(q => q.main) || ready.find(q => q.id === tracked) || ready[0];
     if (quest) return { kind: 'quest', id: quest.id, label: `Claim reward: ${quest.name}`, fn: () => UI.DO.qclaim(quest.id) };
     const site = (Q.actionTargets('projects') || [])[0], place = site && D.PROJECTS[site.id];
-    if (place) return { kind: 'project', id: site.id, label: `Finish it: ${place.name}`, fn: () => UI.DO.openproject(site.id) };
+    if (place) return { kind: 'project', id: site.id, label: `Finish ${Q.siteName(site.id)}`, fn: () => UI.DO.openproject(site.id) };
     const farm = Q.actionTargets('farming') || [];
     if (farm.length) return { kind: 'farm', label: farm.some(t => t.kind === 'crop') ? 'Pick your crops' : 'Collect from your animals', fn: () => Q.go('farming') };
     if (Q.homesReady && Q.homesReady()) return { kind: 'beasts', label: 'Collect from your beasts', fn: () => UI.DO.homego(D.HOMES.map(h => h.id).sort((a, b) => Q.homeReady(b) - Q.homeReady(a))[0]) };

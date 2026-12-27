@@ -128,6 +128,10 @@ DQ.floatAt = () => {}; DQ.pulse = () => {}; DQ.flash = () => {}; DQ.toast = () =
 /* a thing's name inside a sentence ("Catch raw shrimp first"): lower case unless it starts with a place or a person */
 DQ.lowItem = name => { const n = String(name || ''), D = DQ.data || {}, own = [...(D.TOWNS || []).map(t => t.name.replace(/^The /, '')), 'Hollow', 'Cape', 'Mabel', 'Peg'];
   return own.some(w => n === w || n.startsWith(w + ' ') || n.startsWith(w + '’') || n.startsWith(w + "'")) ? n : n.charAt(0).toLowerCase() + n.slice(1); };
+/* the thing a button acts on, by name (owner, 27 Dec 2026: "name the thing instead of them/it/him"): its own name while that
+   fits on the button, else the kind of thing */
+DQ.nameOr = (name, kind, max = 22) => { const n = DQ.lowItem(name); return n && n.length <= max ? n : kind; };
+DQ.siteName = id => { const D = DQ.data || {}, p = (D.PROJECTS || {})[id]; return p ? p.name.replace(/^(Dig out|\S+) /, '') : 'the building'; };
 /* what people call them: Seamstress Hettie is Hettie, Mabel the Cook is Mabel, and the Last Herald keeps the title */
 DQ.folkShort = name => { const n = String(name || ''); if (/^(The|Granny|Mother) /.test(n)) return n; if (/^Nan /.test(n)) return 'Nan'; const w = n.split(' '); return w[1] === 'the' ? w[0] : w[w.length - 1]; };
 DQ.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

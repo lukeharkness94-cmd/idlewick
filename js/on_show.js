@@ -95,12 +95,12 @@ Q.curioUrl = (id, k = 1) => HR().curio ? sheet('curio:' + id, HR().curio(id), 2 
 
 /* ================= the Museum's side card: where to put it ================= */
 const townName = t => D.TOWN[t] ? D.TOWN[t].name.replace(/^The /, '') : t;
-const spot = (x, place, label, name) => { const here = there(place), o = here && Q.showThing(here), on = here === x.key, tip = on ? `${label}. Click to put it away` : o ? `${label}: ${o.name}. Click to put this here instead` : `${label}, empty`;
+const spot = (x, place, label, name) => { const here = there(place), o = here && Q.showThing(here), on = here === x.key, tip = on ? `${label}. Click to put ${x.name ? Q.lowItem(x.name) : 'this'} away` : o ? `${label}: ${o.name}. Click to put this here instead` : `${label}, empty`;
   return `<button type="button" class="show-spot ${on ? 'on' : ''} ${o ? '' : 'empty'}" data-do="showput" data-a="${esc(x.key)}" data-b="${esc(place)}" aria-pressed="${on}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}"><span class="show-art">${o ? pic(o, 48) : '<i class="decor-gap" aria-hidden="true"></i>'}</span>${name ? `<small>${esc(name)}</small>` : ''}</button>`; };
 UI.showHtml = mkey => { const key = Q.showKeyOf(mkey), x = key && Q.showThing(key); if (!x) return ''; const own = Q.housesOwned ? Q.housesOwned() : [], boss = x.kind === 'trophy'; if (boss && !own.length) return '';
   const shelf = boss ? '' : `<span class="k">Shelf at home</span><div class="show-row" role="group" aria-label="Shelf at home">${Array.from({ length: N }, (_, i) => spot(x, 'shelf:' + i, `Shelf at home, place ${i + 1}`)).join('')}</div>`;
   const walls = own.length ? `<span class="k">${own.length > 1 ? 'Wall of a town house' : 'Wall of your town house'}</span><div class="show-row show-walls" role="group" aria-label="Wall of a town house">${own.map(t => spot(x, 'house:' + t, `${townName(t)} house`, townName(t))).join('')}</div>` : '';
-  return `<section class="show-pick"><h3>Put it on show</h3>${boss ? `<p class="show-note">${onWall(key) ? '' : 'It’s over the fire at home.'}</p>` : ''}${shelf}${walls}</section>`; };
+  return `<section class="show-pick"><h3>Where to show this</h3>${boss ? `<p class="show-note">${onWall(key) ? '' : 'This trophy is over the fire at home.'}</p>` : ''}${shelf}${walls}</section>`; };
 UI.DO = UI.DO || {};
 UI.DO.showput = (key, place) => { const was = Q.showAt(key), sc = document.querySelector('.mu-card'), top = sc ? sc.scrollTop : 0; if (!Q.showPut(key, was === place ? null : place)) return; if (Q.sceneDirty) Q.sceneDirty();
   UI.render(false); const s2 = document.querySelector('.mu-card'); if (s2) s2.scrollTop = top; const b = document.querySelector(`.show-spot[data-b="${place}"]`); if (b) b.focus({ preventScroll: true }); };

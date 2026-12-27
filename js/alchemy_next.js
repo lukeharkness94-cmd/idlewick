@@ -21,7 +21,7 @@ if (typeof document === 'undefined') return;
 const esc = Q.esc, lc = s => String(s).toLowerCase(), nm = id => D.ITEMS[id].name;
 /* the picked thing's two ways, above what it costs (UI.V.magic, js/ui_core.js) */
 UI.alchWays = id => { if (!Q.alchTurnOpen(id)) return ''; const t = T[id], on = !!Q.alchTurn(id), b = (to, label) => `<button type="button" class="btn sm ${on === !!to ? 'on' : ''}" data-do="alchto" data-a="${id}" data-b="${to}" aria-pressed="${on === !!to}">${esc(label)}</button>`;
-  return `<div class="btnrow alch-ways" role="group" aria-label="What it turns into">${b('', 'Coins')}${b('next', nm(t.to))}</div>`; };
+  return `<div class="btnrow alch-ways" role="group" aria-label="What this turns into">${b('', 'Coins')}${b('next', nm(t.to))}</div>`; };
 UI.DO = UI.DO || {};
 UI.DO.alchto = (id, to) => { if (!!Q.alchTurn(id) === !!to) return; if (!Q.setAlchTurn(id, !!to)) return; Q.sfx && Q.sfx('tab'); UI.render(false); };
 })();

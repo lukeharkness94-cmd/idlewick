@@ -70,7 +70,7 @@ Q.letterWrite = (o = {}) => { if (!S() || Q.forecasting || (Q.sim && Q.sim.on)) 
   const letter = { id: 'L' + n + '-' + Date.now().toString(36), from, kind, hi: V.hi, text, bye: V.bye, at: Date.now(), town: S().town, read: false };
   if (page) Object.assign(letter, { page, go }); if (about) Object.assign(letter, { thing: about.thing, line: about.line });
   L.list.push(letter);
-  if (!o.quiet) { const f = folk(from); Q.notify && Q.notify({ kind: 'info', key: 'letter:' + letter.id, icon: 'quest', col: '#d8a64a', page: 'overview', title: `A letter from ${f.n}`, text: 'It is waiting on your desk at home.', sound: false, ttl: 6000 }); }
+  if (!o.quiet) { const f = folk(from); Q.notify && Q.notify({ kind: 'info', key: 'letter:' + letter.id, icon: 'quest', col: '#d8a64a', page: 'overview', title: `A letter from ${f.n}`, text: 'The letter is waiting on your desk at home.', sound: false, ttl: 6000 }); }
   Q.save && Q.save(); if (UI.view === 'overview' || UI.view === 'journal') UI.render(true); return letter; };
 
 /* the letter clock: visible play only, a hidden tab and time away do not count */
@@ -87,11 +87,11 @@ Q.letterHtml = l => { const f = folk(l.from) || { n: 'A friend' };
   return `<div class="letter-paper"><div class="letter-head">${Q.folkPortrait ? Q.folkPortrait(f.n, 64, 'letter-face') : ''}<span><small>${esc(f.role || '')}${D.TOWN[f.town] ? ', ' + esc(D.TOWN[f.town].name) : ''}, ${esc(when(l.at))}</small></span></div>
     <p class="letter-hi">${esc(l.hi)}</p><p>${esc(l.text)}</p>${l.gift ? giftHtml(l.gift) : ''}<p class="letter-bye">${esc(l.bye)}</p><p class="letter-sign">${esc(f.n)}</p></div>`; };
 /* the parcel a lodger's letter came with (js/house_use.js) */
-const giftHtml = g => { const L = Object.entries(g).filter(([id]) => D.ITEMS[id]); return L.length ? `<p class="letter-gift"><span class="lg-art">${L.map(([id]) => (Q.artImage ? Q.artImage('item', id, 32) : '')).join('')}</span><span><b>${L.map(([id, n]) => `${n} ${esc(Q.lowItem ? Q.lowItem(D.ITEMS[id].name) : D.ITEMS[id].name.toLowerCase())}`).join(' and ')}</b> came with it, and went into your pack.</span></p>` : ''; };
+const giftHtml = g => { const L = Object.entries(g).filter(([id]) => D.ITEMS[id]); return L.length ? `<p class="letter-gift"><span class="lg-art">${L.map(([id]) => (Q.artImage ? Q.artImage('item', id, 32) : '')).join('')}</span><span><b>${L.map(([id, n]) => `${n} ${esc(Q.lowItem ? Q.lowItem(D.ITEMS[id].name) : D.ITEMS[id].name.toLowerCase())}`).join(' and ')}</b> came with the letter, and went into your pack.</span></p>` : ''; };
 UI.DO.letteropen = id => { const L = box(), l = L.list.find(x => x.id === id) || Q.lettersWaiting()[0]; if (!l) return; const f = folk(l.from) || { n: 'A friend' };
   if (!l.read) { l.read = true; l.readAt = Date.now(); Q.save && Q.save(); }
-  const acts = [{ label: Q.lettersWaiting().length ? 'Next letter' : 'Keep it in the Journal', primary: true, role: 'plain', fn: () => { const nx = Q.lettersWaiting()[0]; if (nx) { setTimeout(() => UI.DO.letteropen(nx.id), 0); } } }];
-  const wall = l.thing && Q.showAt && Q.showAt(l.thing); if (/^house:/.test(wall || '')) acts.unshift({ label: 'See it on the wall', fn: () => { UI.tab.houseTab = 'decor'; UI.DO.housepick(wall.slice(6)); } });
+  const acts = [{ label: Q.lettersWaiting().length ? 'Next letter' : 'Keep the letter', primary: true, role: 'plain', fn: () => { const nx = Q.lettersWaiting()[0]; if (nx) { setTimeout(() => UI.DO.letteropen(nx.id), 0); } } }];
+  const wall = l.thing && Q.showAt && Q.showAt(l.thing); if (/^house:/.test(wall || '')) acts.unshift({ label: 'See the wall', fn: () => { UI.tab.houseTab = 'decor'; UI.DO.housepick(wall.slice(6)); } });
   if (l.page && l.go) acts.unshift({ label: l.go, fn: () => { Q.go(l.page); } });
   Q.modal({ title: `A letter from ${f.n}`, body: Q.letterHtml(l), actions: acts });
   if (UI.view === 'overview' || UI.view === 'journal') UI.render(true); };

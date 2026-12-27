@@ -14,15 +14,15 @@ D.SKILL_GUIDE = {
   smithing: ['Smelt bars, forge gear.', ['Melee weapons and armour', 'Tools and throwing knives'], ['attack', 'defence']],
   crafting: ['Leather, bows, staves, jewellery.', ['Ranged and Magic gear', 'Rings and amulets'], ['ranged', 'magic']],
   magic: ['A spell beside any weapon. Alchemy for coins.', ['Elements hit weaknesses', 'Uses Arcane runes'], []],
-  melee: ['Swords, daggers, hammers.', ['Levels as you fight with them', 'Unlocks melee weapons'], []],
+  melee: ['Swords, daggers, hammers.', ['Levels as you fight with melee weapons', 'Unlocks melee weapons'], []],
   defence: ['Enemies miss more. Unlocks armour.', ['Grows with every blow you block', 'and every fight you come through', 'Other ways to stand at 40 and 70'], []],
-  ranged: ['Bows, crossbows and throwing knives.', ['Levels as you fight with them', 'Arrows add to each shot'], []],
-  hitpoints: ['Max health.', ['Grows each time a creature falls', 'Second wind at Health 20', 'Other kinds of it at 50 and 80', 'Food and resting restore it'], []],
+  ranged: ['Bows, crossbows and throwing knives.', ['Levels as you fight with ranged weapons', 'Arrows add to each shot'], []],
+  hitpoints: ['Max health.', ['Grows each time a creature falls', 'Second wind at Health 20', 'Other kinds of second wind at 50 and 80', 'Food and resting restore health'], []],
 };
 const guideHtml = sk => {
   const g = D.SKILL_GUIDE[sk]; if (!g) return '';
   const feeds = g[2].filter(x => D.SK[x]).map(x => `<button class="chip sm" style="--c:${D.SK[x].col}" data-do="go" data-a="${D.SK[x].page}">${ico(x)}${D.SK[x].name}</button>`).join('');
-  return `<div class="guide"><div><span class="k">What it is</span><p>${g[0]}</p></div><div><span class="k">Why train it</span><ul>${g[1].map(x => `<li>${x}</li>`).join('')}</ul></div>${feeds ? `<div><span class="k">Leads to</span><div class="chips">${feeds}</div></div>` : ''}</div>`;
+  return `<div class="guide"><div><span class="k">What this is</span><p>${g[0]}</p></div><div><span class="k">Why train this</span><ul>${g[1].map(x => `<li>${x}</li>`).join('')}</ul></div>${feeds ? `<div><span class="k">Leads to</span><div class="chips">${feeds}</div></div>` : ''}</div>`;
 };
 UI.skillGuide = guideHtml;
 const origHero = UI.skillHero;

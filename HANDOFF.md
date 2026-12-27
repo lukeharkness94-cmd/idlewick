@@ -113,6 +113,13 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 ## Recent sessions
 
+### 27 Dec 2026: name the thing
+
+Every button, tooltip, guide, note and pop-up now names what it is about in place of it, them, him or one; speech changed only
+where you couldn't tell what was meant (owner, polled). `DQ.nameOr(name, kind, max)` gives a button the exact name while it is
+short enough, else the kind of thing; `DQ.siteName(id)` is a restoration's place ("the village well"). Boss cards say the
+boss's name. `tests/name-the-thing.cjs` reads the short labels in js/ and fails on a new one that doesn't.
+
 ### 27 Dec 2026: the owner's own play notes
 
 - Fixed: Save to file on the hosted page (`DQ.saveFile`, `scripts/hosted-page.py` builds that page), the Quests corners, the bell's

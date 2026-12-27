@@ -26,7 +26,7 @@ Read it aloud. If you'd have to ask "sorry, what?", write it again. `tests/quest
 6. **Numbers, names, food, weather, tools and money** beat feelings. Say who, how many and what it cost.
 7. **People want something ordinary.** Each asks for the job in their own way, says why today, and may wander off the point.
 8. **Facts stay true to the game**: counts, levels, places, what a boss does, the bell clues.
-9. **Interface lines are plain.** A button says what it does, a tooltip says what the thing does, an empty page says what fills it. Jokes there are rare.
+9. **Interface lines are plain.** A button says what it does, a tooltip says what the thing does, an empty page says what fills it. Jokes there are rare. Name the thing: "Rebuild the ruin", never "Rebuild it", unless the same line has just named it. In speech, open on the thing too ("The rivets have gone in perfectly"), then say it, he or they.
 10. **Avoid**: "nobody knows", "will not say", "somehow", "suspiciously", "technically", "allegedly", "opinions" held by animals, a thing described as if it had feelings, "which is more than can be said for", and anything that "has seen better days".
 
 British spelling, curly apostrophes, no dashes, contractions unless the person never uses them.

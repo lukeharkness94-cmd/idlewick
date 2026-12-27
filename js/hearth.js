@@ -229,12 +229,12 @@ const lightNow = () => { const town = S().town, h = Q.townHour ? Q.townHour() : 
   const night = [46, 58, 120], sun = [255, 168, 104], tint = [255, 255, 255].map((v, i) => Math.round(v + (sun[i] - v) * L.warm * .62)).map((v, i) => Math.round(v + (night[i] - v) * L.dark * .45 * (1 - L.warm * .45)));
   return { town, dark: L.dark, warm: L.warm, tint, weather: Q.townWeather ? Q.townWeather(town) : 'clear', quarter: Math.floor(h * 4) }; };
 /* the hero's own treatises stand in the bookcase (js/remember.js): its tooltip counts them */
-const shelfTip = keep => { const b = keep.find(e => e.row === 'books'); return SPOTS.shelf.label + (b ? `. ${b.books.length === 1 ? 'One of them is yours' : `${b.books.length} of them are yours`}` : ''); };
+const shelfTip = keep => { const b = keep.find(e => e.row === 'books'); return SPOTS.shelf.label + (b ? `. ${b.books.length === 1 ? 'You wrote one of the books' : `You wrote ${b.books.length} of the books`}` : ''); };
 const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return 'Notice board' + (done.length ? '. Done before: ' + done.join(', ') : ''); };
 /* the keepsakes and the letters have their own hotspots, placed like the furniture's (st.extra holds this render's) */
 const keepSpot = e => e.noSpot ? '' : `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
-  const tip = n > 1 ? `${n} letters on your desk, the first is from ${f ? f.n : 'a friend'}` : `A letter from ${f ? f.n : 'a friend'}. Open it`;
+  const tip = n > 1 ? `${n} letters on your desk, the first is from ${f ? f.n : 'a friend'}` : `A letter from ${f ? f.n : 'a friend'} to open`;
   return `<button class="hearth-spot hearth-letter" data-spot="letter" data-do="letteropen" data-a="${esc(L.id)}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}"></button>`; };
 /* the things to poke (js/pokes.js: the fire, the clock, the mantel candle, a pat for the sleeper on the rug) have their own
    hotspots beside the ways in; with a companion on the rug its body keeps the way to its pen and its head takes the pat */

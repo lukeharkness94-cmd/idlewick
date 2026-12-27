@@ -69,11 +69,11 @@ const dealHtml = e => { const it = D.ITEMS[e.item]; if (!it) return '';
   if (e.type === 'trader') { const shop = DQ.sellPrice(e.item) * e.n, offer = Math.round(it.val * 1.5 * e.n), diff = offer - shop;
     return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Offer for ' + fmt(e.n), fmt(offer) + ' coins')}${row('Shop pays', fmt(shop) + ' coins')}${row('Verdict', diff > 0 ? `Good deal, +${fmt(diff)}` : diff < 0 ? `Poor deal, −${fmt(-diff)}` : 'Same as the shop', diff > 0 ? 'good' : diff < 0 ? 'bad' : '')}</div>`; }
   if (e.type === 'rare') { const worth = DQ.sellPrice(e.item), buy = it.buy ? DQ.buyPrice(e.item) : 0, v = DQ.gearVerdict ? DQ.gearVerdict(e.item) : null, ce = DQ.canEquip(e.item), fair = buy ? e.price <= buy : false;
-    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Price', fmt(e.price) + ' coins')}${buy ? row('Shop price', fmt(buy) + ' coins') : ''}${row('Sells back for', fmt(worth) + ' coins')}${(it.slot ? row('For you', !ce.ok && !ce.equipped ? esc(ce.why || 'Cannot wear it yet') : v === 'up' ? '▲ Better than yours' : v === 'down' ? '▼ Worse than yours' : v ? '★ Unique effect' : 'No better than yours', v === 'up' ? 'good' : v === 'down' || !ce.ok ? 'bad' : '') : '')}${buy ? row('Verdict', fair ? 'Fair price' : `Costs ${fmt(e.price - buy)} over the shop`, fair ? 'good' : 'bad') : ''}<span class="dl-afford ${S().coins >= e.price ? '' : 'bad'}">You have ${fmt(S().coins)} coins</span></div>`; }
+    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Price', fmt(e.price) + ' coins')}${buy ? row('Shop price', fmt(buy) + ' coins') : ''}${row('Sells back for', fmt(worth) + ' coins')}${(it.slot ? row('For you', !ce.ok && !ce.equipped ? esc(ce.why || 'You can’t wear this yet') : v === 'up' ? '▲ Better than yours' : v === 'down' ? '▼ Worse than yours' : v ? '★ Unique effect' : 'No better than yours', v === 'up' ? 'good' : v === 'down' || !ce.ok ? 'bad' : '') : '')}${buy ? row('Verdict', fair ? 'Fair price' : `Costs ${fmt(e.price - buy)} over the shop`, fair ? 'good' : 'bad') : ''}<span class="dl-afford ${S().coins >= e.price ? '' : 'bad'}">You have ${fmt(S().coins)} coins</span></div>`; }
   return ''; };
 const optSub = (e, k, sub) => { const it = D.ITEMS[e.item];
   if (e.type === 'trader' && it && k === 'sell') return `Get ${fmt(Math.round(it.val * 1.5 * e.n))} coins for ${fmt(e.n)}`;
-  if (e.type === 'trader' && it && k === 'haggle') return `50%: ${fmt(Math.round(it.val * 2.2 * e.n))} coins, 50%: they leave`;
+  if (e.type === 'trader' && it && k === 'haggle') return `50%: ${fmt(Math.round(it.val * 2.2 * e.n))} coins, 50%: the trader leaves`;
   if (e.type === 'rare' && k === 'buy') return `Pay ${fmt(e.price)} coins`;
   return sub || (['no', 'pass', 'decline'].includes(k) ? 'Nothing happens' : ''); };
 /* a kept offer (js/kept_offers.js) has one price: drawn as money, so a big spend holds to confirm like any other */
@@ -160,7 +160,7 @@ UI.bossReadiness = (m, fc) => {
 UI.bossIntel = m => D.BOSSMECH[m.id] ? `<div class="intel">${UI.bossReadiness(m)}</div>` : '';
 /* Scout and Odds, the secondary actions, sit with the main button in one row at the foot of a boss card. */
 UI.bossActs = m => {
-  const scout = DQ.scoutKnown && !DQ.scoutKnown(m.id) && D.BOSSMECH[m.id] ? `<button class="btn sm" data-do="scoutboss" data-a="${m.id}" data-tip="text:Watch it for 45 seconds to learn your real odds. Stops your current task.">${ico('paw')}Scout (45 s)</button>` : '';
+  const scout = DQ.scoutKnown && !DQ.scoutKnown(m.id) && D.BOSSMECH[m.id] ? `<button class="btn sm" data-do="scoutboss" data-a="${m.id}" data-tip="text:Watch this boss for 45 seconds to learn your real odds. Stops your current task.">${ico('paw')}Scout (45 s)</button>` : '';
   return `${scout}<button class="btn sm" data-do="forecast" data-a="${m.id}" data-tip="text:Your chances with what you wear and carry now. Only an estimate.">${ico('clock')}Odds</button><span id="fc-${m.id}" class="bk-fc" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span>`;
 };
 DQ.tips.mon = (orig => id => { const m = D.MON[id]; let h = orig ? orig(id) : ''; if (DQ.weakKnown(m)) { const w = DQ.weakOf(m); h += `<div>Weak: ${w.weak.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div><div class="dim">Resists: ${w.resist.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div>`; } else h += `<div class="dim">${D.STUDY_KILLS} defeats reveal weaknesses.</div>`; return h; })(DQ.tips.mon);
@@ -216,7 +216,7 @@ Object.assign(UI.DO, {
     showForecast(a, 'Simulating…');
     setTimeout(() => {
       const r = DQ.forecast(a);
-      if (!r || r.blocked) return showForecast(a, 'You can’t fight it right now. Check your level and which town you’re in.');
+      if (!r || r.blocked) return showForecast(a, 'You can’t fight this creature right now. Check your level and which town you’re in.');
       const pct = Math.round(r.winRate * 100); UI.lastForecast[a] = r;
       showForecast(a, `${pct >= 80 ? 'Favourable' : pct >= 40 ? 'Even' : 'Risky'}: ${r.wins} of ${r.trials} simulated wins${r.wins ? `, about ${Math.round(r.avgMs / 1000)} s` : ''}`);
     }, 30);

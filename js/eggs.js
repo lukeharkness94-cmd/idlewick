@@ -47,8 +47,8 @@ Q.hatchDue = () => {
 };
 let tick = 0; Q.on('ui', () => { if (++tick % 3 === 0) Q.hatchDue(); });
 /* buying a companion: no charge while its egg is already in the hatchery */
-const buy0 = UI.DO.buypet; if (buy0) UI.DO.buypet = a => { if (Q.eggOf(a)) return Q.toast('Its egg is already in your hatchery', true); buy0(a); };
-const reason0 = Q.beastTrapReason; if (reason0) Q.beastTrapReason = (id, tier) => Q.eggOf(id) ? 'Its egg is already in your hatchery' : reason0(id, tier);
+const buy0 = UI.DO.buypet; if (buy0) UI.DO.buypet = a => { if (Q.eggOf(a)) return Q.toast('This beast’s egg is already in your hatchery', true); buy0(a); };
+const reason0 = Q.beastTrapReason; if (reason0) Q.beastTrapReason = (id, tier) => Q.eggOf(id) ? 'This beast’s egg is already in your hatchery' : reason0(id, tier);
 
 /* ---------- art: one egg shape, coloured and marked by the companion it holds ---------- */
 const A = Q.pixelArt, cache = {};

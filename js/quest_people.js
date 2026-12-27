@@ -134,7 +134,7 @@ D.QUEST_NEW = {
       '“The pan! It’s done! It’s been done since Tuesday! I’ve been frying eggs in it, only don’t tell Bax. Mind yourself, that end’s still hot.”',
       '“I’ve put three rivets in it instead of two, so it’ll never come off again. Do you think Bax’ll notice?”'), 1],
     blurb: 'I’m packing food for the march, and I’ve worked out that we need fifteen sharks. I’ve checked it four times. Could you cook them for me? You can use the big pan. The handle came off it, so Dob has it, and you’ll need to ask if it’s mended. It went out of here with one handle and two rivets, and I’d like it back the same.',
-    thanks: 'That’s all fifteen, and it’s enough for the march with nine portions over. Thank you. This pan’s got three rivets in it. It went out with two. I’m going to sit down now for five minutes.' },
+    thanks: 'That’s all fifteen fish, and it’s enough for the march with nine portions over. Thank you. This pan’s got three rivets in it. It went out with two. I’m going to sit down now for five minutes.' },
   drakehide_deal: { obj: [0, talk('Warden Ignis', 'Ask Warden Ignis how many are going',
       '“It was nine. Then the baker’s two daughters joined on Monday, so it’s eleven. I should have told Bax. I’ve been up on the wall every night, and I forgot.”',
       '“Would you say I’m sorry? And would you ask if there are any small gloves in the stores? One of the girls has come in her father’s, and they fall off.”')], swap: ['crafting', 'defence'],

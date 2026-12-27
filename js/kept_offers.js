@@ -17,12 +17,12 @@ const townName = o => D.TOWN[o.town].name;
 const ask = o => { if (off() || put()[o.key] || !Q.townUnlocked(o.town)) return; const x = o.left(S()); if (!x) return;
   const L = S().inbox || (S().inbox = []); if (L.some(e => e && e.id === o.key)) return;
   L.push({ id: o.key, type: o.key, at: Date.now(), ic: 'quest', col: '#f3d58a', price: o.price, town: o.town, ...(x.art ? { art: x.art } : {}), ...o.row(x),
-    opts: [['buy', `Buy for ${fmt(o.price)} coins`, `${x.name}: ${x.text}`], ['no', 'Not now', `It goes on the Rare wares shelf in ${townName(o)}`]] });
+    opts: [['buy', `Buy for ${fmt(o.price)} coins`, `${x.name}: ${x.text}`], ['no', 'Not now', `The offer stays on the Rare wares shelf in ${townName(o)}`]] });
   Q.emit && Q.emit('inbox'); };
 Q.keptAsk = key => { const o = by(key); if (o) ask(o); };
 Q.keptOffer = o => { LIST.push(o);
   (Q.inboxKinds = Q.inboxKinds || {})[o.key] = { resolve: (e, opt) => { const x = o.left(S()); if (!x) return 'Already settled.';
-    if (opt === 'no') { put()[o.key] = true; return `${x.giver} leaves it at the shop in ${townName(o)}, on the Rare wares shelf.`; }
+    if (opt === 'no') { put()[o.key] = true; return `${x.giver} leaves the ${Q.lowItem ? Q.lowItem(x.name) : x.name.toLowerCase()} at the shop in ${townName(o)}, on the Rare wares shelf.`; }
     if (S().coins < o.price) return null;
     S().coins -= o.price; delete put()[o.key]; return o.buy(x); } }; };
 /* what waits on a town's shelf: [{ key, price, name, giver, text, art, item }] */

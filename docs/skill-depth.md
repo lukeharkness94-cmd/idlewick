@@ -267,7 +267,7 @@ Reward checkpoints in unlock order: 10 Richer soil · 30 Crop rotation · 50 Cro
 | 1 | Act on the verdict | Skill decision | Use the lure it liked again, or try another if it didn’t. |
 | 10 | Fresh trail | Shared | 20% more drops, but 10% less XP. |
 | 30 | Blinds | Shared | Rare finds twice as often, but 10% less XP. |
-| 50 | The herd | Shared | A big herd on the move. Field traps bring back twice as much wherever it is, and your lures choose where it goes next. |
+| 50 | The herd | Shared | A big herd on the move. Field traps bring back twice as much wherever the herd is, and your lures choose where it goes next. |
 | 60 | Sinew | Shared | Animals from level 50 sometimes give sinew, which Crafting twists into string. |
 | 70 | Big orders | Shared | Some of the notes that ask for game now ask for three times as much, and pay for it. |
 | 80 | Legendary animals | Shared | Hunting from a blind, in an animal’s own weather or hour, can turn up a legendary find, certain within 2,500 tries. |
@@ -502,4 +502,4 @@ Reward checkpoints in unlock order: 30 Keep Distance · 40 Yew bows · 50 Magic 
 | 85 | Cast two at once | Skill decision | Two smaller bolts, the second in another element you know. It suits a weak spot you’ve found. |
 | 90 | Spell Echo | Shared | A new ability. 20% chance: extra hit for half damage. |
 
-Reward checkpoints in unlock order: 10 Quartz runes · 30 Maple staves · 30 Heavy casting · 40 High Alchemy · 50 Lingering casting · 60 Bounties · 60 Turn it into the next · 70 Thrifty casting · 70 Overcharge · 80 Kindled Runes · 85 Twin casting · 90 Spell Echo.
+Reward checkpoints in unlock order: 10 Quartz runes · 30 Maple staves · 30 Heavy casting · 40 High Alchemy · 50 Lingering casting · 60 Bounties · 60 Logs and ore into the next kind · 70 Thrifty casting · 70 Overcharge · 80 Kindled Runes · 85 Twin casting · 90 Spell Echo.

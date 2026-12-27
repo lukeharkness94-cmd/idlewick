@@ -38,7 +38,7 @@ D.TOWN_IMPROVE = {
     well: 'Clean water in the middle of town, and somewhere to sit beside it.',
     flowers: 'Something growing under every window.',
     banners: 'A banner on every house.',
-    hall: 'A roof over the market, so it carries on in the rain.'
+    hall: 'A roof over the market, so the stalls stay open in the rain.'
   },
   /* where the fountain or well and the market's roof stand in each town's scene: [centre x, base] and [left x, base,
      width, goods], on ground the plan leaves empty or over the stalls already there (goods: a trestle and crates go under

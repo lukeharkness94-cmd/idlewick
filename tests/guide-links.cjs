@@ -2,7 +2,7 @@
    combat even though a chicken isn't something to fight anymore. Run an audit of the field guide and check all the
    links take you to the right place"). Every entry's route goes to where that kind of thing is done, says what it does,
    and lands with the entry selected (scripts/audit-guide-links.cjs, three entries per topic followed); the chicken is
-   checked end to end by clicking: its page offers Hunt it, never Fight it or Prepare for it, and Hunt it opens Hunting
+   checked end to end by clicking: its page offers Hunt chicken, never a fight or Get ready first, and Hunt this animal opens Hunting
    with the chicken selected and nothing started. An animal you have not caught stays ???. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -23,15 +23,15 @@ const { setup, audit } = require('../scripts/audit-guide-links.cjs');
     const page = p.locator('#view .guide-page .btnrow button');
     await page.first().waitFor();
     const pageLabels = (await page.allTextContents()).map(s => s.trim());
-    assert.ok(pageLabels.includes('Hunt it'), `the chicken's page offers Hunt it (${pageLabels})`);
+    assert.ok(pageLabels.includes('Hunt chicken'), `the chicken's page offers Hunt chicken (${pageLabels})`);
     assert.ok(!pageLabels.some(l => /Fight|Prepare/.test(l)), 'and no fight');
     await p.locator('#view .guide-page .btnrow button', { hasText: 'Read the full page' }).click();
     const full = p.locator('.modal button');
     await p.locator('.modal .fguide').waitFor();
     const fullLabels = (await full.allTextContents()).map(s => s.trim());
-    assert.ok(fullLabels.includes('Hunt it') && !fullLabels.some(l => /^(Fight it|Prepare for it)$/.test(l)), `the full page offers Hunt it, not a fight (${fullLabels})`);
+    assert.ok(fullLabels.includes('Hunt chicken') && !fullLabels.some(l => /^(Fight |Get ready first)/.test(l)), `the full page offers Hunt chicken, not a fight (${fullLabels})`);
     assert.ok(!/defeated|Defeat it/.test(await p.locator('.modal .ghead, .modal .gladder').first().textContent()), 'an animal is caught, not defeated');
-    await p.locator('.modal button', { hasText: 'Hunt it' }).click();
+    await p.locator('.modal button', { hasText: 'Hunt chicken' }).click();
     await p.waitForFunction(() => DQ.ui.view === 'hunting' && document.querySelector('#view [data-do="act"][data-a="hunt"][data-b="chicken"]'));
     const after = await p.evaluate(() => ({ act: DQ.act && DQ.act.kind, modal: !!document.querySelector('.modal'), choice: DQ.ui.taskChoice.hunting }));
     assert.equal(after.choice, 'chicken', 'Hunting opens with the chicken selected');
@@ -41,7 +41,7 @@ const { setup, audit } = require('../scripts/audit-guide-links.cjs');
     /* a creature keeps its fight */
     const fight = await p.evaluate(() => { const D = DQ.data, m = D.MONLIST.find(x => x.town === DQ.S.town && !x.hl && !x.boss && !x.mini); DQ.ui.openGuide(m.id);
       const l = [...document.querySelectorAll('.modal button')].map(x => x.textContent.trim()); DQ.closeModal(); return l; });
-    assert.ok(fight.includes('Fight it') && fight.includes('Prepare for it'), 'a creature in this town can still be fought from its page');
+    assert.ok(fight.some(l => /^Fight /.test(l)) && fight.includes('Get ready first'), 'a creature in this town can still be fought from its page');
 
     /* an animal never caught is ??? in the album and on its page */
     const unk = await p.evaluate(() => { const D = DQ.data, id = D.HUNT_GROUND.find(x => !(DQ.S.beast.kills[x] > 0)), m = D.MON[id];

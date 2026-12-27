@@ -80,7 +80,7 @@ D.FOLK_LETTERS={
  warden:letter('Hello. I hope this is how letters start.','You are welcome here. The Warden',['Something green has come up beside the crater. I have built a wall round it. The wall is quite big. The plant is about an inch.','I made two cups of tea by mistake. Then I drank them both, and it took most of the afternoon.']),
 };
 const acknowledgements={
- mq_smithing:'There, it’s drawing well. Edda would say the bellows need new leather, and she’d be right. Bring me what you make and I’ll have a look at the edges for you.',
+ mq_smithing:'There, the forge is drawing well. Edda would say the bellows need new leather, and she’d be right. Bring me what you make and I’ll have a look at the edges for you.',
  mq_thieving:'You were watching the wrong hand again! You caught me, though, so that’s a pass. Try the mill lane on a Thursday, and don’t spend it in front of the people it came from, will you?',
  mq_crafting:'There, that seam will hold. Pull on it, go on. If one goes wrong, unpick it straight away, dear. The sergeant never does, and you should see his trousers.',
  mq_ranged:'That was really good shooting. Here’s your bow. And some arrows, sorry, I nearly forgot the arrows. I’ve kept the target you used, and I’ve, um, I’ve put it up on my wall.',
@@ -99,7 +99,7 @@ const acknowledgements={
  dwarven_steel:'This is good steel. I looked for a weak spot and I couldn’t find one. You can use the big anvil whenever you like.',
  trollbane:'The carts got through at noon. Thank you. Half the watch are asleep in their boots, and I have told the cook not to wake them.',
  yew_planks:'Oh, that’s lovely yew. Thank you. Sorry, I’m just looking at the grain. I can change the three bad ribs now, and she won’t leak like she did last year.',
- bone_collector:'That’s all of them back in, and I’ve put names to most of them. Thank you, love. You carried them nicely. People usually bring a barrow.',
+ bone_collector:'That’s all the bones back in, and I’ve put names to most of them. Thank you, love. You carried them nicely. People usually bring a barrow.',
  swamp_supper:'Oh, that smells right. Thank you. There are five people coming off the ferry now, and they’ll be soaked. You have a bowl as well, you look pale.',
  forge_of_embers:'Now that’s proper runite! Can you hear it ring? Thank you! Stand back a bit, I’m going to hit the other one.',
  shark_feast:'That’s all fifteen, and it’s enough for the march with nine portions over. Thank you. I’m going to sit down now for five minutes.',

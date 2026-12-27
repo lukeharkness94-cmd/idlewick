@@ -71,7 +71,7 @@ const baitAfter = (key, made) => { if (!made || !key.startsWith('fish:')) return
   if (known[b] === undefined) { const like = DQ.fishBait(fish) === b; known[b] = like ? 1 : 0; const fn = lc(nm((D.NODE['fish:' + fish] || {}).item) || fish).replace(/^raw /, '');
     if (like && z.baitBy[fish] === 'try') z.baitBy[fish] = b;
     say(like ? `The ${fn} loves ${lc(nm(b))}. ♥` : `The ${fn} ignores ${lc(nm(b))}. ✗`, like ? 'good' : '');
-    note({ key: 'dpbait:' + fish, icon: 'fish', col: like ? '#e86a8a' : '#a8a8a8', title: like ? `${MARK.like} Its favourite bait` : `${MARK.no} Not its favourite`, text: `${nm(b)} at ${(D.NODE['fish:' + fish] || {}).name || fish}.` }); }
+    note({ key: 'dpbait:' + fish, icon: 'fish', col: like ? '#e86a8a' : '#a8a8a8', title: like ? `${MARK.like} A favourite bait` : `${MARK.no} Not a favourite bait`, text: `${nm(b)} at ${(D.NODE['fish:' + fish] || {}).name || fish}.` }); }
   if (DQ.have(b) < 1 && !DQ.supplyBait(b)) say(`You are out of ${lc(nm(b))}. Fishing on without bait.`, ''); };
 
 /* ================= Fishing: the pots themselves (js/fish_pots.js sets them) ================= */
@@ -155,13 +155,13 @@ const pic = (name, size = 32) => { const H = A && A.HANDMADE, hand = H && H.COND
 const knownBaits = () => D.FISH_BAITS.filter(b => baitAllowed(b) && (DQ.have(b) > 0 || DQ.itemDiscovered(b)));
 const baitHtml = key => { const fish = key && key.startsWith('fish:') ? key.slice(5) : null; if (!baitOn() || !fish) return ''; const known = knownBaits(), set = DQ.baitFor(fish), cur = set === 'try' || known.includes(set) ? set : null;
   const verdict = b => DQ.depthBaitVerdict(fish, b), left = known.filter(b => verdict(b) === 'unknown').length, found = known.some(b => verdict(b) === 'like');
-  const baitNote = b => { const n = DQ.have(b); return n ? `${fmt(n)} held, ${({ like: '10% extra catch', no: '3% extra catch', unknown: 'try it and see' })[verdict(b)]}` : 'None held'; };
-  const tipOf = b => `${nm(b)}: ${fmt(DQ.have(b))} held.${({ like: ' Its favourite: chance of a double catch +10%, chance of finding a rare ×1.5.', no: ' Not its favourite: chance of a double catch +3%.', unknown: ' Try it to learn whether this fish likes it.' })[verdict(b)]} One a catch.`;
+  const baitNote = b => { const n = DQ.have(b); return n ? `${fmt(n)} held, ${({ like: '10% extra catch', no: '3% extra catch', unknown: 'not tried yet' })[verdict(b)]}` : 'None held'; };
+  const tipOf = b => `${nm(b)}: ${fmt(DQ.have(b))} held.${({ like: ' This fish’s favourite: chance of a double catch +10%, chance of finding a rare ×1.5.', no: ' Not this fish’s favourite: chance of a double catch +3%.', unknown: ' Try it to learn whether this fish likes it.' })[verdict(b)]} One a catch.`;
   if (!known.length) return `<span class="dp-chip dp-bait idle" data-dpk="bait" data-tip="text:${esc('Bait: each fish prefers one. Bait is made in Cooking and Crafting.')}">${pic('bait')}<b>No bait</b></span>`;
   const plain = b => DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '';
   return `<div class="dp-methods dp-baitdd" data-dpk="bait">${UI.dropdown({ id: 'bait-fishing', label: 'Bait', value: cur || 'none', act: { do: 'depthbait', a: fish },
     options: [{ value: 'none', label: 'No bait', icon: pic('bait', 16), note: 'Fish bite anyway', tip: 'No bait: fishing works as usual' },
-      ...(found || known.length < 2 ? [] : [{ value: 'try', label: 'Try them all', icon: pic('bait', 16), note: left ? 'Until you find its favourite' : 'Its favourite is one you haven’t got', tip: 'One bait after another, until you find the one this fish likes. Then you stay on it.' }]),
+      ...(found || known.length < 2 ? [] : [{ value: 'try', label: 'Try every bait', icon: pic('bait', 16), note: left ? 'Until you find this fish’s favourite' : 'This fish’s favourite is a bait you haven’t got', tip: 'One bait after another, until you find the one this fish likes. Then you stay on it.' }]),
       ...known.map(b => ({ value: b, label: `${nm(b)} ${MARK[verdict(b)]}`, icon: plain(b), note: baitNote(b), tip: tipOf(b) }))] })}</div>`; };
 UI.DO = UI.DO || {};
 /* each fish keeps its own (away too) */
@@ -187,7 +187,7 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
 /* the fish cards: each fish's own bait, with a heart once you know it's the favourite (passive, the tooltip says what it means) */
 const baitMarks = () => { try { if (UI.view !== 'fishing' || !baitOn() || typeof document === 'undefined') return;
   for (const el of document.querySelectorAll('#view .illustrated-choices [data-task-id]')) { const id = el.dataset.taskId, n = D.NODE['fish:' + id]; el.querySelector('.dp-bmark')?.remove(); const b = n && DQ.baitFor(id), now = b === 'try' ? DQ.depthBaitNow(id) : b; if (!now || el.classList.contains('locked') || lvl('fishing') < n.lvl) continue;
-    const v = DQ.depthBaitVerdict(id, now); el.insertAdjacentHTML('beforeend', `<span class="dp-bmark ${v}" aria-label="${esc(`${nm(now)}: ${v === 'like' ? 'its favourite' : v === 'no' ? 'not its favourite' : 'not tried yet'}`)}">${MARK[v]}</span>`); } } catch (e) {} };
+    const v = DQ.depthBaitVerdict(id, now); el.insertAdjacentHTML('beforeend', `<span class="dp-bmark ${v}" aria-label="${esc(`${nm(now)}: ${v === 'like' ? 'this fish’s favourite' : v === 'no' ? 'not this fish’s favourite' : 'not tried yet'}`)}">${MARK[v]}</span>`); } } catch (e) {} };
 /* the pens: a line's generation and trait */
 const penLines = () => { try { if (UI.view !== 'farming' || !linesOn() || typeof document === 'undefined') return; const F = S().farm;
   for (const el of document.querySelectorAll('#view .farm-sel[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);

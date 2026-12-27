@@ -10,8 +10,8 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S;
 D.SPELL_SHAPE = {
-  heavy: { id: 'heavy', lvl: 30, name: 'Heavy', k: 2.1, slow: 2, runes: 2, line: 'You save it up. It comes half as often and hits more than twice as hard.' },
-  linger: { id: 'linger', lvl: 50, name: 'Lingering', k: .62, sure: true, over: 3, line: 'It never misses. It does a good third less damage, spread over three blows.' },
+  heavy: { id: 'heavy', lvl: 30, name: 'Heavy', k: 2.1, slow: 2, runes: 2, line: 'You save the spell up. It comes half as often and hits more than twice as hard.' },
+  linger: { id: 'linger', lvl: 50, name: 'Lingering', k: .62, sure: true, over: 3, line: 'The spell never misses. It does a good third less damage, spread over three blows.' },
   thrift: { id: 'thrift', lvl: 70, name: 'Thrifty', k: .75, free: 2, line: 'Every other cast is free, and each one does a quarter less damage.' },
   twin: { id: 'twin', lvl: 85, name: 'Twin', k: .5, twin: true, line: 'Two bolts at half strength. The second is another element you know.' }
 };
@@ -36,7 +36,7 @@ if (!UI.V || typeof document === 'undefined') return;
 const esc = Q.esc, ico = n => (Q.ico ? Q.ico(n) : ''), A = Q.pixelArt;
 UI.spellShapes = () => { if (Q.lvl('magic') < LIST[0].lvl) return ''; const cur = Q.spellShape(), next = LIST.find(x => !known(x.id));
   const card = (id, name, line, on, off) => `<button type="button" class="illustrated-card cast-card ${on ? 'on' : ''}" data-do="castshape" data-a="${id}" aria-pressed="${!!on}" ${off ? 'disabled' : ''}><b>${off ? ico('lock') : ''}${esc(name)}</b><small>${esc(line)}</small></button>`;
-  return `<div class="cast-ways" role="group" aria-label="How you cast it"><h3>How you cast it</h3><div class="cast-cards">${card('', 'As it’s written', 'Straight out of the book.', !cur)}${LIST.filter(x => known(x.id)).map(x => card(x.id, x.name, x.line, cur === x.id)).join('')}${next ? card(next.id, `Magic ${next.lvl}`, 'Another way of casting opens here.', false, true) : ''}</div></div>`; };
+  return `<div class="cast-ways" role="group" aria-label="How you cast the spell"><h3>How you cast the spell</h3><div class="cast-cards">${card('', 'As it’s written', 'Straight out of the book.', !cur)}${LIST.filter(x => known(x.id)).map(x => card(x.id, x.name, x.line, cur === x.id)).join('')}${next ? card(next.id, `Magic ${next.lvl}`, 'Another way of casting opens here.', false, true) : ''}</div></div>`; };
 const v0 = UI.V.magic; if (v0) UI.V.magic = (...a) => { const h = v0(...a), at = 'in a fight, with any weapon.</p>', i = h.indexOf('magic-spell-focus'), j = i < 0 ? -1 : h.indexOf(at, i), w = j < 0 ? '' : UI.spellShapes(); return w ? h.slice(0, j) + at + w + h.slice(j + at.length) : h; };
 UI.DO = UI.DO || {};
 UI.DO.castshape = id => { if ((Q.spellShape() || '') === (id || '')) return; if (!Q.setSpellShape(id || null)) return; Q.sfx && Q.sfx('tab'); const m = document.querySelector('.modal .cb-spells'); if (m && UI.DO.spellpick) UI.DO.spellpick(); UI.render(false); };

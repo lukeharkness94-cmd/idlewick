@@ -59,9 +59,9 @@ Q.bossChecklist = () => {
   const a = Q.bossArmour(), ab = Q.bossAbility(), f = Q.bossFood();
   return { boss: b, items: [
     { key: 'armour', done: a.done, label: a.done ? 'Armour on' : a.own ? `Wear your ${D.ITEMS[a.own].name.toLowerCase()}` : a.smith ? `Smith a ${D.ITEMS[a.item].name.toLowerCase()} for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : a.shop ? `Armour: ${D.ITEMS[a.shop].name} is the cheapest piece for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : 'Armour: nothing to buy here yet',
-      action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.smith ? { do: 'skillrecipe', a: a.smith, text: 'Go to the forge' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
+      action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.smith ? { do: 'skillrecipe', a: a.smith, text: 'Go to the forge' } : a.shop ? { do: 'bossshop', a: a.shop, text: `See ${DQ.nameOr(D.ITEMS[a.shop].name, 'this piece', 16)} in the shop` } : null },
     { key: 'ability', done: ab.done, label: ab.done ? (ab.none ? 'No abilities learned yet' : 'Ability slots filled') : `Slot ${D.AB[ab.id].name}`,
-      action: ab.done ? null : { do: 'bossabil', a: ab.id, text: 'Slot it' } },
+      action: ab.done ? null : { do: 'bossabil', a: ab.id, text: `Slot ${ab.id && D.AB[ab.id] ? D.AB[ab.id].name : 'the ability'}` } },
     { key: 'food', done: f.done, label: f.have && f.plan ? `${f.plan.n < f.plan.cap ? `${f.plan.n} of ${f.plan.cap}` : f.plan.cap} meals packed, auto-eat ${f.auto ? 'on' : 'off'}` : f.have ? `${Q.fmt(f.have)} food, ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'}, auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
       action: f.have && !f.auto ? { do: 'bossautoeat', a: '', text: 'Turn on auto-eat' } : !f.done ? { do: 'bossfood', a: '', text: 'Get food' } : null }
   ] };

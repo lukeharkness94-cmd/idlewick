@@ -79,14 +79,14 @@ D.ADVENTURES = ADVENTURES;
 /* what each chapter quest's giver says at the end */
 for (const [id, thanks] of Object.entries({
   am_map: 'That’s a good door, thank you, pet. Take your shrimp and go up and see Granny Bramble. Ask her about the dance. She’ll say she doesn’t remember, but she does.',
-  am_mill: 'They’ve gone and stood in the top field, which is where they’re supposed to be. Thank you, dear. Barbara went up to have a look round the mill, and she’s eaten the notice off the door.',
-  am_box: 'It’s the deeds to the mill, dear, and a bag of barley sugar, and it’s made out to whoever opens it. That’s you. I’ll just have one of the barley sugars.',
-  al_lantern: 'That’s all of it. Thank you. I’ve checked the props, and I’ve been back and checked them again. You can walk in there standing up now. I haven’t been in yet. I’ll go tomorrow.',
-  al_gallery: 'So he got them out. There are nine names scratched by the ladder, and his is the last one. He’d have sent all the others up first. He always counted them. Thank you for finding that.',
-  al_rest: 'I finished his lens. It took me all night. It’s in the lantern now, by the lift, and it’s staying lit. Thank you. I couldn’t have done any of this on my own. And the lads ate every bit of that supper.',
+  am_mill: 'The scarecrows have gone and stood in the top field, which is where they’re supposed to be. Thank you, dear. Barbara went up to have a look round the mill, and she’s eaten the notice off the door.',
+  am_box: 'The box had the deeds to the mill in it, dear, and a bag of barley sugar, and it’s made out to whoever opens it. That’s you. I’ll just have one of the barley sugars.',
+  al_lantern: 'That’s all the ore and all the bars. Thank you. I’ve checked the props, and I’ve been back and checked them again. You can walk in there standing up now. I haven’t been in yet. I’ll go tomorrow.',
+  al_gallery: 'So Dad got the others out. There are nine names scratched by the ladder, and his is the last one. He’d have sent all the others up first. He always counted them. Thank you for finding that.',
+  al_rest: 'I finished Dad’s lens. It took me all night. The lens is in the lantern now, by the lift, and it’s staying lit. Thank you. I couldn’t have done any of this on my own. And the lads ate every bit of that supper.',
   af_star: 'Peace and quiet! I’d forgotten what it sounds like. Thank you! So that’s a star. It’s smaller than I thought. The rest of it came down in the Hollow, if you’re going that way. I’ve looked at the map, and it’s mostly downhill.',
-  af_fall: 'It is quiet down there now. I walked all the way round the rim and I did not have to run. Thank you. Your tea went cold, so I have made you another.',
-  af_home: 'It fits. You can see it from the causeway, and from the gate. Thank you. I expect people will come to look at it now, so I have bought some more cups.'
+  af_fall: 'The crater is quiet now. I walked all the way round the rim and I did not have to run. Thank you. Your tea went cold, so I have made you another.',
+  af_home: 'The shard fits. You can see the star from the causeway, and from the gate. Thank you. I expect people will come to look at it now, so I have bought some more cups.'
 })) if (D.QM[id]) D.QM[id].thanks = thanks;
 
 /* ---------- The Silent Bells (Hero 18–28): the midgame story ----------
@@ -177,8 +177,8 @@ const lateThanks = {
   frostmaw_hunt: () => 'The pass is open, and the first carts went through this morning. Thank you. The men drew lots for the pelt and I won it, so I have given it to the hearth hall for everybody.',
   witchs_bane: () => 'Thank you, love. I went and sat in her kitchen for a while afterwards. The cake was still there, and she’d had a slice of it. I’ve brought her lantern home with me.',
   wyrm_slayer: () => `He’s dead. I went up and looked, and then I sent somebody else up to make sure. Thank you. I’ve nailed one of his scales over the watch post door. It’s still warm, so the night watch have been drying their socks on it.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang when he fell. Dob was having his lunch at the time, he’s got witnesses.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Dob’s apprentices are sewing his scales on to a banner. Your name’s on it, spelt right, I checked.' : ''}`,
-  storm_breaker: () => 'He’s gone, isn’t he? I heard the wind stop. Thank you. We’ve hung his last feather under the bell, and the bridges are all holding. Three of the brothers walked across this morning, just so they could walk back again.',
-  crownfall: () => 'It’s over. I’ve buried his crown in the garden, and I said a few words. Thank you. I’ve been waiting here for a very long time.'
+  storm_breaker: () => 'Zephyrion’s gone, isn’t he? I heard the wind stop. Thank you. We’ve hung his last feather under the bell, and the bridges are all holding. Three of the brothers walked across this morning, just so they could walk back again.',
+  crownfall: () => 'It’s over. I’ve buried the King’s crown in the garden, and I said a few words. Thank you. I’ve been waiting here for a very long time.'
 };
 for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: () => [f(), DQ.questClue(D.QM[id])].filter(Boolean).join(' ') });
 /* Hrod got Ilsa's page (bl_ring) */
@@ -228,8 +228,8 @@ Object.assign(D.PROJECTS, {
   star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: 'XP +3% in every skill.', story: 'The Star-heart is over the well. People have started sitting out there in the evenings.', fx: { xpAll: .03 } }
 });
 Object.assign(D.PROJECT_VOICES, {
-  bell: ['Elder Peg', 'That’s him, that is, pet. That’s what dinner time sounded like.'],
-  lamps: ['Foreman Dunmore', 'I checked it four times. It’s straight. He’d have wanted it an inch to the left.'],
+  bell: ['Elder Peg', 'That’s the noon bell, near enough, pet. That’s what dinner time sounded like.'],
+  lamps: ['Foreman Dunmore', 'I checked the lamp four times. It’s straight. Dad would have had it an inch to the left.'],
   star: ['Brother Aldous', 'I came all the way down from Highstairs to see it! Two days, and I’d packed one lunch.']
 });
 /* a relic project only appears once you hold its artefact (or have already displayed it) */

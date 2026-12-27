@@ -117,7 +117,7 @@ const what = c => DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).jo
 const rowId = id => 'qp_' + id;
 const inbox = () => (S().inbox = S().inbox || []);
 const row = q => { const ch = DQ.questChoice(q); return { id: rowId(q.id), type: 'questpay', q: q.id, at: Date.now(), title: `${q.name}: choose your reward`, ic: 'quest', col: '#f3d58a',
-  text: `${q.giver} offers one of two rewards. Pick one whenever you like.`, opts: ch.map(c => [c.id, c.label, what(c)]) }; };
+  text: `${q.giver} offers one of two rewards. Pick your reward whenever you like.`, opts: ch.map(c => [c.id, c.label, what(c)]) }; };
 const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true; if (!inbox().some(e => e && e.id === rowId(q.id))) { inbox().push(row(q)); DQ.emit && DQ.emit('inbox'); } };
 /* handing in: the quest is done at once; the reward is owed until chosen */
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], t = TW[id], r = rec(id);
@@ -162,7 +162,7 @@ const twistSays = (id, p) => { const t = TW[id], r = rec(id); if (!t) return '';
   return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
 const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
-    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'After a minute the highlighted one is chosen.' })}</div>`; }
+    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'After a minute the highlighted option is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
 /* the quest card: gear the quest hands over whichever reward is chosen is shown as itself, then the two rewards */
 { const rw0 = UI.rewards; UI.rewards = r => { if (!r || !r.choice) return rw0(r);

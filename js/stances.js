@@ -9,14 +9,14 @@ const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, lvl = 
 /* out: what your hits are times; plain and special: what theirs are. On a boss, a mini-boss or a tower floor giving ground
    does half as much each way, as Pin Down and Keep Distance do */
 D.GUARDS = {
-  square: { lvl: 1, name: 'Square on', text: 'Feet planted, looking right at it.', out: 1, plain: 1, special: 1 },
-  ground: { lvl: 40, name: 'Give ground', text: 'You back off as it comes. Blows hurt a quarter less but you hit softer, so fights are longer and your food lasts. It does a lot less against a boss.', out: .86, plain: .75, special: .75, boss: { out: .93, plain: .92, special: .92 } },
-  dig: { lvl: 70, name: 'Dig in', text: 'You wait for the big one. A boss’s special hurts a quarter less, and ordinary blows hurt a tenth more.', out: 1, plain: 1.1, special: .75 },
+  square: { lvl: 1, name: 'Square on', text: 'Feet planted, looking right at the foe.', out: 1, plain: 1, special: 1 },
+  ground: { lvl: 40, name: 'Give ground', text: 'You back off as the foe comes. Blows hurt a quarter less but you hit softer, so fights are longer and your food lasts. Backing off helps a lot less against a boss.', out: .86, plain: .75, special: .75, boss: { out: .93, plain: .92, special: .92 } },
+  dig: { lvl: 70, name: 'Dig in', text: 'You wait for the big blow. A boss’s special hurts a quarter less, and ordinary blows hurt a tenth more.', out: 1, plain: 1.1, special: .75 },
 };
 D.WINDS = {
   half: { lvl: 20, name: 'Back to half', text: 'Once a fight, when your health gets low, you get back to half of it.', times: 1, to: .5 },
   swing: { lvl: 50, name: 'Come back swinging', text: 'You only get back to a third, but your next five blows hit half as hard again.', times: 1, to: 1 / 3, blows: 5, hit: 1.5, log: 'Second wind: you’re back to a third of your health, and you’re cross.' },
-  twice: { lvl: 80, name: 'Get up twice', text: 'You can do it twice in a fight, and you get back to a third each time.', times: 2, to: 1 / 3, log: 'Second wind: you’re back to a third of your health.' },
+  twice: { lvl: 80, name: 'Get up twice', text: 'You get up twice in a fight, and you get back to a third each time.', times: 2, to: 1 / 3, log: 'Second wind: you’re back to a third of your health.' },
 };
 const GO = ['square', 'ground', 'dig'], WO = ['half', 'swing', 'twice'], T = { guard: [D.GUARDS, GO, 'defence', 'square'], wind: [D.WINDS, WO, 'hitpoints', 'half'] };
 const open = (kind, id) => { const [L, , sk] = T[kind]; return !!L[id] && lvl(sk) >= L[id].lvl; };

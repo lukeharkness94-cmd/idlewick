@@ -57,7 +57,7 @@ for (const s of D.STUDY_SHELVES) if (s.book) s.art = px => art(s.book, px);
 const beaten = m => ((S().beast || {}).kills || {})[m] > 0;
 for (const b of D.TREATISES) {
   if (b.town) { b.lvl = T40.includes(b.town) ? 40 : 50; b.does = `Any shop will sell you ${D.TOWN[b.town].name}’s local supplies, once the building they come from is mended.`; b.gate = () => (S().towns[b.town] && (S().towns[b.town].visited || Q.townUnlocked(b.town)) ? '' : `Reach ${D.TOWN[b.town].name}`); }
-  if (b.kin) { b.does = `When you track ${b.of}, you can say which of their ordinary drops you’re after. It turns up twice as often, and the others half as often.`; b.gate = () => (b.kin.some(beaten) ? '' : 'Beat one of these creatures first'); }
+  if (b.kin) { b.does = `When you track ${b.of}, you can say which ordinary drop you’re after. That drop turns up twice as often, and the others half as often.`; b.gate = () => (b.kin.some(beaten) ? '' : 'Beat one of these creatures first'); }
   const t = { id: b.id, br: 'trade', tier: b.shelf, lvl: b.lvl, name: b.name, desc: b.does, line: b.line, fx: {}, cost: Object.assign({}, COST[b.shelf], b.cost), mins: HOURS * 60, req: [], treatise: true, gate: b.gate, art: px => art(b.id, px) };
   if (b.title) t.cost.coins = 250000; b.tech = t; D.TECHS.push(t); D.TECH[b.id] = t;
 }
@@ -81,7 +81,7 @@ Q.dropAfter = m => { const id = m && kinOf[m.id]; if (!id || !written(id)) retur
 Q.dropPull = (m, id) => { if (!Q.act || !Q.act.track || Q.act.id !== m.id) return 1; const a = Q.dropAfter(m); if (!a) return 1; const it = D.ITEMS[id], k = plainGear(it) ? GEAR : material(it) ? id : null; return !k ? 1 : k === a ? 2 : .5; };
 UI.afterPick = id => { const m = D.MON[id]; if (!m || !kinOf[id] || !written(kinOf[id])) return ''; const list = Q.dropChoices(m); if (!list.length) return '';
   const pic = c => `<span class="lw-dd-pic">${c.id === GEAR ? ico('sword') : Q.itemIco(D.ITEMS[c.id])}</span>`;
-  return UI.dropdown({ id: 'after-' + id, label: 'Looking for', value: Q.dropAfter(m) || '', act: { do: 'dropafter', a: id }, options: [{ value: '', label: 'Anything', note: 'Every drop at its usual chance' }].concat(list.map(c => ({ value: c.id, label: c.name, icon: pic(c), note: 'Twice as often while you track it, the rest half as often' }))) }); };
+  return UI.dropdown({ id: 'after-' + id, label: 'Looking for', value: Q.dropAfter(m) || '', act: { do: 'dropafter', a: id }, options: [{ value: '', label: 'Anything', note: 'Every drop at its usual chance' }].concat(list.map(c => ({ value: c.id, label: c.name, icon: pic(c), note: 'Twice as often while you track this creature, other drops half as often' }))) }); };
 UI.DO.dropafter = (id, v) => { const m = D.MON[id]; if (!m || !kinOf[id]) return; const A = S().after = S().after || {}; if (v && Q.dropChoices(m).some(c => c.id === v)) A[id] = v; else delete A[id]; Q.sfx && Q.sfx('tab'); Q.save && Q.save(); UI.render(false); };
 
 /* ---------- materials: recipes that do not exist until the book is written, so nothing names them before (sync) ---------- */

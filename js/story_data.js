@@ -10,7 +10,7 @@ add('willowbrook_welcome',{title:'The broken bucket',town:'willowbrook',quest:'f
 ]});
 add('willowbrook_promise',{title:'A place to start',town:'willowbrook',quest:'first_steps',eligible:()=>done('first_steps'),frames:()=>[
  {speaker:'Mabel the Cook',shot:'kitchen',text:'Oh, that’s lovely, love, that’s five, that’ll stretch, put them by the fire. Sit down. Orrin’s had a bowl already and he’s nearly cheerful.'},
- {speaker:'Elder Peg',shot:'well',text:S().projects.well?'It’s turning again! I’ve been out twice for water I didn’t need.':'The builders want more timber and some coins before it’ll turn, pet, but that’s a good start. Orrin’s after you, he’s on the east gate, but finish your drink first.'}
+ {speaker:'Elder Peg',shot:'well',text:S().projects.well?'The well’s turning again! I’ve been out twice for water I didn’t need.':'The builders want more timber and some coins before the well will turn, pet, but that’s a good start. Orrin’s after you, he’s on the east gate, but finish your drink first.'}
 ]});
 add('mabel_supper',{title:'An extra place at the table',town:'willowbrook',quest:'hungry_cook',eligible:()=>accepted('hungry_cook'),frames:()=>[
  {speaker:'Mabel the Cook',shot:'kitchen',text:'It’s for the families that got raided. Nobody feels much like a party, love, but they’ve all got to eat somewhere, and I’d sooner it was here where I can see them.'},

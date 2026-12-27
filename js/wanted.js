@@ -103,7 +103,7 @@ UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantPr
   const btn = ready ? `<button type="button" class="btn primary" data-do="wantedhand">Hand in</button>`
     : !p ? `<button type="button" class="btn primary" data-do="wantedtake" data-a="${w.id}">Take warrant</button>`
     : here ? `<button type="button" class="btn" data-do="hunttrack" data-a="${m.id}" data-b="${w.area}">${ico('paw')}Track</button>` : `<button type="button" class="btn" data-do="go" data-a="map">${ico('map')}${esc(D.TOWN[w.town].name)}</button>`;
-  const drop = p && !ready ? `<button type="button" class="btn sm" data-do="wanteddrop" data-tip="text:Take it down and lose its count. You can take it again later.">Drop</button>` : '';
+  const drop = p && !ready ? `<button type="button" class="btn sm" data-do="wanteddrop" data-tip="text:Take the warrant down and lose its count. You can take the same warrant again later.">Drop</button>` : '';
   return `<section class="wanted-strip ${ready ? 'ready' : ''} ${p ? '' : 'offer'}" aria-label="Wanted: ${w.n} ${esc(plural(m))}"><span class="wt-pin" aria-hidden="true"></span>
     <div class="wt-giver">${who}</div>
     <div class="wt-mid"><p class="wt-line">“${esc(DQ.warrantLine(w))}”</p>${p ? tally(got, w.n) : ''}</div>

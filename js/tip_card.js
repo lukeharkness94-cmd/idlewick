@@ -44,9 +44,9 @@ const item = (id, h) => {
     if (r) { (r[1] === '✓' ? reqs : bad).push(esc(r[2])); e.remove(); continue; }
     const hp = t.match(/^\+(\d+) HP$/); if (hp) { rows.unshift(['Heals', `+${hp[1]} HP`]); e.remove(); }
   }
-  const st = bad.length ? status('no', `Needs ${bad.join(' and ')}`) : reqs.length ? status('ok', `✓ You can ${verbFor(it)} it (${reqs.join(', ')})`) : '';
+  const st = bad.length ? status('no', `Needs ${bad.join(' and ')}`) : reqs.length ? status('ok', `✓ You can ${verbFor(it)} this (${reqs.join(', ')})`) : '';
   const say = html(purpose) || html(flav) || lead, more = purpose && flav ? `<p class="tc-flav">${html(flav)}</p>` : '';
-  const footer = [...routes.map(s => { const k = s.querySelector('.tt-k'), label = /where/i.test(k ? k.textContent : '') ? 'Used in' : 'Get it'; const icons = s.querySelector('.item-route-icons'); return `<div class="tc-icons"><span>${label}</span>${icons ? icons.outerHTML : ''}</div>`; }),
+  const footer = [...routes.map(s => { const k = s.querySelector('.tt-k'), label = /where/i.test(k ? k.textContent : '') ? 'Used in' : 'Comes from'; const icons = s.querySelector('.item-route-icons'); return `<div class="tc-icons"><span>${label}</span>${icons ? icons.outerHTML : ''}</div>`; }),
     ...tail.map(e => e.outerHTML), worth ? `<div class="tc-worth">${html(worth)}</div>` : ''].filter(Boolean);
   return card('item', head(art('item', id), name ? html(name) : esc(it.name), html(em)).replace(/<\/span><\/div>$/, made.map(e => `<span class="tc-made">${html(e)}</span>`).join('') + '</span></div>') + line(say) + more + facts(rows) + st + notes(rest(f)) + foot(footer));
 };

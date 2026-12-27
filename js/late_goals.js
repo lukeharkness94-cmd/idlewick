@@ -32,10 +32,10 @@ const GOALS = D.LATE_GOALS = [
   { id: 'restore', name: 'Restorations', page: 'projects', open: () => true, said: 'finished',
     count: () => TOWNS().reduce((n, t) => ({ have: n.have + sites(t).length - left(t), need: n.need + sites(t).length }), { have: 0, need: 0 }),
     step: () => { const id = firstTown(t => left(t) > 0); if (!id) return null; const p = S().town === id && Q.closestRestoration && Q.closestRestoration();
-      return p ? { title: D.PROJECTS[p].name, detail: `${left(id)} left to restore in ${town(id)}.`, action: 'openproject', a: p, label: 'See what it needs' } : { title: `Restore ${town(id)}`, detail: `${left(id)} left to restore there.`, ...here(id, 'projects', 'Open Town projects') }; } },
+      return p ? { title: D.PROJECTS[p].name, detail: `${left(id)} left to restore in ${town(id)}.`, action: 'openproject', a: p, label: 'See the materials' } : { title: `Restore ${town(id)}`, detail: `${left(id)} left to restore there.`, ...here(id, 'projects', 'Open Town projects') }; } },
   { id: 'houses', name: 'Town houses', page: 'houses', open: () => !!Q.housesOwned, said: 'owned', count: () => ({ have: Q.housesOwned().length, need: Object.keys(D.HOUSES).length }),
     step: () => { const id = firstTown(t => D.HOUSES[t] && !Q.houseOwned(t)); if (!id) return null;
-      return { title: `Buy the house in ${town(id)}`, detail: `It pays ${Q.fmt(Q.houseRent(id))} coins an hour in rent.`, ...here(id, 'houses', 'Open Houses') }; } }
+      return { title: `Buy the house in ${town(id)}`, detail: `The house pays ${Q.fmt(Q.houseRent(id))} coins an hour in rent.`, ...here(id, 'houses', 'Open Houses') }; } }
 ];
 const open = () => GOALS.filter(g => { try { if (!g.open()) return false; const c = g.count(); return c.need > c.have; } catch (e) { return false; } }); /* a goal whose system is missing is left out */
 /* the step's goal first, then the rest in order after it; [] while a boss is left to beat */

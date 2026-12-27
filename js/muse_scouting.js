@@ -14,7 +14,7 @@ Q.KIND_EXT.scout = {
   valid: scoutable,
   skillFor: () => Q.weaponStyle(), page:'combat', label: a => `Scouting ${D.MON[a.id]?.name || 'a challenge'}`,
   dur: () => 45000,
-  check: id => !scoutable(id) ? 'Choose a boss or challenge.' : D.MON[id].town !== S().town ? `Travel to ${D.TOWN[D.MON[id].town].name} to scout it.` : Q.scoutKnown(id) ? 'You already know this opponent.' : '',
+  check: id => !scoutable(id) ? 'Choose a boss or challenge.' : D.MON[id].town !== S().town ? `Travel to ${D.TOWN[D.MON[id].town].name} to scout this opponent.` : Q.scoutKnown(id) ? 'You already know this opponent.' : '',
   done: a => {
     if (Q.forecasting) return;
     remember('bossScouts', a.id);

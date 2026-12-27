@@ -19,9 +19,9 @@ UI.skillFirstAction = (skill, kind, choice) => {
   switch (skill) {
     case 'fishing':
       return !Q.itemDiscovered('bread_paste') && Q.lvl(skill) < 15
-        ? lead('Use bread as food, or turn some of it into bait and see what bites.', recipe('Make bread paste', 'cook_bread_paste')) : '';
+        ? lead('Use bread as food, or turn some of the bread into bait and see what bites.', recipe('Make bread paste', 'cook_bread_paste')) : '';
     case 'woodcutting':
-      if (Q.lvl(skill) >= 30) return lead('Coppicing gives you poles for Fishing pots and Hunting traps. Pick it before you cut.');
+      if (Q.lvl(skill) >= 30) return lead('Coppicing gives you poles for Fishing pots and Hunting traps. Pick Coppicing before you cut.');
       if (choice.yieldId === 'flax') return lead('Flax makes string for field kit, or canvas for the Mossbarrow market.',
         recipe('Spin flax string', 'craft_flax_string'), Q.townUnlocked('mossbarrow') && !S().projects.market ? action('View market project', 'openproject', 'market') : '');
       if (choice.yieldId === 'log_normal' && Q.lvl(skill) < 15) return lead('Save logs for the well, or use them to make traps and other field supplies.',
@@ -29,7 +29,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return '';
     case 'cooking':
       /* travel meals open after herb seasoning has been used (js/depth_stages.js); their own guide says so first */
-      return Q.depthSysUsed && !Q.depthSysUsed('travel_meals') ? '' : lead('Pack a travel meal. Eating one helps you for 20 minutes.',
+      return Q.depthSysUsed && !Q.depthSysUsed('travel_meals') ? '' : lead('Pack a travel meal. Eating the meal helps you for 20 minutes.',
         recipe('View travel meal', 'cook_trail_lunch'));
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('If you keep picking on one person they get wary. Try somebody else for a while. Each card shows your chance.') : '';
@@ -58,7 +58,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
         recipe('Make wooden traps', 'craft_trap'), action('Open the ship screen', 'shipyardopen', 'boat_skiff')) : '';
     }
     case 'carpentry':
-      if (id === 'build_shallow_refit') return lead('Build this once for your skiff and its voyages take 15% less base time.');
+      if (id === 'build_shallow_refit') return lead('Build this keel once and the skiff’s voyages take 15% less base time.');
 
       return D.RECIPES[id]?.out.plank_normal ? lead('Twelve planks and four string build the skiff on the ship screen at Saltmere.', action('Open the ship screen', 'shipyardopen', 'boat_skiff')) : '';
     case 'herbalism': {
@@ -140,7 +140,7 @@ Q.regionNext = () => {
   if (S().town === patrol.town && Q.regionBoss()?.id === D.TOWN.saltmere.boss) {
     const status = Q.questState(patrol);
     const fromReward = (S().gameTime || 0) - (S().lastBeatAt ?? 0);
-    if (status === 'ready') return { title:'Collect your watch suppers', detail:'Eat one before you face Barnacle and you take 5% less damage for 20 minutes.', action:'qclaim', a:patrol.id };
+    if (status === 'ready') return { title:'Collect your watch suppers', detail:'Eat a hot supper before you face Barnacle and you take 5% less damage for 20 minutes.', action:'qclaim', a:patrol.id };
     if (status === 'new' && fromReward >= 25 * 60000) return { title:'Accept “Supper for the watch”', detail:'Marla’s supper takes the edge off Barnacle’s blows.', action:'qstart', a:patrol.id };
     if (status === 'active') {
       const remain = patrol.obj[0].n - Q.objProg(patrol, S().q[patrol.id], 0);

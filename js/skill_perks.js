@@ -65,7 +65,7 @@ UI.DO.perktrack = sk => {
   const ladder = milestones ? '<h3>Skill milestones</h3><ol class="skill-depth-path">'+milestones.map(step =>
     '<li class="'+(step.bespoke?'skill-decision':'')+'"><small>Lv '+step.lvl+'</small><b>'+DQ.esc(step.name)+'</b><span>'+DQ.esc(step.text)+'</span></li>'
   ).join('')+'</ol>' : '';
-  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Your perks so far: ${DQ.esc(fxSay(now, sk).replace(/^You/, 'you'))} ${DQ.lvl(sk) < 99 ? 'They grow a little with every level.' : ''}` : 'No perks yet. They start at level 2 and grow a little with every level.'}</p>${luck}` });
+  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Your perks so far: ${DQ.esc(fxSay(now, sk).replace(/^You/, 'you'))} ${DQ.lvl(sk) < 99 ? 'These perks grow a little with every level.' : ''}` : 'No perks yet. Perks start at level 2 and grow a little with every level.'}</p>${luck}` });
 };
 if (UI && UI.skillHero) {
   const hero0 = UI.skillHero;

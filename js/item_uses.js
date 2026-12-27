@@ -12,7 +12,7 @@ Q.usesOf = id => {
     .sort((a, b) => (S().pinnedProject === b) - (S().pinnedProject === a));
   /* the real shortfall: deliveries, the pack and accepted substitutes count (Project Tracker, 14 Dec 2026) */
   for (const k of projects.slice(0, 1)) { const short = Object.fromEntries(Q.projectShortfall(k))[id] || 0;
-    out.push({ k: 'project', text: `${D.PROJECTS[k].name}: ${short ? `${fmt(short)} more needed` : 'Enough held'}`, go: { do: 'openproject', a: k, label: 'Open it' } }); }
+    out.push({ k: 'project', text: `${D.PROJECTS[k].name}: ${short ? `${fmt(short)} more needed` : 'Enough held'}`, go: { do: 'openproject', a: k, label: 'Open project' } }); }
   /* 2 a hand-in an active quest asks for */
   for (const q of D.QUESTS) { if (Q.questState(q) !== 'active') continue; const st = S().q[q.id], o = q.obj.find((o, j) => o.ev === 'deliver' && o.key === id && Q.objProg(q, st, j) < o.n); if (o) { out.push({ k: 'quest', text: `Hand-in for “${q.name}” (${fmt(o.n - Q.objProg(q, st, q.obj.indexOf(o)))} more)`, go: { do: 'go', a: 'quests', label: 'Quests' } }); break; } }
   /* or somebody a quest sends you to with it, or a supper it promises (js/quest_people.js, js/quest_story.js) */
@@ -28,7 +28,7 @@ Q.usesOf = id => {
   if (out.length < 3) { const r = Object.values(D.RECIPES).filter(r => r.in && r.in[id] && r.skill !== 'carpentry' && Q.skillUnlocked(r.skill) && Q.recipeLvlOk(r) && Q.recipeDiscovered(r)).sort((a, b) => b.lvl - a.lvl)[0];
     if (r) { const o = Object.keys(r.out)[0]; out.push({ k: 'recipe', text: `${{ cooking: 'Cooks into', smithing: 'Smelts or smiths into', crafting: 'Crafts into' }[r.skill] || 'Makes'} ${D.ITEMS[o] ? D.ITEMS[o].name.toLowerCase() : o}`, go: { do: 'focusrecipe', a: r.id, page: D.SK[r.skill].page || r.skill, label: D.SK[r.skill].name } }); } }
   /* 6 a seed grows into a crop worth something */
-  if (!out.length && id.startsWith('seed_')) out.push({ k: 'farm', text: 'Plant it in a field plot', go: { do: 'go', a: 'farming', label: 'Farm' } });
+  if (!out.length && id.startsWith('seed_')) out.push({ k: 'farm', text: 'Plant these seeds in a field plot', go: { do: 'go', a: 'farming', label: 'Farm' } });
   return out.slice(0, 3);
 };
 /* a recipe use opens that exact recipe, selected and not started (browsing never starts anything) */
@@ -37,7 +37,7 @@ Q.usesHtml = (id, cls = '') => { const u = Q.usesOf(id); if (!u.length) return '
 /* in every item tooltip and inventory panel */
 const tip0 = Q.tips.item;
 Q.tips.item = id => { const h = tip0(id); if (!h) return h; const u = Q.usesOf(id); if (!u.length) return h;
-  const add = `<div class="tt-k">Why you need it</div><ul class="tt-list">${u.map(x => `<li class="ok"><span class="tt-l">${esc(x.text)}</span></li>`).join('')}</ul>`; return h.replace(/<\/div>\s*$/, add + '</div>'); };
+  const add = `<div class="tt-k">Why you need this</div><ul class="tt-list">${u.map(x => `<li class="ok"><span class="tt-l">${esc(x.text)}</span></li>`).join('')}</ul>`; return h.replace(/<\/div>\s*$/, add + '</div>'); };
 /* on the activity page: under the selected task, the item it makes and why you want it now */
 /* the same list kept true while only counts move (js/count_patch.js): changed only when it would read differently */
 UI.freshUses = () => { const sc = document.querySelector('#view .activity-scene[data-task]'), had = document.querySelector('#view .item-uses'); if (!sc || !had) return true;

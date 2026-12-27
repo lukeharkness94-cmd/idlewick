@@ -25,13 +25,13 @@ const ord = n => n + (n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
 const beat = id => (D.AB[id] && D.AB[id].style === 'ranged') ? 'shot' : 'attack';
 /* name: the dropdown's line; why: the callout's reason after "Your plan: <ability> · " */
 const TRIG = {
-  every: { name: id => `Every ${ord(BURST[id])} ${beat(id)}`, note: 'Its usual rhythm' },
-  first: { name: id => `First ${beat(id) === 'shot' ? 'shot' : 'blow'}, then every ${ord(BURST[id])}`, note: 'Opens the fight with it', why: 'first blow' },
-  below50: { name: () => 'Foe below half', note: 'Saves it for the second half', why: 'it’s below half' },
-  below25: { name: () => 'Foe below a quarter', note: 'Saves it to finish', why: 'it’s nearly down' },
-  tell: { name: id => BURST[id] ? 'Its special wind-up' : 'Its special', note: id => BURST[id] ? `Lands as it winds up: its special does ${Math.round(T.stagger * 100)}% less, no hex or freeze` : 'As it winds up a special', why: 'special incoming' },
-  hp75: { name: () => 'My health below 75%', note: 'Keeps it for when you are hurt', why: 'you’re hurt' },
-  hp50: { name: () => 'My health below half', note: 'Keeps it for real trouble', why: 'you’re hurt' },
+  every: { name: id => `Every ${ord(BURST[id])} ${beat(id)}`, note: 'The ability’s usual rhythm' },
+  first: { name: id => `First ${beat(id) === 'shot' ? 'shot' : 'blow'}, then every ${ord(BURST[id])}`, note: 'Opens the fight with this ability', why: 'first blow' },
+  below50: { name: () => 'Foe below half', note: 'Saves the ability for the second half', why: 'foe below half' },
+  below25: { name: () => 'Foe below a quarter', note: 'Saves the ability to finish', why: 'foe nearly down' },
+  tell: { name: id => BURST[id] ? 'Foe’s special wind-up' : 'Foe’s special', note: id => BURST[id] ? `Lands as the foe winds up: the special does ${Math.round(T.stagger * 100)}% less, no hex or freeze` : 'As the foe winds up a special', why: 'special incoming' },
+  hp75: { name: () => 'My health below 75%', note: 'Keeps the ability for when you are hurt', why: 'you’re hurt' },
+  hp50: { name: () => 'My health below half', note: 'Keeps the ability for real trouble', why: 'you’re hurt' },
   always: { name: () => 'Always', note: '' }
 };
 D.ABIL_TRIG = TRIG;
@@ -89,7 +89,7 @@ UI.trigRows = () => { const on = (S().abilities || []).map(id => D.AB[id]).filte
   const ops = Q.openers(), cur = Q.openMove();
   const open = ops.length ? UI.dropdown({ id: 'openmove', label: 'Open with', value: cur || 'none', act: { do: 'boardopen', a: 'x' },
     options: [{ value: 'none', label: 'Nothing', note: 'Your first blow is an ordinary one' }].concat(ops.map(id => ({ value: id, label: D.AB[id].name, icon: ico(D.AB[id].ic),
-      note: id === 'bash' ? (S().equip.shield ? 'Costs the foe its first attack' : 'Needs a shield') : id === 'steady' ? 'A sure first shot, 2× damage' : 'Your first blow uses it' }))) }) : '';
+      note: id === 'bash' ? (S().equip.shield ? 'Costs the foe its first attack' : 'Needs a shield') : id === 'steady' ? 'A sure first shot, 2× damage' : 'Your first blow uses this ability' }))) }) : '';
   return `${rows ? `<div class="cb-trigs" role="group" aria-label="Triggers">${rows}</div>` : '<p class="cb-note">Slot an ability to set when it acts.</p>'}
     ${open ? `<div class="cb-trig cb-open-move" data-tip="text:One ability used as the first action of every fight, slotted or not"><span class="cb-trig-n">${ico('star')}<b>Opening move</b></span>${open}</div>` : ''}`; };
 /* a choice by hand keeps the board as the player set it (Auto steps aside, as for abilities and the spell) */

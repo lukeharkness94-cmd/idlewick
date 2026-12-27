@@ -59,7 +59,7 @@ const snap = () => JSON.parse(JSON.stringify(S()));
 Q.handleCost = (fam, w) => { const k = Q.toolKit(fam); w = WOODS.includes(w) ? w : null; return w === k.handle ? null : w ? { ['plank_' + w]: D.MODULAR_TOOL.planks } : {}; };
 Q.refitHandle = (fam, w) => { if (off()) return { ok: false }; if (!FAM[fam]) return { ok: false };
   if (!tierOf(fam)) return { ok: false, reason: `You need ${fam === 'axe' ? 'an axe' : 'a pickaxe'} first.` };
-  w = WOODS.includes(w) ? w : null; const cost = Q.handleCost(fam, w); if (!cost) return { ok: false, reason: 'That is the handle it has.' };
+  w = WOODS.includes(w) ? w : null; const cost = Q.handleCost(fam, w); if (!cost) return { ok: false, reason: 'This tool has that handle already.' };
   const m = short(cost); if (m) return { ok: false, reason: missing(m) };
   const before = snap(), k = Q.toolKit(fam); pay(cost); k.handle = w; const e = Q.handleEvery(w, k.oiled); k.n = e ? Math.min(k.n || 0, e - 1) : (k.n || 0);
   if (!commit(before, 'The new handle could not be saved, so nothing changed.')) return { ok: false };
@@ -67,7 +67,7 @@ Q.refitHandle = (fam, w) => { if (off()) return { ok: false }; if (!FAM[fam]) re
 Q.oilCost = () => ({ [D.MODULAR_TOOL.oil]: 1 });
 Q.oilTool = fam => { if (off()) return { ok: false }; if (!FAM[fam]) return { ok: false };
   if (!tierOf(fam)) return { ok: false, reason: `You need ${fam === 'axe' ? 'an axe' : 'a pickaxe'} first.` };
-  const k = Q.toolKit(fam); if (k.oiled) return { ok: false, reason: 'Its handle is already oiled.' };
+  const k = Q.toolKit(fam); if (k.oiled) return { ok: false, reason: 'The handle is already oiled.' };
   const m = short(Q.oilCost()); if (m) return { ok: false, reason: missing(m) };
   const before = snap(); pay(Q.oilCost()); Q.toolKit(fam).oiled = true;
   if (!commit(before, 'The oil could not be saved, so nothing changed.')) return { ok: false };

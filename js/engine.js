@@ -17,7 +17,7 @@ DQ.recordKill = (m, drops) => {
   drops.forEach(id => b.drops[m.id + ':' + id] = 1);
   const after = DQ.beastStars(m.id);
   /* a world event's foe is not a creature you can look up: no field-guide notes for it */
-  if (after > before && !m.event) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to them now.`, sound: 'perk' });
+  if (after > before && !m.event) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to this creature now.`, sound: 'perk' });
 };
 const itemName = id => D.ITEMS[id].name;
 
@@ -296,7 +296,7 @@ DQ.ingredientDiscovery = id => {
  const shop=Object.entries(D.SHOPS||{}).find(([town,items])=>items.includes(id)&&DQ.townUnlocked(town))||Object.entries(D.SHOPS||{}).find(([,items])=>items.includes(id));
  if(shop)return {page:'shop',verb:'Buy',label:`Shop, ${DQ.townUnlocked(shop[0])?D.TOWN[shop[0]].name:'reach a later town'}`};
  const drop=D.MONLIST.find(m=>m.drops?.some(d=>d[0]===id));if(drop)return {page:'combat',verb:(drop.hl||drop.huntKind||(DQ.isAnimal&&DQ.isAnimal(drop.id)))?'Hunt':'Loot',label:(drop.boss||drop.mini)?.req?`Combat ${(drop.boss||drop.mini).req}, creature drop`:'Combat, creature drop'};
- return {page:'bestiary',label:'Guide, discover its source'};
+ return {page:'bestiary',label:'Guide, discover where this comes from'};
 };
 DQ.recipeDiscovery = r => {if(!r)return null;const fish=DQ.cookingDiscovery(r);if(fish&&!fish.known)return {...fish,item:fish.node.item,source:DQ.ingredientDiscovery(fish.node.item)};const item=Object.keys(r.in||{}).find(id=>!DQ.itemDiscovered(id)&&!(fish?.known&&(D.NODES.fish||[]).some(n=>n.item===id||n.item.replace(/^raw_/,'')===id)));if(!item)return null;const source=DQ.ingredientDiscovery(item);return {known:false,item,source,reason:`${DQ.findVerb?DQ.findVerb(item):'Find'} ${DQ.lowItem(D.ITEMS[item].name)} first (${source.label})`};};
 DQ.cookingDiscovery = r => {
@@ -355,7 +355,7 @@ DQ.startAct = (kind, id, o = {}) => {
   } else {
     const n = D.NODE[kind + ':' + id];
     if (!n) return bad('Unknown activity');
-    if (!DQ.nodeHere(n)) return bad(DQ.nodeRegional(n) ? `That is only found in ${D.TOWN[n.town].name}` : `Reach ${D.TOWN[n.town].name} once to discover it`);
+    if (!DQ.nodeHere(n)) return bad(DQ.nodeRegional(n) ? `That is only found in ${D.TOWN[n.town].name}` : `Reach ${D.TOWN[n.town].name} once to discover this`);
     if (!DQ.skillUnlocked(n.skill)) return bad(`${D.SK[n.skill].name} is not unlocked yet`);
     if (DQ.lvl(n.skill) < n.lvl) return bad(`Needs ${D.SK[n.skill].name} ${n.lvl}`);
   }
@@ -1038,7 +1038,7 @@ DQ.travel = id => {
 /* gear for a skill you have not learned yet (Ranged, Magic) is not sold until you can use it */
 DQ.lockedSkillFor = id => { const it = D.ITEMS[id]; return it && it.req ? Object.keys(it.req).find(k => D.SK[k] && !DQ.skillUnlocked(k)) || null : null; };
 DQ.skillTeacher = sk => { const s = D.SK[sk]; if (!s) return ''; const q = s.quest && D.QM[s.quest];
-  return q ? `${q.giver} in ${D.TOWN[q.town].name} teaches it (“${q.name}”, from Hero ${q.adv})` : s.actionReq ? DQ.unlockHow(sk) : `It unlocks at Hero level ${s.unlock}`; };
+  return q ? `${q.giver} in ${D.TOWN[q.town].name} teaches ${s.name} (“${q.name}”, from Hero ${q.adv})` : s.actionReq ? DQ.unlockHow(sk) : `${s.name} unlocks at Hero level ${s.unlock}`; };
 /* Thieving's purpose (Nov 2026). A trained thief haggles, picks locks and knows where the good stuff is:
    - Silver tongue: every shop sells to you 0.15% cheaper and buys from you 0.2% dearer per Thieving level
      (about 15% off and 20% more at 99);

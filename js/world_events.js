@@ -78,10 +78,10 @@ D.WORLD_EVENTS = [
   /* a fallen star: an hour or two of mining, then star metal and the hood's pattern. It waits for you. */
   { id: 'star', title: 'A fallen star', ic: 'gem', col: '#cfc4ff', auto: 'no', ok: () => DQ.skillUnlocked('mining'),
     make: () => { DQ.hearRecipe && DQ.hearRecipe('stargazer_hood'); return { need: STAR_ORE, text: 'Something bright came down in the hills last night. It’s still too hot to touch, and it isn’t going anywhere.' }; },
-    choices: ev => [{ id: 'mine', doing: true, label: 'Dig it out', sub: `Mine ${fmt(ev.need)} ore anywhere, star shards and the Stargazer’s hood`, run: e => ({ count: 'mine', need: e.need, go: 'mining', start: 'You mark where it is and start digging. Every ore you mine counts.',
+    choices: ev => [{ id: 'mine', doing: true, label: 'Dig out the star', sub: `Mine ${fmt(ev.need)} ore anywhere, star shards and the Stargazer’s hood`, run: e => ({ count: 'mine', need: e.need, go: 'mining', start: 'You mark where it is and start digging. Every ore you mine counts.',
         won: () => { const n = 3 + Math.floor(DQ.lvl('mining') / 25); DQ.give('star_shard', n); DQ.museumCurio && DQ.museumCurio('star'); const learnt = DQ.learnRecipe && DQ.learnRecipe('stargazer_hood');
           return `You dug out ${n} star shards${learnt ? ', and the pattern for the Stargazer’s hood (Crafting 45) came up with them' : ''}.`; } }) },
-      { id: 'no', label: 'Leave it for now', sub: 'Another will fall', run: () => 'You leave it to cool.' }] },
+      { id: 'no', label: 'Leave the star for now', sub: 'Another will fall', run: () => 'You leave the star to cool.' }] },
   /* a lost traveller settles: as a worker who asks no wage, or with a stall that keeps the town's prices down */
   { id: 'traveller', title: 'A lost traveller', ic: 'map', col: '#8fc7ff', auto: ev => kept().stalls[ev.town] ? 'point' : 'stall', ok: () => true,
     make: () => { const skill = pick((D.HIRE && D.HIRE.skills) || ['woodcutting']), name = pick(D.HIRE_NAMES || ['Ada']);
@@ -104,15 +104,15 @@ D.WORLD_EVENTS = [
         lost: () => 'They’ve gone up into the hills. They’ll be back on the road some time.' }) },
       { id: 'toll', label: 'Pay the toll', sub: `${fmt(ev.cost)} coins, carts get through with ${mat(ev.town)[1] * 3} ${D.ITEMS[mat(ev.town)[0]].name.toLowerCase()}, and the road stays quiet a day`, can: () => S().coins >= ev.cost, why: coinsWhy(ev.cost),
         run: e => { pay(e.cost); const [id, n] = mat(e.town); DQ.give(id, n * 3); kept().quietUntil = Date.now() + 24 * 60 * MIN; return `They waved the carts through. ${n * 3} ${D.ITEMS[id].name.toLowerCase()} came with them, and nobody will bother ${tn(e.town)} for a day.`; } },
-      { id: 'no', label: 'Go the long way', run: () => 'It’s a longer walk and it costs you nothing. They’re still there.' }] },
+      { id: 'no', label: 'Go the long way', run: () => 'It’s a longer walk and it costs you nothing. The three of them are still at the cart.' }] },
   /* a raid: hold the town and one restored building is reinforced for good; the watch can always see it off */
   { id: 'raid', title: 'Something is coming', ic: 'attack', col: '#e0564f', auto: 'watch', ok: () => restored().length > 0 && !!topCreature() && !quiet(),
     make: () => { const kind = topCreature().name.toLowerCase(), m = foe('ev_raider', `Rampaging ${kind}`, 2.2, 1.2), open = restored().map(([id]) => id).filter(id => !DQ.fortified(id) && D.PROJECTS[id] && D.PROJECTS[id].fx), /* only a building whose bonus the reinforcement can raise (the well and inn keep theirs elsewhere) */ site = open.length ? pick(open) : null;
       return { mon: m.id, site, text: `A ${kind}, a good deal bigger than usual, is heading for ${D.TOWN[S().town].name}. The watch has a bell and has started ringing it.` }; },
     choices: ev => [{ id: 'fight', fight: true, label: 'Defend the town', can: ready, why: readyWhy(), sub: `Lv ${D.MON[ev.mon].cl}${ev.site ? `, win: ${short(ev.site)} reinforced for good (its bonus +50%)` : ''}`, run: e => ({ fight: e.mon, start: 'You grab your gear and head for the gate.',
         won: () => { const c = scale(120, e.town); DQ.addCoins(c); DQ.museumCurio && DQ.museumCurio('raid'); if (e.site && S().projects[e.site]) { kept().fort[e.site] = townOf(e.town); delete (S().damaged || {})[e.site]; DQ.fxDirty && DQ.fxDirty(); return `You drove it off. They reinforced ${short(e.site)} in your honour, and paid ${fmt(c)} coins.`; } return `You drove it off. The town paid ${fmt(c)} coins.`; },
-        lost: () => { const h = DQ.damageBuildings(rnd(1, 2), e.town); return h.length ? `It got past you. ${h.map(short).join(' and ')} ${h.length > 1 ? 'are' : 'is'} damaged; repairs are cheap.` : 'It got past you and didn’t find anything worth breaking.'; } }) },
-      { id: 'watch', label: 'Leave it to the watch', run: () => 'The watch rang the bell and ran at it, and it left. They’ve each got a different account.' }] },
+        lost: () => { const h = DQ.damageBuildings(rnd(1, 2), e.town); return h.length ? `The raider got past you. ${h.map(short).join(' and ')} ${h.length > 1 ? 'are' : 'is'} damaged; repairs are cheap.` : 'The raider got past you and didn’t find anything worth breaking.'; } }) },
+      { id: 'watch', label: 'Leave the raid to the watch', run: () => 'The watch rang the bell and charged, and the raider left. The watch have each got a different account.' }] },
   /* a travelling merchant with one rare offer: a hidden recipe, else an egg, else a fine gem */
   { id: 'merchant', title: 'A travelling merchant', ic: 'shop', col: '#f3d58a', auto: 'no', ok: () => true,
     make: () => { const recs = (D.SECRET_RECIPES || []).filter(r => !DQ.recipeKnown(r.id)).sort((a, b) => (b.event === 'merchant') - (a.event === 'merchant') || a.lvl - b.lvl), r = recs[0], egg = !r && DQ.eggPool ? DQ.eggPool()[0] : null;
@@ -123,7 +123,7 @@ D.WORLD_EVENTS = [
       return [{ id: 'buy', label: `Buy ${nm}`, sub: `${fmt(o.cost)} coins, ${o.kind === 'recipe' ? 'yours to make for good' : o.kind === 'egg' ? 'hatches in your yard' : 'for jewellery'}`, can: () => S().coins >= o.cost, why: coinsWhy(o.cost),
         run: e => { const x = e.offer; if (x.kind === 'recipe' && DQ.recipeKnown(x.id)) return 'You already know that one, so she lets you have the paper for nothing.'; pay(x.cost);
           if (x.kind === 'recipe') DQ.learnRecipe(x.id); else if (x.kind === 'egg') DQ.awardPet(x.id); else DQ.give(x.id, 1); DQ.museumCurio && DQ.museumCurio('merchant'); return `Bought ${nm}. The mule bit you.`; } },
-        { id: 'no', label: 'Wave her on', sub: 'She comes this way again', run: () => 'She tips her hat and goes. It takes her a while to explain this to the mule.' }]; } },
+        { id: 'no', label: 'Wave the merchant on', sub: 'The merchant comes this way again', run: () => 'She tips her hat and goes. It takes her a while to explain this to the mule.' }]; } },
   /* a festival: fund it and the town keeps it every week on that day */
   { id: 'festival', title: 'Festival day', ic: 'star', col: '#f0c060', auto: 'join', ok: () => restored().length >= 2 && !Number.isInteger(kept().festivals[S().town]),
     make: () => ({ cost: scale(400), text: `${fest()[1]} Nobody has said who’s paying for it yet.` }),
@@ -168,7 +168,7 @@ const queue = (def, how) => { if (waiting().length >= CAP) settle(); if (waiting
   refresh(e); inbox().push(e); S().seen = S().seen || {}; S().seen['world:' + def.id] = (S().seen['world:' + def.id] || 0) + 1; W.fired++;
   /* a toast, never a full screen (owner, 7 Dec 2026: one notification hierarchy); it waits in Activity and as a marker
      in its town's scene, and a click on either opens the event's scene */
-  if (DQ.notify) DQ.notify({ kind: 'event', key: (how === 'away' ? 'worldaway:' : 'world:') + e.id, title: def.title, text: how === 'away' ? 'Happened while you were away.' : `In ${(D.TOWN[town] || {}).name || 'town'}. It will wait for you.`, icon: def.ic, col: def.col, page: 'activity',
+  if (DQ.notify) DQ.notify({ kind: 'event', key: (how === 'away' ? 'worldaway:' : 'world:') + e.id, title: def.title, text: how === 'away' ? 'Happened while you were away.' : `In ${(D.TOWN[town] || {}).name || 'town'}. This event will wait for you.`, icon: def.ic, col: def.col, page: 'activity',
     action: { label: 'See what is happening', fn: () => DQ.worldShow && DQ.worldShow(e.id) } });
   DQ.emit('inbox'); return e; };
 /* is anyone there? hidden tab, or no input for 5 minutes */

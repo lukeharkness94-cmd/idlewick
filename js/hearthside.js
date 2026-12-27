@@ -14,10 +14,13 @@ U.actRate = () => {
 const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
 /* the step's title always shows (owner, 22 Dec 2026); a button that would only repeat it says the act instead, so nothing is
    said twice and the why line below has something to refer to */
-const talkTo = n => { const o = D.QM[n.a] && D.QM[n.a].obj[+n.b], who = o && o.key; return who ? 'Talk to ' + (who === 'The Last Warden' ? 'the Warden' : Q.folkShort ? Q.folkShort(who) : who) : 'Talk to them'; };
-const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'qtalk' ? talkTo(n) : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
- ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue',
-  bossshop: 'See it in the shop', journeysupply: 'See it in the shop', makeopeningstool: 'Make it', projectgive: 'Deliver it' /* these two do the thing: never "Show me" */ })[n.action] || 'Show me';
+const talkTo = n => { const o = D.QM[n.a] && D.QM[n.a].obj[+n.b], who = o && o.key; return who ? 'Talk to ' + (who === 'The Last Warden' ? 'the Warden' : Q.folkShort ? Q.folkShort(who) : who) : 'Talk'; };
+/* the button names its thing (owner, 27 Dec 2026), the kind of thing where the name would be too long for it */
+const gearOf = n => { const it = D.ITEMS[n.a]; return !it ? 'Equip' : (it.slot === 'weapon' ? 'Equip ' : 'Wear ') + Q.nameOr(it.name, it.slot === 'weapon' ? 'this weapon' : 'this piece'); };
+const shopFor = n => { const it = D.ITEMS[n.a]; return `See ${it ? Q.nameOr(it.name, 'this item') : 'this item'} in the shop`; };
+const actLabel = n => n.action === 'equip' ? gearOf(n) : n.action === 'bossshop' || n.action === 'journeysupply' ? shopFor(n) : n.action === 'projectfinish' ? `Finish ${Q.siteName(n.a)}` : n.action === 'qtalk' ? talkTo(n) : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
+ ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', finishstarter: 'Finish the weapon', questcontinue: 'Continue',
+  makeopeningstool: 'Make the stool', projectgive: 'Deliver the materials' /* these two do the thing: never "Show me" */ })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
 /* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
    step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
@@ -103,7 +106,7 @@ const homeGlance = () => {
   ${place ? `<span>${esc(place.label)} <b>${place.have} / ${place.need}</b></span><progress value="${place.have}" max="${place.need}" aria-label="${esc(place.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(', ')}</span>` : ''}` : ''}
-  <div class="btnrow">${show ? button : ''}${next.skip ? `<button class="btn sm" data-do="tasteskip" data-a="${esc(next.skip)}" data-tip="text:Carry on training. You won’t be asked to try this one again.">Skip this</button>` : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
+  <div class="btnrow">${show ? button : ''}${next.skip ? `<button class="btn sm" data-do="tasteskip" data-a="${esc(next.skip)}" data-tip="text:Carry on training. You won’t be asked to try this skill again.">Skip this</button>` : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
   ${late.length ? lateCards(late.filter(g => g.id !== next.late).slice(0, 3)) : ''}
   ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>

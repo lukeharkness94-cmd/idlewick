@@ -78,7 +78,7 @@ Q.housesRentHour = () => Q.housesOwned().reduce((n, t) => n + Q.houseRent(t), 0)
 /* ---------- buying and collecting: spend (or pay) and save together, or not at all ---------- */
 const commit = (before, msg) => { if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; if (Q.toast) Q.toast(msg, true); return false; } return true; };
 Q.houseWhy = town => { const h = D.HOUSES[town]; if (off()) return 'Not in a forecast.'; if (!h) return 'There is no house there.';
-  if (Q.houseOwned(town)) return 'You own it already.';
+  if (Q.houseOwned(town)) return 'You own this house already.';
   if (!(Q.townUnlocked ? Q.townUnlocked(town) : (S().towns || {})[town])) return `Reach ${D.TOWN[town].name} first.`;
   return Q.buildReason ? Q.buildReason(h.cost) : (S().coins < h.cost.coins ? `You need ${fmt(h.cost.coins - S().coins)} more coins.` : ''); };
 Q.houseBuy = town => { const why = Q.houseWhy(town); if (why) { if (!off() && Q.toast) Q.toast(why, true); return false; }

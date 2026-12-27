@@ -117,7 +117,7 @@ const snap = a => ({ kind: a.kind, id: a.id, area: a.area || null, target: a.tar
 const back = f => { Q.act = null; Q.fight = null;
   if (!Q.resumeAct(f.back)) { const why = 'Ran short, and couldn’t get enough to carry on.'; S().lastPlannedStop = why; Q.recordTaskStop(f.back, why); Q.advanceQueue?.(); Q.emit('act'); return; }
   if (Q.act.kind === 'fight') tuckIn();
-  if (!Q.sim.on) { Q.log(`Back to it: ${Q.actLabel().toLowerCase()}.`); Q.emit('act'); } };
+  if (!Q.sim.on) { Q.log(`Next, back to: ${Q.actLabel().toLowerCase()}.`); Q.emit('act'); } };
 const next = f => { while (f.steps.length) { const s = f.steps.shift(); if (Q.have(s.item) >= s.goal) continue;
     Q.act = null; Q.fight = null;
     if (Q.startAct(s.kind, s.id, { quiet: true })) { s.from = Q.have(s.item); f.now = s; Q.act.fetch = f; S().act.fetch = f; return; } }

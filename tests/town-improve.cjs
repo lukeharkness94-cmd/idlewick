@@ -71,7 +71,7 @@ const assert = require('node:assert/strict');
     assert.match(await p.locator('.town-spec-card h2').textContent(), /known for/); assert.equal(await p.locator('.town-spec-card .ts-ask').count(), 3);
     const s0 = await p.evaluate(() => DQ.sceneUrl('willowbrook')); await p.locator('.ts-ask[data-a="market"]').click(); await p.waitForTimeout(400); assert.equal(await p.locator('.town-spec-card h2').textContent(), 'Market town');
     await p.locator('.town-spec-card [data-do="townspec"]').click(); await p.waitForTimeout(800); assert.equal(await p.evaluate(() => DQ.townSpec('willowbrook')), 'market', 'the button chooses it'); assert.notEqual(await p.evaluate(() => DQ.sceneUrl('willowbrook')), s0, 'the scene is dressed for it');
-    await p.locator('.town-specs [data-a="craft"]').click(); await p.waitForTimeout(400); assert.equal(await p.locator('.town-spec-card [data-do="townspec"]').isDisabled(), true); assert.match(await p.locator('.town-spec-card .hc-why').textContent(), /change it again in/);
+    await p.locator('.town-specs [data-a="craft"]').click(); await p.waitForTimeout(400); assert.equal(await p.locator('.town-spec-card [data-do="townspec"]').isDisabled(), true); assert.match(await p.locator('.town-spec-card .hc-why').textContent(), /change what the town is known for in/);
     await p.locator('button[data-do="townimppick"][data-a="well"]').click(); await p.waitForTimeout(400);
     const ui = await p.evaluate(() => ({ h: document.querySelector('.town-imp-card h2')?.textContent, btn: document.querySelector('.town-imp-card [data-do="townimp"]')?.textContent.trim(), on: document.querySelector('.ti-pick.on')?.dataset.a }));
     assert.equal(ui.h, 'Village fountain'); assert.match(ui.btn, /^Build for/); assert.equal(ui.on, 'well');

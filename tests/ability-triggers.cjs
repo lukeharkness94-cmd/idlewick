@@ -64,7 +64,7 @@ const { chromium } = require('playwright');
       clipped: [...document.querySelectorAll('.cb-sheet button')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)),
       tile: [...document.querySelectorAll('#view .combat-abils .ab-tile.on small')].map(e => e.textContent).join('|') }));
     assert.deepEqual([ui.auto, ui.trig, ui.bash, ui.open], [false, 'tell', 'tell', 'power'], 'the trigger and the Opening Move are set by hand and Auto steps aside');
-    assert.equal(ui.brace, 'Its special', 'one option is a plain label');
+    assert.equal(ui.brace, 'Foe’s special', 'one option is a plain label');
     assert.deepEqual(ui.clipped, [], 'no clipped label on the board');
     if (shot('triggers-board-1920.png')) await snap(p, 'triggers-board-1920.png');
     /* a preset rewrites the triggers to its set */
@@ -72,7 +72,7 @@ const { chromium } = require('playwright');
     assert.equal(await p.evaluate(() => DQ.abilTrig('power')), 'below50', 'Finish strong: bursts wait for half');
     await p.locator('.cb-sheet [data-do="boardtactic"][data-a="automatic"]').click();
     await p.evaluate(() => { DQ.S.settings.abilTrig.power = 'tell'; DQ.closeModal(); DQ.ui.render(true); });
-    assert.match(await p.evaluate(() => [...document.querySelectorAll('#view .combat-abils .ab-tile.on small')].map(e => e.textContent).join('|')), /Its special wind-up/, 'the tile says when it acts');
+    assert.match(await p.evaluate(() => [...document.querySelectorAll('#view .combat-abils .ab-tile.on small')].map(e => e.textContent).join('|')), /Foe’s special wind-up/, 'the tile says when it acts');
 
     /* a real fight calls out its plan on the stage: the Opening Move on the first blow */
     await p.evaluate(() => { const S = DQ.S; DQ.TRIG_T.show = 30; /* a busy test machine polls slowly: the label stays until replaced */ S.hp = DQ.maxHp(); DQ.startAct('fight', 'frostmaw'); DQ.go('combat'); DQ.ui.render(true); });

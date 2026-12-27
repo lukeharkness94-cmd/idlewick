@@ -47,7 +47,7 @@ const endNode = t => { const n = nextTown(t); if (!n) return `<div class="rm-nod
 /* the selected stop's line, for something you cannot pick from where you stand */
 const barHtml = t => { const k = UI.rmSel; if (!k || !UI.rmBar) return '';
   const name = UI.rmBar.name, inTown = UI.rmBar.town;
-  if (UI.rmBar.fight) return `<div class="rm-bar" role="status"><span><b>${esc(name)}</b>: challenge it once this fight is over.</span><button type="button" class="btn sm" data-do="guide" data-a="${UI.rmBar.id}">${ico('book')}Field guide</button></div>`;
+  if (UI.rmBar.fight) return `<div class="rm-bar" role="status"><span><b>${esc(name)}</b>: you can challenge once this fight is over.</span><button type="button" class="btn sm" data-do="guide" data-a="${UI.rmBar.id}">${ico('book')}Field guide</button></div>`;
   if (inTown && inTown !== here()) { const open = DQ.townUnlocked(inTown), tn = D.TOWN[inTown].name;
     return `<div class="rm-bar" role="status"><span><b>${esc(name)}</b> is in ${esc(tn)}.${open ? '' : ` The road there is closed.`}</span>${open ? `<button type="button" class="btn primary" data-do="rmtravel" data-a="${inTown}">${ico('map')}Travel to ${esc(tn)}</button>` : `<button type="button" class="btn sm" data-do="gateview" data-a="${D.TOWNS[D.TOWN[inTown].idx - 1].id}">${ico('map')}Map</button>`}</div>`; }
   return ''; };

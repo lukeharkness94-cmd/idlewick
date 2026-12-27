@@ -195,7 +195,7 @@ D.DEPTH = {
     st(65, 'Two more places in the grove', 'more', 'Your grove has room for five trees.', { line: 'your grove has room for five trees' }),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for logs now ask for three times as many, and pay for it.'),
     st(80, 'Old-growth felling', 'method', 'Old-growth felling: rare finds twice as often, but 10% less XP.', 'oldgrowth'),
-    st(80, 'The old oak', 'more', 'You can start on the old oak in your grove, and there’s room for a sixth tree beside it.', { line: 'you can start on it and there’s room for a sixth tree' }),
+    st(80, 'The old oak', 'more', 'You can start on the old oak in your grove, and there’s room for a sixth tree beside it.', { line: 'you can fell the old oak and there’s room for a sixth tree' }),
     st(90, 'Heartwood', 'legend', `Felling old growth in a tree’s own weather or hour ${LEGEND_SURE}`),
     st(99, 'You know the woods', 'finds99', 'Rare finds and the legend turn up twice as often, whatever you cut.')],
   mining: [
@@ -230,7 +230,7 @@ D.DEPTH = {
   hunting: [
     st(10, 'Fresh trail', 'method', 'Fresh trail: 20% more drops, but 10% less XP.', 'fresh'),
     st(30, 'Blinds', 'method', 'From a blind: rare finds twice as often, but 10% less XP.', 'blind'),
-    st(50, 'The herd', 'signature', 'A big herd on the move. Field traps bring back twice as much wherever it is, and your lures choose where it goes next.', { id: 'herd', line: 'field traps bring back twice as much wherever it is' }),
+    st(50, 'The herd', 'signature', 'A big herd on the move. Field traps bring back twice as much wherever the herd is, and your lures choose where it goes next.', { id: 'herd', line: 'field traps bring back twice as much wherever the herd is' }),
     st(60, 'Sinew', 'byproduct', 'Animals from level 50 sometimes give sinew, which Crafting twists into string.'),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for game now ask for three times as much, and pay for it.'),
     st(80, 'Legendary animals', 'legend', `Hunting from a blind, in an animal’s own weather or hour, ${LEGEND_SURE}`),
@@ -354,7 +354,7 @@ D.DEPTH = {
     st(40, 'High Alchemy', 'have', 'Better coins from Alchemy.', { unl: 'High Alchemy' }),
     st(50, 'Lingering casting', 'more', 'A spell can land every time and do its damage over three blows.', { line: 'you can make a spell that never misses and burns on' }),
     st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
-    st(60, 'Turn it into the next', 'more', 'Alchemy can turn logs and ore into the next kind up, for as much as they were worth.', { line: 'Alchemy can turn logs and ore into the next kind up' }),
+    st(60, 'Logs and ore into the next kind', 'more', 'Alchemy can turn logs and ore into the next kind up, for as much as they were worth.', { line: 'Alchemy can turn logs and ore into the next kind up' }),
     st(70, 'Thrifty casting', 'more', 'Every other cast costs you no runes, for a quarter less damage.', { line: 'you can cast every other spell for no runes' }),
     st(70, 'Overcharge', 'have', 'A new ability.', { unl: 'Ability: Overcharge' }),
     st(80, 'Kindled Runes', 'have', 'Technique: +3% spell damage.', { unl: 'Kindled Runes' }),
@@ -932,7 +932,7 @@ if (DQ.itemNavigation) { const n0 = DQ.itemNavigation; DQ.itemNavigation = id =>
   return r; }; }
 /* why you need it (js/item_uses.js): rare things go to the museum; by-products feed their recipe */
 if (DQ.usesOf) { const u0 = DQ.usesOf; DQ.usesOf = id => { const out = u0(id);
-  if (D.DEPTH_RARE[id]) out.unshift({ k: 'museum', text: Z().donated[id] ? 'Already in the museum’s Lucky finds wing. Spares can only be sold' : 'Donate it to the museum’s Lucky finds wing', go: { do: 'go', a: 'museum', label: 'Museum' } });
+  if (D.DEPTH_RARE[id]) out.unshift({ k: 'museum', text: Z().donated[id] ? 'Already in the museum’s Lucky finds wing. Spares can only be sold' : `Donate the ${DQ.lowItem(D.ITEMS[id].name)} to the museum’s Lucky finds wing`, go: { do: 'go', a: 'museum', label: 'Museum' } });
   else if (D.ITEMS[id] && D.ITEMS[id].depthBy && !out.some(x => x.k === 'recipe')) { const r = Object.values(D.RECIPES).find(r => r.depthBy && r.in[id]); if (r) out.push({ k: 'recipe', text: `${D.DEPTH_SKILL_NAME(r.skill)} ${r.lvl}: ${r.name}`, go: { do: 'go', a: (D.SK[r.skill] || {}).page || r.skill, label: D.DEPTH_SKILL_NAME(r.skill) } }); }
   return out.slice(0, 3); }; }
 

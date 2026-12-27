@@ -50,8 +50,8 @@ const weakLine = e => { const l = weakTo(e); if (!l.length) return ''; const n =
 const up = t => t[0].toUpperCase() + t.slice(1);
 const choices0 = Q.enchantChoices; if (choices0) Q.enchantChoices = id => { const out = choices0(id); if (!isWeapon(id)) return out; const on = Q.elementsOn(id), L = Q.lvl('enchanting'); let shut = 0;
   for (const e of EL) { const open = L >= e.lvl; if (!open && shut++) continue; const p = Q.attunePlan(id, e.id), done = on.includes(e.id), n = elName(e.id), cost = { [e.shard]: AT.cost };
-    const put = done ? '' : p.drops ? ` It takes the place of the ${elName(p.drops)}.${L < AT.twin ? ` A weapon holds two from Enchanting ${AT.twin}.` : ''}` : on.length ? ` It goes beside the ${elName(on[0])}.` : '';
-    out.push(open ? { key: 'el:' + e.id, group: 'element', el: e.id, name: up(n), art: e.shard, st: done ? 'done' : p.ok ? 'open' : 'missing', sub: done ? 'On it' : '', note: `Your hits count as ${n} too, so anything weak to ${n} takes the extra damage.${put}${weakLine(e.id)}`, cost: done ? null : cost, act: ['attune', id, e.id], label: done ? `${up(n)} is on it` : `Put ${n} on it` }
+    const put = done ? '' : p.drops ? ` It takes the place of the ${elName(p.drops)}.${L < AT.twin ? ` A weapon holds two from Enchanting ${AT.twin}.` : ''}` : on.length ? ` The new element goes beside the ${elName(on[0])}.` : '';
+    out.push(open ? { key: 'el:' + e.id, group: 'element', el: e.id, name: up(n), art: e.shard, st: done ? 'done' : p.ok ? 'open' : 'missing', sub: done ? 'On this weapon' : '', note: `Your hits count as ${n} too, so anything weak to ${n} takes the extra damage.${put}${weakLine(e.id)}`, cost: done ? null : cost, act: ['attune', id, e.id], label: done ? `${up(n)} is on this weapon` : `Put ${n} on this weapon` }
       : { key: 'el:' + e.id, group: 'element', el: e.id, name: '???', art: '', st: 'locked', sub: `Enchanting ${e.lvl}, ${e.lvl - L} to go`, note: `Another element opens at Enchanting ${e.lvl}.`, act: ['attune'], label: `Enchanting ${e.lvl}` }); }
   return out; };
 if (UI && UI.DO) Object.assign(UI.DO, {
@@ -63,5 +63,5 @@ if (UI && UI.DO) Object.assign(UI.DO, {
 });
 
 /* ---------- the stage: once a fight, when the element first finds the weak spot ---------- */
-Q.on && Q.on('elhit', e => { if (Q.sim.on || Q.forecasting || !Q.stageSay) return; Q.stageSay(ico(D.DTYPES[e.el].ic), `${D.DTYPES[e.el].name} finds its weak spot`); });
+Q.on && Q.on('elhit', e => { if (Q.sim.on || Q.forecasting || !Q.stageSay) return; Q.stageSay(ico(D.DTYPES[e.el].ic), `${D.DTYPES[e.el].name} finds the foe’s weak spot`); });
 })();
