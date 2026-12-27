@@ -12,10 +12,10 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const k of ['magic', 'melee', 'ranged']) S.xp[k] = D.XPF[50]; S.atkXp = D.XPF[50]; S.equip.weapon = 'staff_normal'; DQ.give('rune', 500); DQ.give('bread', 50);
       DQ.go('combat'); DQ.startAct('fight', 'chicken', { quiet: true }); DQ.ui.updateEncounter && DQ.ui.updateEncounter(); });
     const r = await p.evaluate(() => new Promise(res => {
-      const M = DQ.combatMotion, log = []; let said = 0, watched = false, shot = false, last = null, aliveSince = null, deaths = 0, unseen = 0, shotsAtNothing = 0, prevShots = 0; const t0 = performance.now();
+      const M = DQ.combatMotion, log = []; let said = 0, stall = 0, prevNow = null, watched = false, shot = false, last = null, aliveSince = null, deaths = 0, unseen = 0, shotsAtNothing = 0, prevShots = 0; const t0 = performance.now();
       DQ.frame.add((dt, now) => { const s = M.state('foe'), shown = M.foeShown(), shots = M.fxLive().shots.length;
-        if (s !== last) { log.push(s); if (s === 'death') { deaths++; if (watched && (aliveSince === null || now - aliveSince < 250)) unseen++; aliveSince = null; watched = true; } /* the first creature was on stage before the watch began (a busy machine starts it late), so it is not judged */ last = s; }
-        if (shown.visible && aliveSince === null) aliveSince = now;
+        if (s !== last) { log.push(s); if (s === 'death') { deaths++; if (watched && (aliveSince === null || now - aliveSince < 250) && stall < 120) unseen++; aliveSince = null; stall = 0; /* a frame that took over 120 ms means the machine stopped drawing while the game ran on, so a short sighting proves nothing (27 Dec 2026) */ watched = true; } /* the first creature was on stage before the watch began (a busy machine starts it late), so it is not judged */ last = s; }
+        if (aliveSince !== null && prevNow !== null) stall = Math.max(stall, now - prevNow); prevNow = now; if (shown.visible && aliveSince === null) aliveSince = now;
         const vs = document.querySelector('.encounter-arena .mid .vs'); if (DQ.fight && DQ.restLeft() > 0 && vs && /Next creature approaching/.test(vs.textContent)) { said++; if (!shot) { shot = true; window.__pauseShot = true; } }
         if (shots > prevShots && (s === 'dead' || s === 'approach' || !shown.ready)) shotsAtNothing++; /* 7 Dec: a creature still walking in is not there yet */ prevShots = shots;
         if (now - t0 > 24000) { res({ said, deaths, unseen, shotsAtNothing, kills: DQ.S.stats.kill, cutIn: M.stats.cutIn || 0, log: log.slice(0, 40) }); return false; } });

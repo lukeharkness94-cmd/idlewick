@@ -115,6 +115,9 @@ const MODALS = {
             const need = Math.min(4, Math.min(box.width, box.height) / 2) - 0.01;
             const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => parseFloat(cs[`border${k}Radius`]) || 0);
             const clip = /round [1-9]/.test(cs.clipPath);
+            /* the two halves of one framed page meet on a straight seam: only the frame's outer corners are corners (owner, 27 Dec 2026: Quests) */
+            const seam = e.matches('.quest-journal-layout>.qlist') ? [1, 2] : e.matches('.quest-journal-layout>.qdetail>.quest-journal') ? [0, 3] : [];
+            seam.forEach(i => { rad[i] = need; });
             if (rad.some(v => v < need) && !clip) r.square.push(sig(e) + ' < ' + where(e) + ' radius=' + rad.join('/'));
           }
           const clicks = new Set(document.querySelectorAll(CLICK));

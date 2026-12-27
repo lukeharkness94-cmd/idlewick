@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   try { const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } }), errors = []; page.on('pageerror', e => errors.push(e.message)); page.setDefaultTimeout(20000);
     await page.route('http://idlewick.test/', r => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.resolve(__dirname, '../Play Idlewick.html')) }));
     await page.goto('http://idlewick.test/'); await page.locator('#t-new').click(); await page.locator('#cr-go').click(); await page.waitForFunction(() => window.DQ?.S && !document.getElementById('crname'));
-    const go = (f, a) => page.evaluate(f, a), rows = () => page.locator('.walk-list .illustrated-card').allInnerTexts();
+    const go = (f, a) => page.evaluate(f, a), rows = async () => { const l = page.locator('.walk-list .illustrated-card'); await l.first().waitFor(); /* read once drawn: innerText of a card not yet laid out is its raw text, words run together (27 Dec 2026) */ return l.allInnerTexts(); };
     await go(() => { const Q = DQ, S = Q.S, D = Q.data; Object.assign(S.settings, { storyScenes: false, notify: false }); S.tut.hidden = true; Q.closeModal(); S.unlocked.exploration = true;
       S.towns.mossbarrow = { visited: true, boss: true }; S.towns.willowbrook.boss = true; Q.give('bread', 5); Q.give('feather', 4); S.xp.exploration = D.XPF[8]; Q.go('exploration'); Q.ui.focusTask('exploration', 'observe_willowbrook'); });
     assert.match((await rows())[0], /Withy Green\s+No chart yet/); assert.match((await rows())[1], /Mossbarrow/);

@@ -640,7 +640,9 @@ DQ.foods = () => DQ.foodIds().filter(id => DQ.have(id)).sort((a, b) => D.ITEMS[a
    count is the fight's own (f.meals), and once that boss has been beaten there is no limit (owner, 25 Dec 2026). */
 DQ.mealCap = m => m && m.boss && !(S().towns[m.town] && S().towns[m.town].boss) && !(S().beast.kills[m.id] > 0) ? D.BOSS_MEALS : Infinity;
 DQ.mealsLeft = (f = DQ.fight) => f ? Math.max(0, DQ.mealCap(D.MON[f.id]) - (f.meals || 0)) : Infinity;
-const canEat = () => DQ.foods().length > 0 && DQ.mealsLeft() > 0;
+/* Auto-eat's chosen food (settings.eatPick), '' for Best fit; an id that is no longer a food reads as Best fit */
+DQ.eatPick = () => { const id = S().settings.eatPick; return id && D.ITEMS[id] && D.ITEMS[id].heal ? id : ''; };
+const canEat = () => (DQ.eatPick() ? DQ.have(DQ.eatPick()) > 0 : DQ.foods().length > 0) && DQ.mealsLeft() > 0;
 DQ.eat = (id, auto) => {
   const it = D.ITEMS[id]; if (!it || !it.heal || !DQ.have(id)) return false;
   if (DQ.mealsLeft() <= 0) { if (!auto) DQ.toast(`You’ve eaten ${D.BOSS_MEALS} times in this fight, and that’s the limit until you’ve beaten ${D.MON[DQ.fight.id].boss.short}`); return false; }
@@ -653,7 +655,11 @@ DQ.eat = (id, auto) => {
 function autoEat() {
   const s = S().settings; if (!s.autoEat) return;
   const max = DQ.maxHp(); if (S().hp > max * s.eatAt / 100) return;
-  if (DQ.mealsLeft() <= 0) return; let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
+  if (DQ.mealsLeft() <= 0) return;
+  /* the food the player picked for Auto-eat is the only one it eats; with none of it left it eats nothing until they pick
+     again (owner, 27 Dec 2026: "you choose what auto-eat does"). No pick is Best fit, as before */
+  const pick = DQ.eatPick(); if (pick) { if (DQ.have(pick)) DQ.eat(pick, true); return; }
+  let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
   const miss = max - S().hp, fit = foods.filter(f => D.ITEMS[f].heal <= miss).pop() || foods[0];
   DQ.eat(fit, true);
 }
@@ -907,7 +913,7 @@ function monsterAttack(f, m, ps, sty) {
     f.drank = 1; const heal = DQ.brewedEffect?.('potion_heal')?.heal || .4; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * heal), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
   secondWind(f);
-  if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !canEat()) return withdraw(DQ.foods().length ? `at low health with all ${D.BOSS_MEALS} meals eaten` : 'at low health with no food left');
+  if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !canEat()) return withdraw(DQ.mealsLeft() <= 0 ? `at low health with all ${D.BOSS_MEALS} meals eaten` : DQ.eatPick() && DQ.foods().length ? `at low health with no ${D.ITEMS[DQ.eatPick()].name.toLowerCase()} left` : 'at low health with no food left');
 }
 /* field-guide understanding (bestiary.js): wins whose finishing blow used a weak point, and boss specials you answered */
 const beastNote = (key, id) => { const B = S().beast; const T = B[key] = B[key] || {}; T[id] = (T[id] || 0) + 1; };

@@ -795,8 +795,9 @@ html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb 
 .bell-list .bell-h:not(:first-child){margin-top:10px}
 /* Quests is one framed page: its two halves take the frame's own corners and no ring or drop of their own, which the frame cut
    off to a dark sliver in each corner (27 Dec 2026) */
-:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 4px 4px 11px!important}
-:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:4px 11px 11px 4px!important;box-shadow:none!important}
+/* where the halves meet the seam is a straight line: a rounded inner corner bent the list's divider at its ends (owner, 27 Dec 2026) */
+:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 0 0 11px!important}
+:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:0 11px 11px 0!important;box-shadow:none!important}
 /* a site's sign is as wide as its picture and its word together: Safari left the picture out of the sum, so "Give" hung outside
    its blue (27 Dec 2026) */
 :root:root:root .village-scene .site-spot .site-mark{width:max-content!important;max-width:none!important}

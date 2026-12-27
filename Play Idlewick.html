@@ -1272,8 +1272,8 @@ html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb 
 :root:root:root #hud .bellb .belldot span{font:inherit!important}
 .bell-list .bell-h{margin:4px 0 0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) 'Rubik',sans-serif}
 .bell-list .bell-h:not(:first-child){margin-top:10px}
-:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 4px 4px 11px!important}
-:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:4px 11px 11px 4px!important;box-shadow:none!important}
+:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 0 0 11px!important}
+:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:0 11px 11px 0!important;box-shadow:none!important}
 :root:root:root .village-scene .site-spot .site-mark{width:max-content!important;max-width:none!important}
 :root:root:root .village-scene .site-spot .site-mark>:is(img,.sm-item,.ic){flex:none!important;min-width:32px!important;max-width:none!important}
 :root:root:root .village-scene .site-spot .site-mark>.ic{min-width:22px!important}
@@ -5361,6 +5361,10 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 .cw-next-body>.where{flex:1 1 auto;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
 .cw-next-body>.where .wh-minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cw-next-body>.boss-foot{flex:0 0 220px;align-self:stretch}
+.cw-next-body:has(>.cw-route-fight){flex-wrap:wrap}
+.cw-next-body>.cw-route-fight{flex:1 1 100%;margin:0;justify-content:space-between}
+.cw-next-body>.cw-route-fight>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;min-width:0}
+.cw-next-body>.cw-route-fight>span>small{display:inline}.cw-next-body>.cw-route-fight>span>small::after{content:":"}
 .cw-next-body>.cw-foe{flex:1 1 auto;margin:0;border:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-content:start}
 .cw-next-body>.cw-foe>.cw-foe-h,.cw-next-body>.cw-foe>.cw-hp{grid-column:1}
 .cw-next-body>.cw-foe>.cw-stats,.cw-next-body>.cw-foe>.cw-drops,.cw-next-body>.cw-foe>.cw-trackline{grid-column:2}
@@ -8450,6 +8454,10 @@ html.short:root .house-use .ic{margin-top:0}
 }
   #view>.houses-layout>.house-card{display:flex;flex-direction:column;min-height:0;max-height:100%}
   .house-card>.house-body{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+#view .combat-food .eat-step>.eat-pick{margin-right:auto;flex:0 1 auto;min-width:0}
+#view .combat-food .eat-step .eat-pick .lw-dd-btn{width:auto!important;min-width:0!important;height:auto;padding:4px 10px!important;white-space:nowrap;font-size:var(--fs-meta)!important}
+#view .combat-food .eat-step>.eat-pick~span{margin-right:0!important}
+.combat-food .eat-pick.out .lw-dd-btn b,.combat-food .eat-pick.out .lw-dd-btn .lw-dd-k{color:var(--warn)}
 </style>
 <style>@layer controls{
 :root:root:root:root #view>.activity-workspace.lr-walk{grid-template-columns:320px minmax(0,1fr)!important;--cks:4;--ckl:2;height:100%}
@@ -20726,7 +20734,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     q: {}, ach: {}, seen: {}, unlocked: {}, toolUpgrades: {}, skillUpgrades: {},
     unlockRules: 2,
     stats: { carve: 0, voyage: 0, train: 0, harvest: 0, collect: 0, pets: 0, furnish: 0, hired: 0, catch: 0, chop: 0, mine: 0, thieve: 0, cook: 0, burn: 0, smelt: 0, smith: 0, craft: 0, alch: 0, brew: 0, enchant: 0, kill: 0, earned: 0, deaths: 0, bought: 0, sold: 0, equipped: 0, tools: 0, rare: 0 },
-    settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
+    settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, eatPick: '', tips: true },
     style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, feed: 0, autoReplant: true, last: 'potato', next: null },
@@ -24260,7 +24268,8 @@ DQ.foodIds = () => { const ids = Object.keys(D.ITEMS); if (!FOOD_IDS || ids.leng
 DQ.foods = () => DQ.foodIds().filter(id => DQ.have(id)).sort((a, b) => D.ITEMS[a].heal - D.ITEMS[b].heal);
 DQ.mealCap = m => m && m.boss && !(S().towns[m.town] && S().towns[m.town].boss) && !(S().beast.kills[m.id] > 0) ? D.BOSS_MEALS : Infinity;
 DQ.mealsLeft = (f = DQ.fight) => f ? Math.max(0, DQ.mealCap(D.MON[f.id]) - (f.meals || 0)) : Infinity;
-const canEat = () => DQ.foods().length > 0 && DQ.mealsLeft() > 0;
+DQ.eatPick = () => { const id = S().settings.eatPick; return id && D.ITEMS[id] && D.ITEMS[id].heal ? id : ''; };
+const canEat = () => (DQ.eatPick() ? DQ.have(DQ.eatPick()) > 0 : DQ.foods().length > 0) && DQ.mealsLeft() > 0;
 DQ.eat = (id, auto) => {
   const it = D.ITEMS[id]; if (!it || !it.heal || !DQ.have(id)) return false;
   if (DQ.mealsLeft() <= 0) { if (!auto) DQ.toast(`You’ve eaten ${D.BOSS_MEALS} times in this fight, and that’s the limit until you’ve beaten ${D.MON[DQ.fight.id].boss.short}`); return false; }
@@ -24273,7 +24282,9 @@ DQ.eat = (id, auto) => {
 function autoEat() {
   const s = S().settings; if (!s.autoEat) return;
   const max = DQ.maxHp(); if (S().hp > max * s.eatAt / 100) return;
-  if (DQ.mealsLeft() <= 0) return; let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
+  if (DQ.mealsLeft() <= 0) return;
+  const pick = DQ.eatPick(); if (pick) { if (DQ.have(pick)) DQ.eat(pick, true); return; }
+  let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
   const miss = max - S().hp, fit = foods.filter(f => D.ITEMS[f].heal <= miss).pop() || foods[0];
   DQ.eat(fit, true);
 }
@@ -24487,7 +24498,7 @@ function monsterAttack(f, m, ps, sty) {
     f.drank = 1; const heal = DQ.brewedEffect?.('potion_heal')?.heal || .4; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * heal), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
   secondWind(f);
-  if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !canEat()) return withdraw(DQ.foods().length ? `at low health with all ${D.BOSS_MEALS} meals eaten` : 'at low health with no food left');
+  if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !canEat()) return withdraw(DQ.mealsLeft() <= 0 ? `at low health with all ${D.BOSS_MEALS} meals eaten` : DQ.eatPick() && DQ.foods().length ? `at low health with no ${D.ITEMS[DQ.eatPick()].name.toLowerCase()} left` : 'at low health with no food left');
 }
 const beastNote = (key, id) => { const B = S().beast; const T = B[key] = B[key] || {}; T[id] = (T[id] || 0) + 1; };
 function kill(m) {
@@ -32716,13 +32727,24 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const foodShown = () => { const h = innerHeight / (DQ.zoom || 1); return h < 880 || h < 1000 && DQ.act && DQ.act.kind === 'fight' ? 4 : 6; };
   UI.DO.foodmore = () => { const t = document.querySelector('#view .combat-food .food-tiles'); UI.foodAll = UI.foodAll ? 0 : Math.max(60, t ? t.offsetHeight : 160); UI.render(false);
     const list = UI.foodAll && document.querySelector('#view .combat-food .food-tiles'), next = list && list.children[foodShown()]; if (next) list.scrollTop = next.offsetTop - list.children[0].offsetTop; };
+  const eatPickHtml = foods => {
+    const pick = DQ.eatPick(), out = pick && !DQ.have(pick);
+    if (!foods.length && !pick) return '';
+    const opts = [{ value: '', label: 'Best fit', note: 'The meal closest to what you’ve lost' }]
+      .concat(foods.map(id => ({ value: id, label: D.ITEMS[id].name, icon: DQ.itemIco(D.ITEMS[id]), note: `${DQ.fmt(DQ.have(id))} in your bag, +${D.ITEMS[id].heal} HP each` })));
+    if (out) opts.push({ value: pick, label: 'Pick food', note: `No ${D.ITEMS[pick].name.toLowerCase()} left`, tip: `You have no ${D.ITEMS[pick].name.toLowerCase()} left, so Auto-eat eats nothing until you pick another food.` });
+    const dd = UI.dropdown({ id: 'eatpick', label: 'Auto-eat', value: pick, act: { do: 'eatpick', a: 'x' }, options: opts });
+    return `<div class="eat-pick${out ? ' out' : ''}">${dd}</div>`;
+  };
+  UI.foodPanelHtml = () => foodPanel();
+  UI.DO.eatpick = (a, v) => { S().settings.eatPick = v && D.ITEMS[v] && D.ITEMS[v].heal ? v : ''; UI.render(false); };
   const foodPanel = () => {
     const foods = (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0), heal = foodHeal(), at = S().settings.eatAt || 50;
     const all = !!UI.foodAll && foods.length > foodShown(), hidden = foods.length - foodShown();
     const tiles = (all ? foods : foods.slice(0, foodShown())).map(id => { const it = D.ITEMS[id]; return `<button class="food-tile" data-do="eat" data-a="${id}" data-tip="item:${id}">${DQ.itemIco(it)}<span><b>${esc(it.name)} <span class="mono" data-b="count:${id}"></span></b><small>+${it.heal} HP each</small></span></button>`; }).join('');
     return `<section class="panel combat-food"><div class="kit-head"><span class="k" data-tip="text:Your food heals ${heal} health in all">Food${isFinite(DQ.mealsLeft()) ? `<b class="meals-left" data-b="mealsleft" data-tip="text:You can eat ${D.BOSS_MEALS} times the first time you fight a town’s boss. After you’ve beaten the boss, eat as much as you like."></b>` : ''}</span><button class="tog ${S().settings.autoEat ? 'on' : ''}" data-do="autoeat" aria-pressed="${!!S().settings.autoEat}"><span class="sw"></span>Auto-eat</button></div>
       <div class="food-tiles${all ? ' all' : ''}"${all && UI.foodAll > 1 ? ` style="max-height:${UI.foodAll}px"` : ''}>${tiles || `<div class="food-none">${UI.emptyState('plate', 'An empty plate.', 'No food packed. Cook fish or buy bread.', 'row')}</div>`}</div>${hidden > 0 ? `<button type="button" class="btn sm food-more" data-do="foodmore" aria-expanded="${all}">${all ? 'Show fewer' : `+ ${hidden} more`}</button>` : ''}
-      <div class="eat-step" role="group" aria-label="Eat below this health"><span>Eat below</span><button type="button" class="btn sm" data-do="eatstep" data-a="-10" aria-label="Eat at lower health">−</button><output class="mono">${at}%</output><button type="button" class="btn sm" data-do="eatstep" data-a="10" aria-label="Eat at higher health">+</button></div></section>`;
+      <div class="eat-step" role="group" aria-label="Eat below this health">${eatPickHtml(foods)}<span>Eat below</span><button type="button" class="btn sm" data-do="eatstep" data-a="-10" aria-label="Eat at lower health">−</button><output class="mono">${at}%</output><button type="button" class="btn sm" data-do="eatstep" data-a="10" aria-label="Eat at higher health">+</button></div></section>`;
   };
   UI.DO.abilswap = id => { const on = S().abilities || []; if (on.length >= DQ.abilSlots()) DQ.toggleAbility(on[on.length - 1]); if (DQ.toggleAbility(id)) DQ.sfx && DQ.sfx('equip'); UI.render(false); };
   const render = UI.render;
@@ -67424,7 +67446,7 @@ const routedFightHtml = ({ m, route }) => {
   const kind = route.quest ? 'Quest objective' : D.ITEMS[route.item]?.name || 'Ingredient source';
   const label = route.quest ? m.name : DQ.monName(m);
   const locked = DQ.openingCombatNeed?.() || DQ.fightSupplyNeed() || DQ.combatLvl() < (m.boss?.req || m.mini?.req || 0);
-  return `<div class="cw-quest cw-route-fight"><span><small>${esc(kind)}</small><b>${esc(label)}</b></span>${m.town === S().town ? `<button class="btn sm" data-do="routefight" data-a="${m.id}" ${locked ? 'disabled' : ''}>${route.quest ? 'Fight' : 'Track'}</button>` : ''}</div>`;
+  return `<div class="cw-quest cw-route-fight"><span><small>${esc(kind)}</small> <b>${esc(label)}</b></span>${m.town === S().town ? `<button class="btn sm" data-do="routefight" data-a="${m.id}" ${locked ? 'disabled' : ''}>${route.quest ? 'Fight' : 'Track'}</button>` : ''}</div>`;
 };
 const windowHtml = () => {
   const town = S().town, ground = DQ.huntGround ? DQ.huntGround(town) : null; if (!ground) UI.cwTab = 'areas';
@@ -67501,7 +67523,8 @@ const shape = () => {
     const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
-    if (route && route.m.id !== act.id && route.m.town === S().town) {
+    const shownBeside = route && !!x.querySelector(`.boss-foot[data-b="bossentry:${route.m.id}"], .wh-mini-art[data-a="${route.m.id}"]`);
+    if (route && route.m.id !== act.id && route.m.town === S().town && !shownBeside) {
       if (!previousRoute) body?.insertAdjacentHTML('afterbegin', routedFightHtml(route));
     } else previousRoute?.remove();
     arena && arena.classList.toggle('cw-peeking', !!UI.cwPeek);
@@ -82093,7 +82116,7 @@ Q.tipCard = (kind, arg, h, t) => {
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('yardcollect homebuild fleetpatch gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp collect petanimal petpet setpet2 equipcopy planfoodgo filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall enchant infuse buy buyupgrade buyhouse hire projectgive projectnext yardfit pcgo hunttrack wantedtake qclaim eat equip unequip brew qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beastfeed returnpet collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('showput beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait decorslot farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab thieftab sailingdock qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor');
+const select=sets('showput beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood eatpick raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait decorslot farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab thieftab sailingdock qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor');
 const nav=sets('questview showmuseum homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthneworder boardfight museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject board gateview rmopen guide openevent combatmore combatgearpick cwjslide planfood queueadd lockedmore guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;

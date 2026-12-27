@@ -47,7 +47,7 @@ const routedFightHtml = ({ m, route }) => {
   const kind = route.quest ? 'Quest objective' : D.ITEMS[route.item]?.name || 'Ingredient source';
   const label = route.quest ? m.name : DQ.monName(m);
   const locked = DQ.openingCombatNeed?.() || DQ.fightSupplyNeed() || DQ.combatLvl() < (m.boss?.req || m.mini?.req || 0);
-  return `<div class="cw-quest cw-route-fight"><span><small>${esc(kind)}</small><b>${esc(label)}</b></span>${m.town === S().town ? `<button class="btn sm" data-do="routefight" data-a="${m.id}" ${locked ? 'disabled' : ''}>${route.quest ? 'Fight' : 'Track'}</button>` : ''}</div>`;
+  return `<div class="cw-quest cw-route-fight"><span><small>${esc(kind)}</small> <b>${esc(label)}</b></span>${m.town === S().town ? `<button class="btn sm" data-do="routefight" data-a="${m.id}" ${locked ? 'disabled' : ''}>${route.quest ? 'Fight' : 'Track'}</button>` : ''}</div>`;
 };
 const windowHtml = () => {
   const town = S().town, ground = DQ.huntGround ? DQ.huntGround(town) : null; if (!ground) UI.cwTab = 'areas';
@@ -147,7 +147,9 @@ const shape = () => {
     const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
-    if (route && route.m.id !== act.id && route.m.town === S().town) {
+    /* a quest target already shown beside it, as the boss card or a challenge, is not said twice (owner, 27 Dec 2026) */
+    const shownBeside = route && !!x.querySelector(`.boss-foot[data-b="bossentry:${route.m.id}"], .wh-mini-art[data-a="${route.m.id}"]`);
+    if (route && route.m.id !== act.id && route.m.town === S().town && !shownBeside) {
       if (!previousRoute) body?.insertAdjacentHTML('afterbegin', routedFightHtml(route));
     } else previousRoute?.remove();
     arena && arena.classList.toggle('cw-peeking', !!UI.cwPeek);

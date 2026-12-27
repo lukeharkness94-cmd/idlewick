@@ -118,7 +118,8 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   await p.evaluate(() => { for (let i = 0; i < 5; i++) if (document.querySelector('.modal')) DQ.closeModal(); DQ.go('journal'); });
   await p.locator('[data-do="introreplay"]').click(); await p.waitForTimeout(700);
   assert.equal(await p.locator('#intro').count(), 1, 'the Journal can replay it');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(900);
+  await p.keyboard.press('Escape'); /* it ends at once, then fades for 0.7 s; a loaded machine can be slow to take the faded box away (27 Dec 2026) */
+  await p.waitForFunction(() => !document.querySelector('#intro') && !(DQ.introState && DQ.introState()), null, { timeout: 8000 }).catch(() => {});
   assert.equal(await p.locator('#intro').count(), 0, 'Escape ends it at once');
   assert.deepEqual(errs, []);
   await ctx.close();
