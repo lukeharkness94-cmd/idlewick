@@ -64,21 +64,27 @@ UI.renderRail = () => {
 };
 UI.B.notice = (e, page) => {
   /* the Quests tab counts the quests in its Current list (under way, ready or on offer), the number the list itself shows */
-  const quests = page === 'quests' && UI.questGroups, n = quests ? D.QUESTS.filter(UI.questGroups.current).length : DQ.noticeCount ? DQ.noticeCount(page) : 0;
+  const quests = page === 'quests' && UI.questGroups, now = e.closest('.stab') ? DQ.nowCount([page]) : 0,
+    /* the tab that lit its menu's gold dot wears the same gold, with how many wait there (owner, 27 Dec 2026: "not obvious when it's the notice board") */
+    n = now || (page === 'noticeboard' ? DQ.boardOffers() : quests ? D.QUESTS.filter(UI.questGroups.current).length : DQ.noticeCount ? DQ.noticeCount(page) : 0);
+  e.classList.toggle('todo', !!now);
   /* rail rows show a dot, never a number (AGENTS.md); the count stays in the label */
   e.hidden = !n; UI.set(e, e.closest('#skilldock,#dock') ? '' : n > 9 ? '9+' : n);
-  e.setAttribute('aria-label', quests ? n + ' current quests' : n + ' available actions');
+  e.setAttribute('aria-label', now ? n + ' waiting for you' : page === 'noticeboard' ? n + ' to take' : quests ? n + ' current quests' : n + ' available actions');
 };
 /* a dot only for something you can do now: a quest to hand in, a site to finish, a crop to pick, a decision waiting;
    not new quests on offer or things the shop could sell you (owner, 27 Nov 2026) */
 DQ.nowCount = pages => pages.flatMap(p => DQ.actionTargets ? DQ.actionTargets(p) : []).filter(t => t.kind !== 'quest-new' && t.page !== 'shop').length + (pages.includes('activity') ? (S().inbox || []).length : 0);
+/* what a menu's gold dot is about, a line for each page with something waiting: the menu's tooltip */
+const WAITS = { quests: n => `${n} quest${n > 1 ? 's' : ''} ready to hand in`, noticeboard: n => `${n} job${n > 1 ? 's' : ''} ready to hand in on the Notice board`, activity: n => `${n} decision${n > 1 ? 's' : ''} waiting`, projects: n => `${n} building${n > 1 ? 's' : ''} ready to finish` };
+const waits = pages => pages.map(p => { const n = DQ.nowCount([p]); return n ? (WAITS[p] || (k => `${k} waiting in ${TAB[p]?.[0] || DQ.cap(p)}`))(n) : ''; }).filter(Boolean).join('. ');
 UI.B.hubdot = (e, h) => {
   let n = 0, live = false;
   const pages = h === 'skills' ? HUBS.filter(x => x.id === 'skills' || x.id === 'combat').flatMap(x => x.pages) : h === 'shop' ? ['shop'] : (HUBS.find(hub => hub.id === h)?.pages || []);
   if (h === 'skills' || h === 'combat') { const ap = DQ.act && DQ.actPage(); live = !!ap && pages.includes(ap); }
   n = DQ.nowCount(pages);
   /* top menu (20 Nov): a clear dot says "something to do here"; the count lives in the label, not in tiny text */
-  if (e.closest('.tnav')) { e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.tnav'), base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); return; }
+  if (e.closest('.tnav')) { e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.tnav'), base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); const why = n ? waits(pages) : ''; b.setAttribute('aria-label', n ? `${base}, ${why || n + ' to do'}` : base); if (why) b.dataset.tip = 'text:' + why; else delete b.dataset.tip; return; }
   e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.hub'); if (b) { const base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); }
 };
 /* the Journal is four places (owner, 29 Nov 2026): Field guide, Museum (the old Collection folded into it, 21 Dec 2026), Story and Records (skill

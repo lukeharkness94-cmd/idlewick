@@ -793,4 +793,26 @@ html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb 
 :root:root:root #hud .bellb .belldot span{font:inherit!important}
 .bell-list .bell-h{margin:4px 0 0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) 'Rubik',sans-serif}
 .bell-list .bell-h:not(:first-child){margin-top:10px}
+/* Quests is one framed page: its two halves take the frame's own corners and no ring or drop of their own, which the frame cut
+   off to a dark sliver in each corner (27 Dec 2026) */
+:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 4px 4px 11px!important}
+:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:4px 11px 11px 4px!important;box-shadow:none!important}
+/* a site's sign is as wide as its picture and its word together: Safari left the picture out of the sum, so "Give" hung outside
+   its blue (27 Dec 2026) */
+:root:root:root .village-scene .site-spot .site-mark{width:max-content!important;max-width:none!important}
+:root:root:root .village-scene .site-spot .site-mark>:is(img,.sm-item,.ic){flex:none!important;min-width:32px!important;max-width:none!important}
+:root:root:root .village-scene .site-spot .site-mark>.ic{min-width:22px!important}
+/* the frames that scroll leave their panels room for the ring round them */
+:root:root:root:root #view>.ach-page{padding:2px 2px 8px!important}
+:root:root:root #view .settings-workspace{padding-top:2px!important}
+/* the quest row as an accepted quest lands in it (js/travel.js questTaken): lit for a moment, still under calm */
+:root:root #quest-strip{position:relative}
+:root:root #quest-strip.qt-taken::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--nav-on);opacity:.45;pointer-events:none;box-shadow:inset 0 0 0 3px #3e5a73;animation:qt-taken 1.4s var(--ease-settle) both}
+@keyframes qt-taken{0%{opacity:0}14%{opacity:.6}100%{opacity:0}}
+html.calm:root #quest-strip.qt-taken::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){:root:root:root #quest-strip.qt-taken::after{animation:none!important}}
+/* waiting for you, in the menu dot's own gold, on the tab and then the job (js/shell.js, js/notice_board.js) */
+:root:root:root .stab .notice-badge.todo:not([hidden]),:root:root:root:root:root #view .nb-cats .lr-c-count.todo{background:var(--ui-action)!important;color:#2b2008!important}
+:root:root:root:root:root #view .nb-cats .lr-c-count{justify-self:start;width:max-content;margin-left:26px;padding:1px 7px!important;border-radius:8px;font-weight:var(--fw-strong)}
+:root:root:root:root:root #view .nb-cats .lr-c-count:not(.todo){background:#dcebf6!important}
 }

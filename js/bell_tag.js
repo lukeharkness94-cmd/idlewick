@@ -3,7 +3,7 @@
    While anything is unread the bell is a gold tag: its own icon, a picture of the newest thing and "3 new" in words. The
    tag stays until the bell is opened, through a reload too (S.bellSeen, js/fx.js), and its tooltip names the newest few.
    A narrower window shows the bell and the count alone; the bell's place is always as wide as its tag, so nothing beside it
-   moves as it lights. As something lands the bell swings once; under calm and reduced motion it only changes. Without this file the bell
+   moves as it lights. As something lands the bell swings once, then shakes a little every eight seconds until it is opened; under calm and reduced motion it only changes. Without this file the bell
    shows a plain count. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, SHOWN = 4;
@@ -26,10 +26,13 @@ UI.B.belldot = e => { const n = Q.unreadNotes || 0, b = e.closest('.bellb'); e.h
   const names = [...new Set(L.map(x => plain(x.o.title)))], more = names.length - SHOWN;
   b.dataset.tip = 'text:' + (n ? `New since you last looked: ${names.slice(0, SHOWN).join(', ')}${more > 0 ? ` and ${more} more` : ''}. Click to read.` : 'Recent activity');
   b.setAttribute('aria-label', n ? `Recent activity, ${n} new` : 'Recent activity'); };
-/* one swing as something lands, at most one a second and a half */
-const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* one swing as something lands, at most one a second and a half, then a small shake every NUDGE seconds until it is opened
+   (owner, 27 Dec 2026: "make it shake a little (subtle, not obtrusive) when there are notifications") */
+const NUDGE = 8, still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = -1e9;
-Q.on('bell', () => { if (Q.sim.on || Q.forecasting) return; UI.upd && UI.upd(); const el = document.querySelector('#hud .bellb .ic'), now = performance.now();
-  if (!el || !el.animate || document.hidden || still() || now - last < 1500) return; last = now;
-  el.animate([0, 16, -13, 9, -5, 0].map(d => ({ transform: `rotate(${d}deg)` })), { duration: 600, easing: 'ease-out' }); });
+const swing = (turns, ms, gap) => { const now = performance.now(); if (now - last < gap || document.hidden || still()) return;
+  const el = document.querySelector('#hud .bellb .ic'); if (!el || !el.animate) return; last = now;
+  el.animate(turns.map(d => ({ transform: `rotate(${d}deg)` })), { duration: ms, easing: 'ease-out' }); };
+Q.on('bell', () => { if (Q.sim.on || Q.forecasting) return; UI.upd && UI.upd(); swing([0, 16, -13, 9, -5, 0], 600, 1500); });
+Q.on('ui', () => { if (Q.unreadNotes && !Q.sim.on && !Q.forecasting) swing([0, 7, -6, 4, -2, 0], 700, NUDGE * 1000); });
 })();

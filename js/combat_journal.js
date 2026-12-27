@@ -125,11 +125,13 @@ const stripUpdate = x => {
   el = head.querySelector('.cwj-strip'); el.dataset.sig = sig;
 };
 UI.DO.cwjtab = k => { if (!TABS.some(t => t[0] === k)) return; UI.cwjTab = k; const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x); document.querySelector(`#view .cwj-tabs [data-a="${k}"]`)?.focus({ preventScroll: true }); };
-UI.DO.cwjslide = v => { UI.cwjOpen = v === '1' || v === 1 || v === true; const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x);
+/* the slide belongs to the player's own open or close, never to a redraw */
+let moving = 0; const slide = x => { if (!x) return; x.classList.add('cwj-moving'); x.querySelector('.combat-targets')?.getBoundingClientRect(); clearTimeout(moving); moving = setTimeout(() => x.classList.remove('cwj-moving'), 400); UI.cwJournal(x); };
+UI.DO.cwjslide = v => { UI.cwjOpen = v === '1' || v === 1 || v === true; const x = document.querySelector('#view .combat-x'); slide(x);
   if (UI.cwjOpen) x?.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); else x?.querySelector('.cwj-toggle')?.focus({ preventScroll: true }); };
 /* the board button on the combat page opens the journal at Tactics; elsewhere it is the sheet as before */
 const board0 = UI.DO.board; UI.DO.board = UI.DO.tactics = (...a) => { const x = UI.view === 'combat' && document.querySelector('#view .combat-x.cwj');
-  if (!x) return board0 && board0(...a); UI.cwjTab = 'tactics'; if (sliding()) UI.cwjOpen = true; UI.cwJournal(x); x.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); };
+  if (!x) return board0 && board0(...a); UI.cwjTab = 'tactics'; if (sliding()) UI.cwjOpen = true; slide(x); x.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); };
 /* Where to fight during a fight: the window over the stage, the fight carrying on behind it */
 UI.cwPeek = false;
 UI.DO.cwpeek = v => { UI.cwPeek = v === undefined ? !UI.cwPeek : v === '1'; UI.render(false); };

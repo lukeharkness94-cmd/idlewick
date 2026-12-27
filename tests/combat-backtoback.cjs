@@ -25,6 +25,17 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.ok(r.deaths >= 3, 'several back-to-back kills happened: ' + r.deaths);
     assert.equal(r.unseen, 0, 'every creature is seen alive before it dies');
     assert.equal(r.shotsAtNothing, 0, 'no shot is fired at an empty spot');
+    /* 27 Dec 2026 (owner: "my character still tries to attack when a creature doesn't appear"): quick blows, each killing a
+       creature of a different kind, so the next one is in the fight while the last body still holds the stage. Whenever the
+       hero strikes, the creature being struck is the one on the stage */
+    const mix = await p.evaluate(() => new Promise(res => { const M = DQ.combatMotion, ar = DQ.combatAreas(DQ.S.town)[0], out = { swings: 0, kinds: {}, wrong: 0, at: [] }; let due = null;
+      DQ.stopAct(true); DQ.openingCombatNeed = () => null; DQ.S.xp.defence = DQ.S.xp.health = DQ.data.XPF[60]; DQ.S.hp = DQ.maxHp(); DQ.combatInterval = () => 1100; DQ.nextEncounter = m => DQ.data.MON[ar.monsters.find(x => x.id !== m.id).id]; DQ.REST_MS.fight.normal = 0;
+      DQ.startHunt(ar.id, ar.monsters[0].id, false); DQ.ui.render(true);
+      DQ.on('splat', (side, t, kind, delay) => { if (side === 'foe' && /^\d/.test(t) && !delay) due = { id: DQ.fight.id, at: performance.now() }; });
+      const t0 = performance.now(); DQ.frame.add(() => { const n = performance.now(); if (due && M.state('hero') === 'attack') { const f = M.foeShown(); out.swings++; out.kinds[due.id] = 1; if (f.id !== due.id || f.state === 'dead') { out.wrong++; out.at.push([due.id, f.id, f.state]); } due = null; } if (due && n - due.at > 500) due = null; if (n - t0 > 20000) { out.kinds = Object.keys(out.kinds).length; out.brought = M.stats.brought || 0; out.held = M.stats.held || 0; out.brokenBy = M.err; res(out); return false; } }); }));
+    console.log(JSON.stringify(mix));
+    assert.ok(mix.brought >= 5 && mix.kinds > 1, 'different creatures are brought on for the blows: ' + JSON.stringify(mix)); assert.ok(mix.held < mix.brought, 'the hero holds still only now and then, while a creature is first drawn: ' + mix.held);
+    assert.equal(mix.wrong, 0, 'the hero never strikes at an empty spot or the last creature\'s body');
     assert.deepEqual(errors, []);
     console.log('PASS back-to-back fights: each next creature walks in before the blow lands');
   } finally { await b.close(); }

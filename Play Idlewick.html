@@ -1272,6 +1272,21 @@ html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb 
 :root:root:root #hud .bellb .belldot span{font:inherit!important}
 .bell-list .bell-h{margin:4px 0 0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) 'Rubik',sans-serif}
 .bell-list .bell-h:not(:first-child){margin-top:10px}
+:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 4px 4px 11px!important}
+:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:4px 11px 11px 4px!important;box-shadow:none!important}
+:root:root:root .village-scene .site-spot .site-mark{width:max-content!important;max-width:none!important}
+:root:root:root .village-scene .site-spot .site-mark>:is(img,.sm-item,.ic){flex:none!important;min-width:32px!important;max-width:none!important}
+:root:root:root .village-scene .site-spot .site-mark>.ic{min-width:22px!important}
+:root:root:root:root #view>.ach-page{padding:2px 2px 8px!important}
+:root:root:root #view .settings-workspace{padding-top:2px!important}
+:root:root #quest-strip{position:relative}
+:root:root #quest-strip.qt-taken::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--nav-on);opacity:.45;pointer-events:none;box-shadow:inset 0 0 0 3px #3e5a73;animation:qt-taken 1.4s var(--ease-settle) both}
+@keyframes qt-taken{0%{opacity:0}14%{opacity:.6}100%{opacity:0}}
+html.calm:root #quest-strip.qt-taken::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){:root:root:root #quest-strip.qt-taken::after{animation:none!important}}
+:root:root:root .stab .notice-badge.todo:not([hidden]),:root:root:root:root:root #view .nb-cats .lr-c-count.todo{background:var(--ui-action)!important;color:#2b2008!important}
+:root:root:root:root:root #view .nb-cats .lr-c-count{justify-self:start;width:max-content;margin-left:26px;padding:1px 7px!important;border-radius:8px;font-weight:var(--fw-strong)}
+:root:root:root:root:root #view .nb-cats .lr-c-count:not(.todo){background:#dcebf6!important}
 }
 </style>
 <style>@font-face {
@@ -5873,6 +5888,11 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
   #view .combat-d .encounter-arena .splat.poison{color:#b8e04a}
   #view .combat-d .encounter-arena .splat.weak{color:#ffb03a}
   #view .combat-d .encounter-arena .splat.power{color:#ff8a2a;font-size:calc(7px * var(--k) + 6px)!important}
+  #view .combat-d .encounter-arena .splat.hit:is(.el-fire,.el-frost,.el-storm,.el-aether){font-size:calc(6px * var(--k) + 10px)!important}
+  #view .combat-d .encounter-arena .splat.hit.el-fire{color:#ff8a52}
+  #view .combat-d .encounter-arena .splat.hit.el-frost{color:#9fdcec}
+  #view .combat-d .encounter-arena .splat.hit.el-storm{color:#c8b8ff}
+  #view .combat-d .encounter-arena .splat.hit.el-aether{color:#e2a8ff}
   #view .combat-d .encounter-arena .splat small{font:inherit;font-size:.55em;color:inherit}
   #view .combat-d .encounter-arena .splat.word{font-size:var(--fs-h3)!important;animation-name:splatWord}
   @keyframes splatWord{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
@@ -6816,10 +6836,12 @@ html.short.lw-1600 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):no
 .hud-train .kit-head>.cwj-tag{margin-left:2px}
 #view .combat-x.cwj.cwj-slide{grid-template-columns:minmax(0,1fr)!important}
 #view .combat-x.cwj.cwj-slide>.combat-live{grid-column:1/-1!important}
-#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:352px;z-index:30;padding:12px;border-radius:var(--r-panel);background:linear-gradient(var(--panel),var(--panel)),#4b331e;box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate var(--t-base) var(--ease-glide),visibility 0s linear .22s}
-#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:none;visibility:visible;transition:translate var(--t-base) var(--ease-glide),visibility 0s var(--ease-settle)}
+#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:352px;z-index:30;padding:12px;border-radius:var(--r-panel);background:linear-gradient(var(--panel),var(--panel)),#4b331e;box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden}
+#view .combat-x.cwj.cwj-slide.cwj-moving>.combat-targets{transition:translate var(--t-base) var(--ease-glide),visibility 0s linear .22s}
+#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:none;visibility:visible}
+#view .combat-x.cwj.cwj-slide.cwj-open.cwj-moving>.combat-targets{transition:translate var(--t-base) var(--ease-glide),visibility 0s var(--ease-settle)}
 #view .combat-x.cwj.cwj-slide .cwj-close{display:inline-flex}
-html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
+html.calm #view .combat-x.cwj.cwj-slide.cwj-moving>.combat-targets{transition:none}
 #view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important}
 #view .combat-x.cwj .combat-hud>.combat-abils{margin:0;padding:10px 12px;min-width:0}
 #view .combat-x.cwj .combat-hud>.combat-abils .kit-head{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
@@ -8921,6 +8943,8 @@ DQ.keptAsk = () => {};
 DQ.keptArt = () => '';
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
+DQ.boardOffers = () => 0;
+DQ.questTaken = () => {};
 DQ.gatherBonus = () => {};
 DQ.orderTick = () => {};
 DQ.orderFor = () => null;
@@ -9070,6 +9094,25 @@ DQ.frame = {
 };
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => {
   if (hidden()) { if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf); raf = 0; last = 0; } else wake(); });
+})();
+
+(function () {
+const host = typeof window !== 'undefined' && typeof window.idlewickFiles === 'function' ? window.idlewickFiles : null;
+let saver = null;
+const ask = host ? Promise.resolve().then(() => host()).then(d => (saver = d || null), () => null) : null;
+DQ.saveFile = async (filename, data) => {
+  if (host) {
+    const d = saver || await Promise.race([ask, new Promise(r => setTimeout(r, 8000, null))]);
+    if (!d) return 'blocked';
+    try { await d.save({ filename, data }); return 'saved'; }
+    catch (e) { const c = e && e.code; return c === 'declined' ? 'no' : c === 'rate_limited' ? 'wait' : 'blocked'; }
+  }
+  try {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'text/plain' })), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+    return 'saved';
+  } catch (e) { return 'blocked'; }
+};
 })();
 
 </script>
@@ -21282,6 +21325,7 @@ const T = {
     approach: .72, victory: 1.0, defeat: 1.5, defeatLand: 1.05, retreat: .62, blink: [2.6, 6.4]
   },
   gap: { melee: 10, ranged: 26, magic: 24 },
+  spell: { gather: .42, fly: .26, after: .18, twin: .16, ring: .3 },
   deathHold: { normal: 1.15, mini: 1.5, boss: 1.9 },
   lie: .5
 };
@@ -21796,10 +21840,11 @@ const T = {
   ui: .25,
   glide: { dur: .25, min: 2 },
   appear: .22, leave: .22, settle: .25,
-  flight: { equip: .45, back: .45, bank: .5, sale: .45, reward: .6, deliver: .6, farm: .5, stagger: .06, cap: 8, live: 12 },
+  flight: { equip: .45, back: .45, bank: .5, sale: .45, reward: .6, deliver: .6, quest: .6, farm: .5, stagger: .06, cap: 8, live: 12 },
   sound: { at: 'land' },
   count: { step: .14, turnMax: 3, min: .35, max: .9, perDecade: .15, spend: .35, frames: 12 },
   reward: { pop: .26, stagger: .16, coins: 3 },
+  taken: 1.4,
   deliver: { cap: 6 },
   offline: 1
 };
@@ -23374,11 +23419,12 @@ const arrive = () => { if (waitHero !== DQ.S || !waiting.length || !DQ.ui) retur
   for (const w of waiting.slice()) if (onSkill(w.page)) { waiting.splice(waiting.indexOf(w), 1); ackShown(w.o); showUnlock({ ...w.o, localUnlock: true }); } };
 DQ.waitingUnlocks = () => waitHero === DQ.S ? waiting.map(w => w.o.key) : [];
 addEventListener('load', () => { const r0 = DQ.ui && DQ.ui.render; if (!r0) return; DQ.ui.render = (...a) => { const r = r0(...a); setTimeout(arrive, 0); return r; }; });
+const newSkill = o => /^unlock:/.test(o.key || '');
 const unlockBlocked = o => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
-  || (!o.localUnlock && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
+  || (!o.localUnlock && !newSkill(o) && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
 DQ.MOMENT_GAP_MS = 180000;
 const gapMs = () => navigator.webdriver && localStorage.getItem('idlewick.momentGap') !== '1' ? 0 : DQ.MOMENT_GAP_MS;
-const noGap = o => !!o.localUnlock || /^(boss:|grand:)/.test(o.key || '');
+const noGap = o => !!o.localUnlock || newSkill(o) || /^(boss:|grand:)/.test(o.key || '');
 let lastMoment = -Infinity;
 DQ.momentWait = () => Math.max(0, lastMoment + gapMs() - performance.now());
 const pumpUnlocks = () => {
@@ -23448,7 +23494,7 @@ const notify = o => {
     const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; o.sysKey = 'sysopen:' + o.skill + ':' + id; DQ.markNewUnlock?.({...o, key:o.sysKey}); }
     if (s.notify && DQ.unlockRevealsOn()) {
       const page = unlockPage(o);
-      if (page && !onSkill(page)) { markSilent(o, true); waitForPage(o, page); }
+      if (page && !onSkill(page) && !newSkill(o)) { markSilent(o, true); waitForPage(o, page); }
       else { ackShown(o); showUnlock({ ...o, localUnlock: !!page }); }
     } else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;
@@ -24177,8 +24223,8 @@ DQ.pstats = () => {
   return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
 const spellHit = (m, f, sp, sd, o) => { const HS = DQ.hpScale(m), sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd;
-  DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (o.weak ? 'weak' : o.resist ? 'resist' : 'spell') : 'miss', 260); if (!o.tick) DQ.sfx('cast');
   if (!o.tick && !DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el: o.el, dmg: sd, weak: o.weak, resist: o.resist, shape: o.shape || null });
+  DQ.splat('foe', sd || sp.name, (sd ? 'hit ' + (o.weak ? 'weak' : o.resist ? 'resist' : 'spell') : 'miss') + ' el-' + o.el, 470); if (!o.tick) DQ.sfx('cast');
   if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } };
 D.TRAIN_PACE = { mossbarrow: 2 };
 D.SPELL_CAST = 7200;
@@ -26635,7 +26681,7 @@ const DO = {
     const q = D.QM[a]; if (!q || DQ.questState(q) !== 'new') return;
     DQ.startQuest(a);
     if (DQ.questState(q) !== 'active' && DQ.questState(q) !== 'ready') { UI.render(false); return; }
-    if (DQ.toast) DQ.toast(`Accepted: ${q.name}. It is now under Current.`);
+    DQ.questTaken(a);
     if (!D.QUESTS.some(q => DQ.questState(q) === 'new')) {
       UI.questTab = 'active'; UI.tab.questSelected = a;
       if (UI.view !== 'quests') return DQ.go('quests');
@@ -26899,7 +26945,7 @@ UI.init = () => {
     const box = $(side === 'you' ? '#sp-you' : '#sp-foe'); if (!box || document.hidden) return;
     if (side === 'foe' && /critical$/i.test(String(text))) { crit = String(text).toLowerCase(); setTimeout(() => { crit = ''; }, 0); return; }
     const said = side === 'foe' && /^\d/.test(String(text)) ? crit : ''; if (said) crit = '';
-    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;const word=!/^[\d+]/.test(el.textContent)&&!/miss/.test(kind||''),host=word&&box.closest('.encounter-arena')||box;if(word)el.classList.add('word');if(said){const w=document.createElement('small');w.textContent=' '+said;el.append(w);}host.appendChild(el);placeSplat(box,el,word);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
+    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');el.className='splat '+String(kind||'').replace(/\bspell\b/,'cast');el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;const word=!/^[\d+]/.test(el.textContent)&&!/miss/.test(kind||''),host=word&&box.closest('.encounter-arena')||box;if(word)el.classList.add('word');if(said){const w=document.createElement('small');w.textContent=' '+said;el.append(w);}host.appendChild(el);placeSplat(box,el,word);setTimeout(()=>el.remove(),1400);};if(/el-/.test(kind||''))setTimeout(show,Math.max(impact,(UI.spellLand||0)-performance.now()));else if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
   });
   DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected&&!foe.classList.contains('cm-on'))DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
   THEME(); UI.renderHud(); UI.renderRail(); UI.render(true); DQ.frame.add(UI.frame);
@@ -29089,17 +29135,21 @@ UI.renderRail = () => {
   UI.upd();
 };
 UI.B.notice = (e, page) => {
-  const quests = page === 'quests' && UI.questGroups, n = quests ? D.QUESTS.filter(UI.questGroups.current).length : DQ.noticeCount ? DQ.noticeCount(page) : 0;
+  const quests = page === 'quests' && UI.questGroups, now = e.closest('.stab') ? DQ.nowCount([page]) : 0,
+    n = now || (page === 'noticeboard' ? DQ.boardOffers() : quests ? D.QUESTS.filter(UI.questGroups.current).length : DQ.noticeCount ? DQ.noticeCount(page) : 0);
+  e.classList.toggle('todo', !!now);
   e.hidden = !n; UI.set(e, e.closest('#skilldock,#dock') ? '' : n > 9 ? '9+' : n);
-  e.setAttribute('aria-label', quests ? n + ' current quests' : n + ' available actions');
+  e.setAttribute('aria-label', now ? n + ' waiting for you' : page === 'noticeboard' ? n + ' to take' : quests ? n + ' current quests' : n + ' available actions');
 };
 DQ.nowCount = pages => pages.flatMap(p => DQ.actionTargets ? DQ.actionTargets(p) : []).filter(t => t.kind !== 'quest-new' && t.page !== 'shop').length + (pages.includes('activity') ? (S().inbox || []).length : 0);
+const WAITS = { quests: n => `${n} quest${n > 1 ? 's' : ''} ready to hand in`, noticeboard: n => `${n} job${n > 1 ? 's' : ''} ready to hand in on the Notice board`, activity: n => `${n} decision${n > 1 ? 's' : ''} waiting`, projects: n => `${n} building${n > 1 ? 's' : ''} ready to finish` };
+const waits = pages => pages.map(p => { const n = DQ.nowCount([p]); return n ? (WAITS[p] || (k => `${k} waiting in ${TAB[p]?.[0] || DQ.cap(p)}`))(n) : ''; }).filter(Boolean).join('. ');
 UI.B.hubdot = (e, h) => {
   let n = 0, live = false;
   const pages = h === 'skills' ? HUBS.filter(x => x.id === 'skills' || x.id === 'combat').flatMap(x => x.pages) : h === 'shop' ? ['shop'] : (HUBS.find(hub => hub.id === h)?.pages || []);
   if (h === 'skills' || h === 'combat') { const ap = DQ.act && DQ.actPage(); live = !!ap && pages.includes(ap); }
   n = DQ.nowCount(pages);
-  if (e.closest('.tnav')) { e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.tnav'), base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); return; }
+  if (e.closest('.tnav')) { e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.tnav'), base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); const why = n ? waits(pages) : ''; b.setAttribute('aria-label', n ? `${base}, ${why || n + ' to do'}` : base); if (why) b.dataset.tip = 'text:' + why; else delete b.dataset.tip; return; }
   e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.hub'); if (b) { const base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); }
 };
 const GROUP = { mastery: 'skillsummary', achievements: 'skillsummary' };
@@ -29503,7 +29553,7 @@ Object.assign(UI.DO, {
       <p class="sm dim" style="margin:10px 0 0">Save the picture, copy it, or send it straight from your device. If a button does nothing in your browser, press and hold (or right-click) the card to save it.</p>
       <div class="btnrow wrap" style="margin-top:10px"><button class="btn primary" id="sh-save">Save image</button><button class="btn" id="sh-copy">Copy image</button><button class="btn" id="sh-share" hidden>Share…</button><button class="btn" id="sh-text">Copy as text</button></div>`, actions: [{ label: 'Close' }] });
     const note = (m, bad) => DQ.toast(m, !!bad), blobP = toBlob(cv);
-    $('#sh-save').onclick = async () => { try { const b = await blobP, a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `idlewick-${(S().name || 'hero').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`; document.body.appendChild(a); a.click(); a.remove(); note('Saved. Check your downloads.'); } catch (e) { note('Could not save here. Press and hold the card to save it.', true); } };
+    $('#sh-save').onclick = async () => { const how = await DQ.saveFile(`idlewick-${(S().name || 'hero').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`, await blobP); if (how === 'saved') note('Saved. Check your downloads.'); else if (how === 'no') note('The picture wasn’t saved.'); else note(how === 'wait' ? 'Answer the save box that is already open, or try again in a minute.' : 'Could not save here. Press and hold the card to save it.', true); };
     $('#sh-copy').onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': await blobP })]); note('Image copied'); } catch (e) { note('Could not copy the image here. Try Save, or copy as text.', true); } };
     $('#sh-text').onclick = async () => { try { await navigator.clipboard.writeText(txt); note('Copied as text'); } catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); note(ok ? 'Copied as text' : 'Could not copy here', !ok); } };
     blobP.then(b => { try { const f = new File([b], 'idlewick-hero.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { const s = $('#sh-share'); s.hidden = false; s.onclick = () => navigator.share({ files: [f], title: `${S().name} in Idlewick`, text: txt }).catch(() => {}); } } catch (e) {} });
@@ -30286,12 +30336,12 @@ const importSave0 = DQ.importSave;
 DQ.importSave = text => { DQ.backup('before import'); return importSave0(text); };
 let bkAcc = 0;
 DQ.on('ui', () => { if (!DQ.started || ++bkAcc % 300) return; const L = readBk(); if (!L.length || Date.now() - L[0].t > 20 * 60000) DQ.backup('auto'); });
-DQ.downloadSave = () => {
+DQ.downloadSave = async () => {
   const text = DQ.exportSave(), d = new Date(), name = `idlewick-${(S().name || 'hero').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-hero${DQ.advLvl()}-${d.toISOString().slice(0, 10)}.txt`;
-  try {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
-  } catch (e) { return DQ.toast('Could not make a file here. Use Copy as text instead.', true); }
+  const how = await DQ.saveFile(name, text);
+  if (how === 'no') return DQ.toast('Nothing was saved to a file.');
+  if (how === 'wait') return DQ.toast('Answer the save box that is already open, or try again in a minute.', true);
+  if (how !== 'saved') return DQ.toast('This page can’t save files. Use Copy as text instead.', true);
   S().exportedAt = Date.now(); DQ.save(); DQ.toast('Saved to file'); UI.render(false);
 };
 document.addEventListener('change', e => {
@@ -31173,7 +31223,7 @@ DQ.startAct = (kind, id, o = {}) => {
   const r = startAct0(kind, id, o);
   const first = D.QM.first_steps;
   if (r && !DQ.openingChoiceRequired?.() && !DQ.forecasting && !(DQ.sim && DQ.sim.on) && first && DQ.questState(first) === 'new' && first.obj.some(ob => ({ fish: 'catch', wood: 'chop' })[kind] === ob.ev && (ob.key === id || ob.key === '*'))) {
-    DQ.startQuest('first_steps'); DQ.toast && DQ.toast('First Steps accepted: your catch now counts toward it');
+    DQ.startQuest('first_steps'); DQ.questTaken('first_steps');
   }
   return r;
 };
@@ -58108,8 +58158,8 @@ const paint = el => {
   if (!el.isConnected) return;
   const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
   const dpr = window.devicePixelRatio || 1, cz = el.currentCSSZoom || Q.zoom || 1, per = dpr * cz;
-  const bw = r.width * dpr, bh = r.height * dpr, k = Math.max(1, Math.round(Math.min(bw, bh) / 16)), g = 16 * k;
-  const ox = Math.round(r.left * dpr + (bw - g) / 2) - r.left * dpr, oy = Math.round(r.top * dpr + (bh - g) / 2) - r.top * dpr;
+  const bw = (el.offsetWidth ? el.offsetWidth * cz : r.width) * dpr, bh = (el.offsetHeight ? el.offsetHeight * cz : r.height) * dpr, left = (r.left + r.width / 2) * dpr - bw / 2, top = (r.top + r.height / 2) * dpr - bh / 2, k = Math.max(1, Math.round(Math.min(bw, bh) / 16)), g = 16 * k;
+  const ox = Math.round(left + (bw - g) / 2) - left, oy = Math.round(top + (bh - g) / 2) - top;
   const id = (/pxi-([\w-]+)/.exec(el.className) || [])[1], u = id && artUrl(id, k); if (!u) { el.classList.remove('ug-crisp'); return; }
   el.style.setProperty('--ug-img', `url("${u}")`); el.style.setProperty('--ug-s', g / per + 'px');
   el.style.setProperty('--ug-x', ox / per + 'px'); el.style.setProperty('--ug-y', oy / per + 'px');
@@ -58150,11 +58200,13 @@ UI.B.belldot = e => { const n = Q.unreadNotes || 0, b = e.closest('.bellb'); e.h
   const names = [...new Set(L.map(x => plain(x.o.title)))], more = names.length - SHOWN;
   b.dataset.tip = 'text:' + (n ? `New since you last looked: ${names.slice(0, SHOWN).join(', ')}${more > 0 ? ` and ${more} more` : ''}. Click to read.` : 'Recent activity');
   b.setAttribute('aria-label', n ? `Recent activity, ${n} new` : 'Recent activity'); };
-const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NUDGE = 8, still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = -1e9;
-Q.on('bell', () => { if (Q.sim.on || Q.forecasting) return; UI.upd && UI.upd(); const el = document.querySelector('#hud .bellb .ic'), now = performance.now();
-  if (!el || !el.animate || document.hidden || still() || now - last < 1500) return; last = now;
-  el.animate([0, 16, -13, 9, -5, 0].map(d => ({ transform: `rotate(${d}deg)` })), { duration: 600, easing: 'ease-out' }); });
+const swing = (turns, ms, gap) => { const now = performance.now(); if (now - last < gap || document.hidden || still()) return;
+  const el = document.querySelector('#hud .bellb .ic'); if (!el || !el.animate) return; last = now;
+  el.animate(turns.map(d => ({ transform: `rotate(${d}deg)` })), { duration: ms, easing: 'ease-out' }); };
+Q.on('bell', () => { if (Q.sim.on || Q.forecasting) return; UI.upd && UI.upd(); swing([0, 16, -13, 9, -5, 0], 600, 1500); });
+Q.on('ui', () => { if (Q.unreadNotes && !Q.sim.on && !Q.forecasting) swing([0, 7, -6, 4, -2, 0], 700, NUDGE * 1000); });
 })();
 
 </script>
@@ -60310,7 +60362,7 @@ const meals = () => (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0
 const LENGTHS = [[30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [240, 'Overnight (4 hours)']];
 const span = min => !isFinite(min) ? 'all day' : min < 1 ? 'under a minute' : min < 90 ? `${Math.round(min)} min` : `${(min / 60).toFixed(min < 600 ? 1 : 0).replace(/\.0$/, '')} h`;
 Q.expeditionSpan = span;
-const rateCache = { key: '', who: '', at: 0, res: null }, special = m => !!(m.boss || m.mini || m.champ || m.tower);
+const rates = new Map(), special = m => !!(m.boss || m.mini || m.champ || m.tower);
 const dryRun = monId => {
   const snap = JSON.stringify(S()), act = Q.act, fight = Q.fight, hist = JSON.stringify(Q.hist), awayDone = Q.awayDone, res = { eaten: 0, ms: 0, died: false };
   Q.forecasting = true; const orig = Q.S;
@@ -60326,8 +60378,9 @@ const dryRun = monId => {
 Q.expedition = () => {
   const m = Q.combatFocus && Q.combatFocus(); if (!m || m.town !== S().town || Q.forecasting) return null;
   const s = S(), have = meals(), who = JSON.stringify([m.id, s.equip, s.ammo && s.ammo.id, Q.foods ? Q.foods() : [], s.abilities, s.style, s.spell, s.defPace, s.settings, s.town]), key = who + JSON.stringify([Q.combatLvl(), Q.maxHp()]);
-  let r = rateCache.res;
-  if (rateCache.key !== key && (rateCache.who !== who || Date.now() - rateCache.at > 2500 || !r)) { rateCache.key = key; rateCache.who = who; rateCache.at = Date.now(); try { r = rateCache.res = dryRun(m.id); } catch (e) { r = rateCache.res = null; } }
+  let c = rates.get(who);
+  if (!c || c.key !== key && Date.now() - c.at > 2500) { c = { key, at: Date.now(), res: null }; try { c.res = dryRun(m.id); } catch (e) {} rates.delete(who); rates.set(who, c); if (rates.size > 12) rates.delete(rates.keys().next().value); }
+  const r = c.res;
   if (!r || r.blocked || !r.ms) return { m, have, unknown: true };
   const perMin = r.eaten / (r.ms / 60000);
   return { m, have, perMin, minutes: perMin > .01 ? have / perMin : Infinity, died: r.died };
@@ -65362,14 +65415,14 @@ U.afterImpact=(fn,delay=0)=>{
   const flights=[...(U.impactFlights||[])];if(flights.length){Promise.allSettled(flights.map(a=>a.finished)).then(run);return;}fn();};
  setTimeout(run,delay);
 };
-U.updateEncounter=()=>{
+U.updateEncounter=force=>{const now=force===true;
  if(U.view!=='combat'||!document.querySelector('.encounter-arena'))return;
- clearTimeout(encounterTimer);if(Q.bossHold&&!Q.act)return;const wait=Math.max(0,Math.max(U.impactUntil||0,U.deathHold||0)-performance.now());
+ clearTimeout(encounterTimer);if(Q.bossHold&&!Q.act)return;const wait=now?0:Math.max(0,Math.max(U.impactUntil||0,U.deathHold||0)-performance.now());
  if(wait){encounterTimer=setTimeout(U.updateEncounter,wait+40);return;}
- if(U.impactFlights?.size){Promise.allSettled([...U.impactFlights].map(a=>a.finished)).then(U.updateEncounter);return;}
+ if(!now&&U.impactFlights?.size){Promise.allSettled([...U.impactFlights].map(a=>a.finished)).then(U.updateEncounter);return;}
  const temp=document.createElement('template');temp.innerHTML=U.V.combat();
  const lastSide=r=>{const a=r.querySelectorAll('.encounter-arena>.side');return a[a.length-1]||null;},old=lastSide(document),fresh=lastSide(temp.content);
- if(old&&fresh&&old.querySelector('#av-foe')?.dataset.a!==fresh.querySelector('#av-foe')?.dataset.a){old.replaceWith(fresh);if(!calm())fresh.querySelector('#av-foe')?.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});}
+ if(old&&fresh&&old.querySelector('#av-foe')?.dataset.a!==fresh.querySelector('#av-foe')?.dataset.a){old.replaceWith(fresh);if(!calm()&&!now)fresh.querySelector('#av-foe')?.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});}
  else if(old&&fresh){const n0=old.querySelector('.nm'),n1=fresh.querySelector('.nm');if(n0&&n1&&n0.innerHTML!==n1.innerHTML){n0.innerHTML=n1.innerHTML;const a0=old.querySelector('#av-foe'),a1=fresh.querySelector('#av-foe');if(a0&&a1)for(const k of ['aria-label','data-tip'])if(a1.hasAttribute(k))a0.setAttribute(k,a1.getAttribute(k));const r0=a0?.querySelector('[role="img"]'),r1=a1?.querySelector('[role="img"]');if(r0&&r1)r0.setAttribute('aria-label',r1.getAttribute('aria-label')||'');}}
  const mid=document.querySelector('.encounter-arena>.mid'),nextMid=temp.content.querySelector('.encounter-arena>.mid');if(mid&&nextMid&&!!mid.querySelector('[data-prog]')!==!!nextMid.querySelector('[data-prog]'))mid.innerHTML=nextMid.innerHTML;
  const prog=mid?.querySelector('[data-prog]');if(prog&&Q.act?.kind==='fight')prog.dataset.prog='fight:'+Q.act.id;
@@ -65378,7 +65431,7 @@ U.updateEncounter=()=>{
  U.updateCombatHeader?.();U.collectProg();U.upd();
 };
 Q.on('slain',()=>{if(Q.sim.on||Q.forecasting||calm()||Q.combatMotion?.controlsStage())return;const end=performance.now()+1100;U.deathHold=end;U.afterImpact(()=>{if(U.deathHold===end)U.deathHold=Math.min(end,performance.now()+480);},Q.battleTiming?.impact||390);});
-Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!kind.includes('miss')&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=Math.max(U.impactUntil||0,performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390));});
+Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!/miss|el-/.test(kind)&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=Math.max(U.impactUntil||0,performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390));});
 for(const key of ['fhp','fhptxt']){const bind=U.B[key];U.B[key]=(e,...a)=>{if(performance.now()<(U.impactUntil||0)||U.impactFlights?.size)return;bind(e,...a);};}
 const render=U.render;
 U.render=(...args)=>{const result=render(...args);
@@ -67423,7 +67476,8 @@ UI.DO.hunttrack = (id, area) => {
   const a = area ? DQ.combatAreas(S().town).find(a => a.id === area && a.monsters.some(m => m.id === id)) : DQ.areaForMonster?.(id);
   if (!a || a.town !== S().town) return;
   if (!DQ.startHunt(a.id, id, false)) return;
-  DQ.act.track = true; S().act.track = true; if (DQ.fight) DQ.fight.tracking = DQ.trackRounds(); DQ.save(); UI.render(false);
+  DQ.act.track = true; S().act.track = true; if (DQ.fight) DQ.fight.tracking = DQ.trackRounds(); DQ.save();
+  if (UI.view !== 'combat') DQ.go('combat'); else UI.render(false);
 };
 const shape = () => {
   const x = document.querySelector('#view .combat-x'); if (!x) return;
@@ -67603,14 +67657,24 @@ const place = () => { if (UI.view !== 'combat') return; const box = document.que
     k.insertAdjacentHTML('afterend', (art ? `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<span>${esc(art.name)}</span></button>` : '') + (sl ? `<button type="button" class="linkish cx-art cx-art-line cx-spell ${sl.on ? '' : 'off'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<span>${esc(sl.name)}</span>${sl.on && !sl.dry ? '<span class="cx-charge" role="progressbar" aria-label="Magic charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-spellcharge></i><span class="cx-charge-label">Charging 0%</span></span>' : ''}</button>` : '')); charge(); return; }
   const html = (art ? `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>` : '') + (sl ? `<button type="button" class="ab-tile on cx-art cx-spell ${sl.on ? '' : 'idle'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<b>${esc(sl.name)}</b><small>${esc(sl.small)}</small>${sl.on && !sl.dry ? '<span class="cx-charge" role="progressbar" aria-label="Magic charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-spellcharge></i><span class="cx-charge-label">Charging 0%</span></span>' : ''}</button>` : '');
   const grid = box.querySelector('.ab-tile')?.parentElement; if (grid) grid.insertAdjacentHTML('afterbegin', html); else box.querySelector('.kit-head')?.insertAdjacentHTML('afterend', html); };
-let charging = false;
-const charge = () => { if (charging || !Q.frame) return; charging = true;
-  Q.frame.add(() => { const bars = UI.view === 'combat' ? document.querySelectorAll('[data-spellcharge]') : []; if (!bars.length) { charging = false; return false; }
-    const f = Q.fight, sp = Q.castSpell && Q.castSpell(), every = sp ? Q.spellEvery(sp) : 0;
-    const ahead = f && f.round > 0 && f.stAt && f.stRate ? Math.min(f.stGain || 0, Math.max(0, Date.now() - f.stAt) * f.stRate) : 0, k = f && sp && every ? Math.max(0, Math.min(1, ((f.st || 0) + ahead) / every)) : 0;
-    const w = (k * 100).toFixed(1) + '%'; bars.forEach(b => { if (b.style.width !== w) b.style.width = w; const row=b.parentElement,n=Math.round(k*100),label=row.querySelector('.cx-charge-label'),text=Q.act?.kind==='fight'?'Charging '+n+'%':'Waiting for combat';if(row.getAttribute('aria-valuenow')!==String(n))row.setAttribute('aria-valuenow',String(n));if(label&&label.textContent!==text&&!row.closest('.cx-cast'))label.textContent=text; }); }); };
-Q.on && Q.on('spellcast', e => { const t0 = document.querySelector('#view .cx-spell'); if (t0 && e && !t0.textContent.includes(e.name)) { document.querySelectorAll('#view .cx-art').forEach(x => x.remove()); try { place(); charge(); } catch (err) {} } document.querySelectorAll('#view .cx-spell').forEach(t => { t.classList.remove('cx-cast'); void t.offsetWidth; t.classList.add('cx-cast');const label=t.querySelector('.cx-charge-label');if(label)label.textContent='Cast!'; setTimeout(() => t.classList.remove('cx-cast'), 500); }); });
-UI.render = (...a) => { const r = render0(...a); try { place(); setTimeout(() => { place(); charge(); }, 0); } catch (e) {} return r; };
+let charging = false, fill = 0, castAt = -1e9, filling = null;
+const fillStep = (dt, now) => { const f = Q.fight, a = Q.act, sp = f && a?.kind === 'fight' && Q.castSpell ? Q.castSpell() : null;
+  if (!sp) { filling = null; fill = 0; return 0; }
+  const every = Q.spellEvery(sp), gain = a.dur * D.PACE[a.pace || 'steady'].speed;
+  if (filling !== f) { filling = f; fill = Math.min(1, (f.st || 0) / every); }
+  const blows = Math.max(1, Math.ceil((every - (f.st || 0)) / Math.max(1, gain) - 1e-6)) + (f.tracking > 0 ? f.tracking : 0), left = Math.max(0, a.t0 + a.dur - Date.now()) + (blows - 1) * a.dur;
+  fill = left <= dt ? 1 : Math.min(1, fill + (1 - fill) * dt / left);
+  const out = 1 - (now - castAt) / 350; return out > 0 ? Math.max(fill, out * out) : fill; };
+const showFill = k => { const n = Math.round(k * 100), w = (k * 100).toFixed(2) + '%';
+  document.querySelectorAll('#view [data-spellcharge]').forEach(b => { if (b.style.width !== w) b.style.width = w; const row = b.parentElement, label = row.querySelector('.cx-charge-label'), text = Q.act?.kind !== 'fight' ? 'Waiting for combat' : n >= 100 ? 'Ready' : 'Charging ' + n + '%';
+    if (row.getAttribute('aria-valuenow') !== String(n)) row.setAttribute('aria-valuenow', String(n)); if (label && label.textContent !== text && !row.closest('.cx-cast')) label.textContent = text; }); };
+const charge = () => { showFill(fill); if (charging || !Q.frame) return; charging = true; let last = performance.now();
+  Q.frame.add(() => { if (UI.view !== 'combat' || !document.querySelector('#view .cx-charge')) { charging = false; filling = null; return false; } const now = performance.now(), dt = Math.min(250, now - last); last = now; showFill(fillStep(dt, now)); }); };
+UI.spellFill = () => fill;
+Q.on && Q.on('spellcast', e => { const again = performance.now() - castAt < 60; castAt = performance.now(); fill = 0; if (again) return;
+  const t0 = document.querySelector('#view .cx-spell'); if (t0 && e && !t0.textContent.includes(e.name)) { document.querySelectorAll('#view .cx-art').forEach(x => x.remove()); try { place(); charge(); } catch (err) {} }
+  document.querySelectorAll('#view .cx-spell').forEach(t => { t.classList.add('cx-cast'); const label = t.querySelector('.cx-charge-label'); if (label) label.textContent = 'Cast!'; setTimeout(() => t.classList.remove('cx-cast'), 500); }); });
+UI.render = (...a) => { const r = render0(...a); try { place(); charge(); setTimeout(() => { place(); charge(); }, 0); } catch (e) {} return r; };
 })();
 
 </script>
@@ -67885,7 +67949,7 @@ const pick = id => { const m = animal(id); if (!m) return; UI.huntMode = 'ground
 const openHunting = () => UI.view === 'hunting' ? UI.render(false) : Q.go('hunting');
 const huntAnimal = id => { if (!animal(id) || !Q.skillUnlocked('hunting')) return false; UI.DO.huntground(id); return true; };
 UI.DO.huntground = id => { if (!Q.skillUnlocked('hunting')) return Q.go('hunting'); UI.huntMode = 'ground'; if (id && animal(id)) pick(id); openHunting(); };
-const track0 = UI.DO.hunttrack; UI.DO.hunttrack = id => huntAnimal(id) || track0(id);
+const track0 = UI.DO.hunttrack; UI.DO.hunttrack = (id, ...a) => huntAnimal(id) || track0(id, ...a);
 const hq0 = UI.DO.huntquest; if (hq0) UI.DO.huntquest = id => huntAnimal(id) || hq0(id);
 UI.DO.huntlure = arg => { const [id, lure] = String(arg).split('|'); if (!animal(id) || !LURES().includes(lure)) return; const h = H(), before = h.lureSel[id];
   if (before === lure) delete h.lureSel[id]; else h.lureSel[id] = lure;
@@ -72409,10 +72473,11 @@ const stripUpdate = x => {
   el = head.querySelector('.cwj-strip'); el.dataset.sig = sig;
 };
 UI.DO.cwjtab = k => { if (!TABS.some(t => t[0] === k)) return; UI.cwjTab = k; const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x); document.querySelector(`#view .cwj-tabs [data-a="${k}"]`)?.focus({ preventScroll: true }); };
-UI.DO.cwjslide = v => { UI.cwjOpen = v === '1' || v === 1 || v === true; const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x);
+let moving = 0; const slide = x => { if (!x) return; x.classList.add('cwj-moving'); x.querySelector('.combat-targets')?.getBoundingClientRect(); clearTimeout(moving); moving = setTimeout(() => x.classList.remove('cwj-moving'), 400); UI.cwJournal(x); };
+UI.DO.cwjslide = v => { UI.cwjOpen = v === '1' || v === 1 || v === true; const x = document.querySelector('#view .combat-x'); slide(x);
   if (UI.cwjOpen) x?.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); else x?.querySelector('.cwj-toggle')?.focus({ preventScroll: true }); };
 const board0 = UI.DO.board; UI.DO.board = UI.DO.tactics = (...a) => { const x = UI.view === 'combat' && document.querySelector('#view .combat-x.cwj');
-  if (!x) return board0 && board0(...a); UI.cwjTab = 'tactics'; if (sliding()) UI.cwjOpen = true; UI.cwJournal(x); x.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); };
+  if (!x) return board0 && board0(...a); UI.cwjTab = 'tactics'; if (sliding()) UI.cwjOpen = true; slide(x); x.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); };
 UI.cwPeek = false;
 UI.DO.cwpeek = v => { UI.cwPeek = v === undefined ? !UI.cwPeek : v === '1'; UI.render(false); };
 setTimeout(() => { const ch0 = UI.DO.cwchoose; if (ch0 && !ch0._cwj) { UI.DO.cwchoose = (...a) => { const r = ch0(...a); const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x); return r; }; UI.DO.cwchoose._cwj = true; } }, 0);
@@ -73217,7 +73282,8 @@ const counts = () => { const os = orderSkills();
   const orders = Q.ordersReady ? Q.ordersReady() : 0;
   const p = Q.warrantProgress && Q.warrantProgress(), wanted = (p && p.got >= p.w.n ? 1 : 0) + os.filter(ready).length;
   const chall = challenges().filter(m => !beaten(m) && Q.combatLvl() >= m.mini.req).length;
-  return { orders, wanted, chall }; };
+  const offer = !p && Q.wantedOpen && Q.wantedOpen() && Q.warrantOffer && Q.warrantOffer() ? 1 : 0;
+  return { orders, wanted, chall, offer }; };
 const TABS = [['orders', 'Orders', 'quest'], ['wanted', 'Wanted', 'attack'], ['challenges', 'Challenges', 'skull']];
 const section = (label, body) => body ? `<section class="nb-sec"><h3 class="nb-label">${label}</h3>${body}</section>` : '';
 const orderCard = sk => { const r = Q.depthOrderInfo(sk); if (!r) return ''; const o = r.o, pic = Q.monSprite(r.mon, 48);
@@ -73239,7 +73305,7 @@ const body = tab => {
     return out || UI.emptyState('board', 'No posters up yet.', 'Warrants come at Combat 5; bounties at Melee, Ranged or Magic 60; a champion after 25 wins against its kind.'); }
   const cs = challenges(); return cs.length ? `<p class="nb-lede">The tough ones on the road to each town’s boss. Each pays its quest once.</p><div class="nb-list">${cs.map(challengeCard).join('')}</div>` : UI.emptyState('board', 'Nobody has asked yet.', 'Challenges appear as you reach new towns.'); };
 UI.V.noticeboard = () => { orderSkills().forEach(sk => Q.depthOrder(sk)); const c = counts(), tab = UI.boardTab, n = { orders: c.orders, wanted: c.wanted, challenges: c.chall };
-  const nav = `<nav class="lr-cats panel shop-cats nb-cats" role="tablist" aria-label="Notice board"><span class="lr-label">Jobs</span>${TABS.map(([k, name, ic]) => `<button class="lr-cat shop-cat ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-do="boardtab" data-a="${k}"><span class="lr-c-name">${ico(ic)}<span>${name}</span></span>${n[k] ? `<small class="lr-c-count">${n[k]} ready</small>` : ''}</button>`).join('')}</nav>`;
+  const nav = `<nav class="lr-cats panel shop-cats nb-cats" role="tablist" aria-label="Notice board"><span class="lr-label">Jobs</span>${TABS.map(([k, name, ic]) => `<button class="lr-cat shop-cat ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-do="boardtab" data-a="${k}"><span class="lr-c-name">${ico(ic)}<span>${name}</span></span>${n[k] ? `<small class="lr-c-count ${k === 'challenges' ? '' : 'todo'}">${n[k]} ready</small>` : k === 'wanted' && c.offer ? `<small class="lr-c-count offer">${c.offer} to take</small>` : ''}</button>`).join('')}</nav>`;
   return `<div class="shop-shell notice-board">${nav}<section class="panel nb-main"><div class="phead"><h2>${TABS.find(t => t[0] === tab)[1]}</h2></div><div class="nb-body">${body(tab)}</div></section></div>`; };
 UI.boardLine = (tab, sk) => { let face = '', txt = '', done = false;
   if (tab === 'wanted' && !sk) { const p = Q.warrantProgress && Q.warrantProgress(), w = p ? p.w : Q.wantedOpen && Q.wantedOpen() && Q.warrantOffer && Q.warrantOffer(); if (!w) return '';
@@ -73253,6 +73319,7 @@ UI.boardLine = (tab, sk) => { let face = '', txt = '', done = false;
   return `<button type="button" class="nb-line ${done ? 'ready' : ''}" data-do="noticeopen" data-a="${tab}"${sk ? ` data-b="${sk}"` : ''} data-tip="text:${done ? 'Ready to hand in on the Notice board' : 'Open it on the Notice board'}">${face}<span>${txt}</span>${done ? '<b class="nb-line-go">Ready</b>' : ''}${ico('pin')}</button>`; };
 UI.DO.noticeopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'orders'; Q.go('noticeboard');
   setTimeout(() => { const el = sk ? document.querySelector(`#view :is(.nb-order,.order-note)[data-sk="${sk}"]`) : document.querySelector('#view .wanted-strip'); if (el) { el.scrollIntoView({ block: 'nearest' }); (el.querySelector('.btn:not([disabled])') || el).focus?.({ preventScroll: true }); } }, 0); };
+Q.boardOffers = () => counts().offer;
 Q.boardReady = () => { const c = counts(); return c.orders + c.wanted; };
 const now0 = Q.nowCount; if (now0) Q.nowCount = pages => now0(pages) + (pages.includes('noticeboard') ? Q.boardReady() : 0);
 UI.DO.boardtab = a => { if (TABS.some(t => t[0] === a)) { UI.boardTab = a; UI.render(false); } };
@@ -78989,7 +79056,7 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
   const wt = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : w.id === 'greenwood_blade' ? 'axe' : 'sword';
   return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: !TWO_HANDS.has(move) && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
     bowLen: w && /long|yew|magic/.test(w.id) ? 30 : 24, orb: w && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff' }; };
-const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
+const SPELL_COL = { fire: '#ff8a52', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
 const HERO_DETAIL = A.FINE ? 3 : 1;
@@ -79239,7 +79306,17 @@ const burst = (x, y, cols, n, o = {}) => { if (calm() || quiet()) return; const 
     fx.parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: o.g == null ? 90 : o.g, t0, life: (o.life || .42) * (.7 + .6 * h2), col: cols[i % cols.length], size: o.size || 1, rise: o.rise }); }
   fx.live = true; wake(); };
 const foeThere = () => { const f = F.foe; return !!(f && f.el && f.el.classList.contains('cm-ready')) && !['dead', 'approach'].includes(f.cur.state); };
-const shoot = (kind, from, to, t0, t1, col, atFoe = true) => { if (calm() || quiet() || (atFoe && !foeThere())) return; fx.shots.push({ kind, from, to, t0, t1, col }); fx.live = true; wake(); };
+const shoot = (kind, from, to, t0, t1, col, atFoe = true, o) => { if (calm() || quiet() || (atFoe && !foeThere())) return; fx.shots.push({ kind, from, to, t0, t1, col, ...o }); fx.live = true; wake(); };
+const ORB = {
+  fire:   ['...c.....', '..cc..c..', '.dcc.cc..', '.dclccc.c', 'ddcllccc.', 'dcllwlccc', 'dcllwwlcd', '.dcllllcd', '..ddcccd.'],
+  frost:  ['......l..', '..c..ll..', '..cc.lc..', 'd.clllc..', '.dclwllcc', '..cllwwll', '.ccclllc.', 'dc..dcd..', '....d....'],
+  storm:  ['.....ll..', '....lwc..', '...lwc...', '..lwwlll.', '.ddclwwc.', '....lwc..', '...lwc.d.', '..lwd....', '..lc.....'],
+  aether: ['....l....', 'd...l...c', '.c.clc.d.', '...lwl...', 'llclwwlll', '..clwlc..', '.d.clc.c.', 'c...l...d', '....c....']
+};
+const ORB_DARK = { fire: '#b8402a', frost: '#4f8fb0', storm: '#7a62c8', aether: '#9a4fc0' };
+const drawOrb = (x, X, Y, el, size) => { const m = ORB[el] || ORB.aether, col = SPELL_COL[el] || '#c3ace7', from = Math.round(4 * (1 - size)), X0 = Math.round(X) - 4, Y0 = Math.round(Y) - 4;
+  for (let j = from; j < 9 - from; j++) for (let i = from; i < 9 - from; i++) { const c = m[j][i]; if (c === '.') continue; x.fillStyle = c === 'w' ? '#ffffff' : c === 'l' ? '#fff3d8' : c === 'd' ? ORB_DARK[el] || '#7a62c8' : col; x.fillRect(X0 + i, Y0 + j, 1, 1); } };
+const drawGather = (x, X, Y, k, s) => { x.fillStyle = s.col; for (let i = 0; i < 10; i++) { const a = i * 2.4 + 1, p = (k * 1.6 + (i % 5) / 5) % 1, r = 11 * (1 - p); x.globalAlpha = Math.min(1, .3 + p) * Math.min(1, k * 4); x.fillRect(Math.round(X + Math.cos(a) * r), Math.round(Y + Math.sin(a) * r), i % 3 ? 1 : 2, i % 3 ? 1 : 2); } x.globalAlpha = 1; if (k > .12) drawOrb(x, X, Y, s.el, Math.min(1, .25 + k)); };
 const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearRect(0, 0, fx.w, fx.h); let any = false;
   for (const p of fx.parts) { const t = (now - p.t0) / 1000; if (t < 0) { any = true; continue; } if (t > p.life) continue; any = true;
     const k = t / p.life, X = p.x + p.vx * t, Y = p.y + p.vy * t + .5 * p.g * t * t; x.globalAlpha = k > .6 ? 1 - (k - .6) / .4 : 1; x.fillStyle = p.col;
@@ -79255,6 +79332,9 @@ const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearR
     else if (s.kind === 'quarrel') {
       const ang = Math.atan2(fy1 - fy0, fx1 - fx0), c = Math.cos(ang), sn = Math.sin(ang);
       for (let i = -4; i <= 1; i++) { x.fillStyle = i >= 0 ? '#c7d2cd' : i <= -3 ? '#d8d0c0' : '#8a6040'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
+    else if (s.kind === 'gather') drawGather(x, fx0, fy0, k, s);
+    else if (s.kind === 'ring') { const n = 20, r = (2 + 9 * (1 - (1 - k) * (1 - k))) * (s.big ? 1.35 : 1); x.globalAlpha = 1 - k; x.fillStyle = s.col; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; x.fillRect(Math.round(fx0 + Math.cos(a) * r), Math.round(fy0 + Math.sin(a) * r), k < .5 ? 2 : 1, k < .5 ? 2 : 1); } }
+    else if (s.kind === 'spell') { const dx = fx1 - fx0, dy = fy1 - fy0, n = Math.hypot(dx, dy) || 1; x.fillStyle = s.col; for (let i = 9; i >= 1; i--) { if (i * 1.8 > k * n) continue; const w = i < 4 ? 3 : i < 7 ? 2 : 1; x.globalAlpha = .85 - i * .08; x.fillRect(Math.round(X - dx / n * i * 1.8 - w / 2), Math.round(Y - dy / n * i * 1.8 - w / 2 + (i % 2 ? 1 : 0)), w, w); } x.globalAlpha = 1; drawOrb(x, X, Y, s.el, 1); }
     else if (s.kind === 'stone') { x.fillStyle = '#8a8274'; x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 2, 2); }
     else {
       const dx = fx1 - fx0, dy = fy1 - fy0, n = Math.hypot(dx, dy) || 1; x.fillStyle = s.col; for (let i = 1; i <= 4; i++) { x.globalAlpha = 1 - i * .2; x.fillRect(Math.round(X - dx / n * i * 1.6) - (i < 3 ? 1 : 0), Math.round(Y - dy / n * i * 1.6) - (i < 3 ? 1 : 0), i < 3 ? 2 : 1, i < 3 ? 2 : 1); }
@@ -79278,6 +79358,7 @@ const ensure = () => { bindAll(); return !!(F.hero.el || F.foe.el); };
 const heroCtx = () => { const st = (Q.pstats && Q.pstats().style) || 'melee', sty = (S().style || {})[st]; return { move: F.hero.move || 'slash', shield: !!(F.hero.W && F.hero.W.shield), defensive: sty === 'defensive', maxHp: Q.maxHp ? Q.maxHp() : 0, blocker: F.foe.blocker, dist: M.geom ? M.geom.gap / (M.geom.k || 5) + BODY_FRONT - 6 : 30 }; };
 M.lastHeroImpact = 0; M.foeImpactAt = 0; M.heroBusyUntil = 0;
 const arrive = (f, now) => {
+  document.getElementById('av-foe')?.getAnimations().forEach(a => { if (a.effect?.getTiming().iterations === 1) a.finish(); });
   if (!f.ready || !f.el || calm()) return;
   if (f.cur.state === 'approach') begin(f, 'idle', now, { blend: 0 });
   if (LOCKED.has(f.cur.state)) return;
@@ -79288,6 +79369,11 @@ const arrive = (f, now) => {
 };
 const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
+  if (Q.fight && !calm() && (!f.el || f.id !== Q.fight.id)) {
+    UI.deathHold = 0; f.queue.length = 0; if (UI.updateEncounter) UI.updateEncounter(true); bindAll();
+    if (f.el && f.id === Q.fight.id && f.ready) { f.deadUntil = t0; begin(f, 'approach', t0, { revive: true, blend: 0, k: 3.5, from: 12 }); M.stats.brought = (M.stats.brought || 0) + 1; }
+  }
+  if (Q.fight && !calm() && (!f.el || !f.ready || f.id !== Q.fight.id)) { M.stats.held = (M.stats.held || 0) + 1; return; }
   const arriveBy = SHOT.has(mv) ? t0 + H.release * 1000 - 40 : imp - 120;
   if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
     f.queue.length = 0;
@@ -79334,23 +79420,26 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
   const ctx = heroCtx(), p = CM.plan(side, text, kind, delay, ctx), t0 = pnow(); if (!p) return;
   if (p.who === 'hero' && p.act === 'attack') { const wt = W8() && Q.weight.hitOf(side, text, kind); heroAttack(p, t0, wt ? CM.hitWeight(wt.tier) : 1); }
   else if (p.who === 'foe' && p.act === 'attack') foeAttack(p, t0);
-  else if (p.who === 'foe' && p.act === 'flinch') { const w = t0 + p.at * 1000; schedule(F.foe, 'flinch', Math.max(w, M.lastHeroImpact), { w: .6 }); }
+  else if (p.who === 'foe' && p.act === 'flinch') { const w = t0 + p.at * 1000; schedule(F.foe, 'flinch', Math.max(w, M.lastHeroImpact, /el-/.test(kind) ? UI.spellLand || 0 : 0), { w: .6 }); }
   else if (p.who === 'hero' && p.act === 'sparkle') later(t0 + p.at * 1000, () => { const c = heroPoint(13, 14); if (c) burst(...toFx(c[0], c[1]), ['#7cf08c', '#e8ffe0', '#b8f0a0'], 7, { speed: 14, dir: -Math.PI / 2, spread: 2.8, g: -30, life: .8, rise: 1 }); });
   else if (p.who === 'hero' && p.act === 'block') schedule(F.hero, 'block', t0 + p.at * 1000);
 });
 Q.on('spellcast', e => { if (!e || UI.view !== 'combat' || document.hidden) return; const col = SPELL_COL[e.el] || '#c3ace7';
   const label = () => { const el = document.getElementById('av-foe'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">${Q.esc(e.name)}${e.lasts ? ', lingering' : e.dmg ? e.weak ? ', weak spot' : e.resist ? ', resisted' : '' : ' missed'}</span>`, col); };
-  if (!live() || !ensure()) { setTimeout(label, 260); return; }
-  const hit = !!e.dmg || !!e.lasts, now0 = pnow(), late = e.shape === 'twin' && now0 - (M.twinAt || -1e9) < 60 ? 150 : 0, t0 = now0 + late, land = t0 + 260; if (e.shape === 'twin') M.twinAt = late ? -1e9 : now0;
-  const a = heroPoint(12, 36), b = foeChest(); if (a) burst(...toFx(a[0], a[1]), [col, '#ffffff'], e.shape === 'heavy' ? 12 : 5, { speed: 12, spread: 6.2, g: 0, life: .3 });
-  if (a && b && fx.cv) for (const o of e.shape === 'heavy' ? [-3, 0, 3] : [0]) shoot('bolt', toFx(a[0], a[1] + o), toFx(b[0] + (hit ? 0 : -14), b[1] + o + (hit ? 0 : -10)), t0, land, col);
-  later(land, () => { const c = foeChest(); if (hit && c) burst(...toFx(c[0], c[1]), [col, '#ffffff'], e.shape === 'heavy' ? 16 : 7, e.lasts ? { speed: 10, dir: -Math.PI / 2, spread: 2.2, g: -24, life: 1.1, rise: 1 } : { speed: 44, dir: Math.PI * .15, spread: 2.4 });
+  if (!live() || !ensure()) { setTimeout(label, 680); return; }
+  const S = T.spell, hit = !!e.dmg || !!e.lasts, now0 = pnow(), heavy = e.shape === 'heavy', late = e.shape === 'twin' && now0 - (M.twinAt || -1e9) < 60 ? S.twin * 1000 : 0; if (e.shape === 'twin') M.twinAt = late ? -1e9 : now0;
+  const blow = M.lastHeroImpact > now0 ? M.lastHeroImpact + S.after * 1000 : 0, land = Math.max(now0 + (S.gather + S.fly) * 1000, blow) + late, go = land - S.fly * 1000; UI.spellLand = land;
+  const head = heroPoint(8, -7), from = head && toFx(head[0], head[1]);
+  if (from && fx.cv) { shoot('gather', from, from, go - S.gather * 1000, go, col, true, { el: e.el });
+    later(go, () => { const b = foeChest(); if (!b) return; shoot('spell', from, toFx(b[0] + (hit ? 0 : -14), b[1] + (hit ? 0 : -10)), go, land, col, true, { el: e.el }); burst(from[0], from[1], [col, '#ffffff'], 5, { speed: 16, spread: 6.2, g: 0, life: .25 }); }); }
+  later(land, () => { const c = foeChest(); if (hit && c) { const at = toFx(c[0], c[1]); shoot('ring', at, at, land, land + S.ring * 1000, col, false, { big: heavy });
+    burst(at[0], at[1], [col, '#ffffff', col], heavy ? 24 : 15, e.lasts ? { speed: 12, dir: -Math.PI / 2, spread: 2.6, g: -24, life: 1.1, rise: 1 } : { speed: 58, spread: 6.2, g: 70, life: .5, size: 1 }); }
     label(); });
 });
 Q.on('spelldry', e => { if (UI.view !== 'combat' || document.hidden) return; const el = document.getElementById('av-you'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">Out of runes</span>`, '#e8d8c0'); });
 Q.on('slain', () => {
   if (!live() || !ensure() || !F.foe.el) return;
-  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact, UI.impactUntil || 0), tm = f.times || CM.timesOf(f.arch, f.tier);
+  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact, UI.impactUntil || 0, UI.spellLand || 0), tm = f.times || CM.timesOf(f.arch, f.tier);
   f.queue = f.queue.filter(q => q.at < when - 1); schedule(f, 'death', when, { revive: true, blend: 0 });
   f.deadUntil = when + CM.holdFor(f.tier, tm) * 1000; f.diedAt = when;
   UI.deathHold = Math.max(UI.deathHold || 0, f.deadUntil);
@@ -79365,7 +79454,7 @@ let wasFighting = false;
 Q.on('act', () => { const fighting = !!(Q.act && Q.act.kind === 'fight');
   if (fighting && !wasFighting && live()) { M.comeIn = true; setTimeout(() => { M.comeIn = false; }, 400); requestAnimationFrame(() => { if (!ensure()) return; if (!calm()) begin(F.hero, 'approach', pnow(), { from: 22, blend: 0 }); if (F.foe.el && !(Q.fight && Q.fight.tracking > 0) && !calm()) begin(F.foe, 'approach', pnow(), { revive: true, blend: 0 }); wake(); }); }
   wasFighting = fighting; if (fighting) wake(); });
-Q.on('encounter', () => { M.comeIn = true; setTimeout(() => { M.comeIn = false; }, Math.max(1500, (UI.deathHold || 0) - pnow() + 600)); wake(); });
+Q.on('encounter', next => { if (next && next.id && live()) loadSrc(foeUrl(next.id));  M.comeIn = true; setTimeout(() => { M.comeIn = false; }, Math.max(1500, (UI.deathHold || 0) - pnow() + 600)); wake(); });
 const eat0 = Q.eat;
 Q.eat = (id, auto) => {
   const go = live() && Q.act && Q.act.kind === 'fight' && ensure() && F.hero.el;
@@ -80781,6 +80870,15 @@ const fly = o => { if (travel.off.flights) return null;
 };
 travel.fly = fly;
 
+let lit = 0;
+const lightRow = () => { const row = q1('#quest-strip'); if (!row) return; row.classList.remove('qt-taken'); void row.offsetWidth; row.classList.add('qt-taken'); clearTimeout(lit); lit = setTimeout(() => row.classList.remove('qt-taken'), ms(T.taken)); };
+DQ.questTaken = id => { const q = D.QM[id], g = gate(); if (!q || g === 'drop') return;
+  const face = [q1(`#q-${esc(id)} .portrait, #q-${esc(id)} img[data-folk]`), q1(`#view .qrow[data-a="${esc(id)}"] .qr-face`)].find(shown), from = face ? box(face.getBoundingClientRect()) : pressRect();
+  const t = document.createElement('template'); t.innerHTML = DQ.folkPortrait ? DQ.folkPortrait(q.giver, 40) : ''; const src = t.content.querySelector('img')?.getAttribute('src');
+  requestAnimationFrame(() => { const to = [q1('#quest-strip .qt-emblem'), q1('#quest-strip')].find(shown); let f = null;
+    if (g === 'show' && src && from && to) { const lg = (DQ.pixelArt?.logicalOf && DQ.pixelArt.logicalOf(src)) || pngSize(src) || [32, 32], k = R.scaleFor(lg[0], 48); f = fly({ from, to, art: { src, w: lg[0] * k, h: lg[1] * k }, dur: T.flight.quest, kind: 'quest', id, onLand: lightRow }); }
+    if (!f) lightRow(); }); };
+
 let held = null;
 const sound0 = DQ.itemSound;
 if (sound0) DQ.itemSound = (id, ...r) => { if (held) { held.push(id); return DQ.itemMaterial ? DQ.itemMaterial(id) : null; } return sound0(id, ...r); };
@@ -81701,6 +81799,9 @@ const targets=(x,r)=>{
  if(r.kind==='tier')return (k==='hunttier'||k==='capturetier')&&a===String(r.id);
  return false;}));
 };
+const can=r=>{if(!r)return true;const c=r.kind==='recipe'&&D.RECIPES[r.id];if(c)return !Q.recipeDiscovery?.(c)&&!Q.recipeGate?.(c)&&(!Q.recipeLvlOk||Q.recipeLvlOk(c));
+ const t=r.kind==='fieldwork'?String(r.id).replace(/^lure:/,''):r.kind==='node'?(D.NODE[r.id]||Object.values(D.NODE).find(n=>n.id===r.id))?.town:null;return !t||!D.TOWN[t]||Q.townUnlocked(t);};
+const shut=e=>e.classList.contains('locked')||e.getAttribute('aria-disabled')==='true'||e.disabled;
 const LABEL='<span class="unlock-new-badge" role="img" aria-label="New">New</span>',CUE='<span class="unlock-new-badge nl-cue" role="img" aria-label="Something new inside"></span>';
 const dot=(e,cue)=>{if(!e||e.querySelector(':scope > .unlock-new-badge, :scope .dk-top > .unlock-new-badge'))return;const at=e.querySelector('.dk-top')||e;const lv=at.querySelector(':scope > b.mono');at.insertAdjacentHTML('beforeend',cue?CUE:LABEL);if(lv)at.appendChild(lv);};
 const parents=(x,r)=>{if(r&&r.kind==='method')return [...document.querySelectorAll(`#view .lw-dropdown[data-do-act="depthmethod"][data-act-a="${Q.esc(String(x.sk))}"] .lw-dd-btn`)];if(!r||r.kind!=='recipe'||!D.RECIPES[r.id]||!Q.recipeGroup)return [];const g=Q.recipeGroup(D.RECIPES[r.id]),sk=x.sk,q=v=>Q.esc(String(v));
@@ -81711,9 +81812,10 @@ function paint(){
  const all=Q.newUnlocks();if(!all.length)return;
  const rail=new Set();
  for(const x of all){
+  const r=destination(x);if(!x.system&&!can(r))continue;
   const here=pageOf(x)===U.view||(U.view==='combat'&&['melee','ranged','magic'].includes(pageOf(x)));
-  if(here){const r=destination(x),rows=targets(x,r);
-   if(rows.length){rows.forEach(e=>dot(e));continue;}
+  if(here){const rows=targets(x,r);
+   if(rows.length){rows.filter(e=>!shut(e)).forEach(e=>dot(e));continue;}
    const up=parents(x,r).filter(e=>e.getAttribute('aria-selected')!=='true'&&!e.classList.contains('on'));if(up.length){dot(up[up.length-1],true);continue;}
    if(parents(x,r).length)continue;}
   rail.add(pageOf(x));
@@ -81726,7 +81828,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(
 },true);
 const render=U.render;U.render=(...a)=>{const r=render(...a);paint();return r;};
 for(const f of ['renderDock','renderRail']){const f0=U[f];if(f0)U[f]=(...a)=>{const r=f0(...a);paint();return r;};}
-let queued=false,last='';Q.on('ui',()=>{const key=U.view+JSON.stringify(Q.newUnlocks());if(key===last||queued)return;last=key;queued=true;requestAnimationFrame(()=>{queued=false;paint();});});
+let queued=false,last='';Q.on('ui',()=>{const all=Q.newUnlocks(),key=U.view+JSON.stringify(all.map(x=>[x.key,x.system||can(destination(x))]));if(key===last||queued)return;last=key;queued=true;requestAnimationFrame(()=>{queued=false;paint();});});
 
 const dm=U.DO.depthmethod;if(dm)U.DO.depthmethod=(sk,id,...a)=>{const r=dm(sk,id,...a);for(const x of Q.newUnlocks(sk)){const d=destination(x);if(d&&d.kind==='method'&&String(d.id)===String(id))delete store()[P+x.key];}paint();return r;};
 })();

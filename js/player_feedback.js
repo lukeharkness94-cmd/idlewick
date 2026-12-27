@@ -43,14 +43,15 @@ U.afterImpact=(fn,delay=0)=>{
   const flights=[...(U.impactFlights||[])];if(flights.length){Promise.allSettled(flights.map(a=>a.finished)).then(run);return;}fn();};
  setTimeout(run,delay);
 };
-U.updateEncounter=()=>{
+/* force: the next blow is already being struck, so the creature it is meant for comes on now (js/combat_motion.js) */
+U.updateEncounter=force=>{const now=force===true;
  if(U.view!=='combat'||!document.querySelector('.encounter-arena'))return;
- clearTimeout(encounterTimer);if(Q.bossHold&&!Q.act)return;const wait=Math.max(0,Math.max(U.impactUntil||0,U.deathHold||0)-performance.now());
+ clearTimeout(encounterTimer);if(Q.bossHold&&!Q.act)return;const wait=now?0:Math.max(0,Math.max(U.impactUntil||0,U.deathHold||0)-performance.now());
  if(wait){encounterTimer=setTimeout(U.updateEncounter,wait+40);return;}
- if(U.impactFlights?.size){Promise.allSettled([...U.impactFlights].map(a=>a.finished)).then(U.updateEncounter);return;}
+ if(!now&&U.impactFlights?.size){Promise.allSettled([...U.impactFlights].map(a=>a.finished)).then(U.updateEncounter);return;}
  const temp=document.createElement('template');temp.innerHTML=U.V.combat();
  const lastSide=r=>{const a=r.querySelectorAll('.encounter-arena>.side');return a[a.length-1]||null;},old=lastSide(document),fresh=lastSide(temp.content);
- if(old&&fresh&&old.querySelector('#av-foe')?.dataset.a!==fresh.querySelector('#av-foe')?.dataset.a){old.replaceWith(fresh);if(!calm())fresh.querySelector('#av-foe')?.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});}
+ if(old&&fresh&&old.querySelector('#av-foe')?.dataset.a!==fresh.querySelector('#av-foe')?.dataset.a){old.replaceWith(fresh);if(!calm()&&!now)fresh.querySelector('#av-foe')?.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});}
  /* 7 Dec 2026: the same creature's name once it is met (the side stays, so its fighter keeps moving) */
  else if(old&&fresh){const n0=old.querySelector('.nm'),n1=fresh.querySelector('.nm');if(n0&&n1&&n0.innerHTML!==n1.innerHTML){n0.innerHTML=n1.innerHTML;const a0=old.querySelector('#av-foe'),a1=fresh.querySelector('#av-foe');if(a0&&a1)for(const k of ['aria-label','data-tip'])if(a1.hasAttribute(k))a0.setAttribute(k,a1.getAttribute(k));const r0=a0?.querySelector('[role="img"]'),r1=a1?.querySelector('[role="img"]');if(r0&&r1)r0.setAttribute('aria-label',r1.getAttribute('aria-label')||'');}}
  const mid=document.querySelector('.encounter-arena>.mid'),nextMid=temp.content.querySelector('.encounter-arena>.mid');if(mid&&nextMid&&!!mid.querySelector('[data-prog]')!==!!nextMid.querySelector('[data-prog]'))mid.innerHTML=nextMid.innerHTML;
@@ -64,7 +65,7 @@ U.updateEncounter=()=>{
    The hold starts when the kill is announced (at most 1.1 s), then shortens to the death fade once the impact shows;
    fight timing is unchanged (the next creature is tracked first). */
 Q.on('slain',()=>{if(Q.sim.on||Q.forecasting||calm()||Q.combatMotion?.controlsStage())return;const end=performance.now()+1100;U.deathHold=end;U.afterImpact(()=>{if(U.deathHold===end)U.deathHold=Math.min(end,performance.now()+480);},Q.battleTiming?.impact||390);});
-Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!kind.includes('miss')&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=Math.max(U.impactUntil||0,performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390));});
+Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!/miss|el-/.test(kind)&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=Math.max(U.impactUntil||0,performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390));});
 for(const key of ['fhp','fhptxt']){const bind=U.B[key];U.B[key]=(e,...a)=>{if(performance.now()<(U.impactUntil||0)||U.impactFlights?.size)return;bind(e,...a);};}
 const render=U.render;
 U.render=(...args)=>{const result=render(...args);

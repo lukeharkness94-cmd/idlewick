@@ -142,6 +142,8 @@ const T = {
   /* sizes of the moves, in sprite pixels at the fighter's own drawing (scaled by the tier's amp) */
   gap: { melee: 10, ranged: 26, magic: 24 },
   /* the stage waits this long after the killing blow before it shows the next creature: the death plays out */
+  /* a readied spell: it gathers over the hero's head, flies, and lands a beat after the weapon's own blow */
+  spell: { gather: .42, fly: .26, after: .18, twin: .16, ring: .3 },
   deathHold: { normal: 1.15, mini: 1.5, boss: 1.9 },
   /* and never less than the creature's own death plus a moment lying still (stage 10: a giant's 1.6 s fall was cut off by
      the 1.15 s hold, so the next one walked in before it lay down) */

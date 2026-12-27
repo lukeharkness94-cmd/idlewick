@@ -18,8 +18,9 @@ const paint = el => {
   if (!el.isConnected) return;
   const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
   const dpr = window.devicePixelRatio || 1, cz = el.currentCSSZoom || Q.zoom || 1, per = dpr * cz; /* screen px per CSS px */
-  const bw = r.width * dpr, bh = r.height * dpr, k = Math.max(1, Math.round(Math.min(bw, bh) / 16)), g = 16 * k;
-  const ox = Math.round(r.left * dpr + (bw - g) / 2) - r.left * dpr, oy = Math.round(r.top * dpr + (bh - g) / 2) - r.top * dpr;
+  /* the box at rest, about its centre: a swinging bell takes up more room, and was painted a size too big (27 Dec 2026) */
+  const bw = (el.offsetWidth ? el.offsetWidth * cz : r.width) * dpr, bh = (el.offsetHeight ? el.offsetHeight * cz : r.height) * dpr, left = (r.left + r.width / 2) * dpr - bw / 2, top = (r.top + r.height / 2) * dpr - bh / 2, k = Math.max(1, Math.round(Math.min(bw, bh) / 16)), g = 16 * k;
+  const ox = Math.round(left + (bw - g) / 2) - left, oy = Math.round(top + (bh - g) / 2) - top;
   const id = (/pxi-([\w-]+)/.exec(el.className) || [])[1], u = id && artUrl(id, k); if (!u) { el.classList.remove('ug-crisp'); return; }
   el.style.setProperty('--ug-img', `url("${u}")`); el.style.setProperty('--ug-s', g / per + 'px');
   el.style.setProperty('--ug-x', ox / per + 'px'); el.style.setProperty('--ug-y', oy / per + 'px');

@@ -322,7 +322,7 @@ const DO = {
     const q = D.QM[a]; if (!q || DQ.questState(q) !== 'new') return;
     DQ.startQuest(a);
     if (DQ.questState(q) !== 'active' && DQ.questState(q) !== 'ready') { UI.render(false); return; }
-    if (DQ.toast) DQ.toast(`Accepted: ${q.name}. It is now under Current.`);
+    DQ.questTaken(a);
     if (!D.QUESTS.some(q => DQ.questState(q) === 'new')) {
       UI.questTab = 'active'; UI.tab.questSelected = a;
       if (UI.view !== 'quests') return DQ.go('quests');
@@ -597,7 +597,7 @@ UI.init = () => {
     const box = $(side === 'you' ? '#sp-you' : '#sp-foe'); if (!box || document.hidden) return;
     if (side === 'foe' && /critical$/i.test(String(text))) { crit = String(text).toLowerCase(); setTimeout(() => { crit = ''; }, 0); return; }
     const said = side === 'foe' && /^\d/.test(String(text)) ? crit : ''; if (said) crit = '';
-    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;const word=!/^[\d+]/.test(el.textContent)&&!/miss/.test(kind||''),host=word&&box.closest('.encounter-arena')||box;if(word)el.classList.add('word');if(said){const w=document.createElement('small');w.textContent=' '+said;el.append(w);}host.appendChild(el);placeSplat(box,el,word);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
+    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+String(kind||'').replace(/\bspell\b/,'cast');/* .spell is a spellbook card's own class, whose dark ink used to win here */el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;const word=!/^[\d+]/.test(el.textContent)&&!/miss/.test(kind||''),host=word&&box.closest('.encounter-arena')||box;if(word)el.classList.add('word');if(said){const w=document.createElement('small');w.textContent=' '+said;el.append(w);}host.appendChild(el);placeSplat(box,el,word);setTimeout(()=>el.remove(),1400);};if(/el-/.test(kind||''))setTimeout(show,Math.max(impact,(UI.spellLand||0)-performance.now()));/* a spell's number waits for its own bolt, never the weapon's blow */else if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
   });
   DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected&&!foe.classList.contains('cm-on'))DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
   THEME(); UI.renderHud(); UI.renderRail(); UI.render(true); DQ.frame.add(UI.frame);

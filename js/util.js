@@ -107,6 +107,8 @@ DQ.keptAsk = () => {};
 DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's picture
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
+DQ.boardOffers = () => 0;             // notice_board.js: warrants pinned up that nobody has taken
+DQ.questTaken = () => {};            // travel.js: a quest just accepted flies up to the quest row
 DQ.gatherBonus = () => {};           // modular_tools.js: a fitted handle's extra log or ore
 DQ.orderTick = () => {};              // orders.js: a lift, a study or a try at a beast, for whoever asked
 DQ.orderFor = () => null;             // orders.js: the note on the board that wants this skill's work
@@ -271,4 +273,28 @@ DQ.frame = {
 };
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => {
   if (hidden()) { if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf); raf = 0; last = 0; } else wake(); });
+})();
+
+/* ---------- saving a file ---------- */
+/* DQ.saveFile(name, data) says what came of it: 'saved', 'no' (the player turned the page's own prompt down), 'wait' (a prompt
+   is already open) or 'blocked'. The hosted page ignores an ordinary download and has a save prompt of its own, which
+   scripts/hosted-page.py hands over as window.idlewickFiles; it is asked for early because the answer can be slow and the
+   prompt wants the player's click (27 Dec 2026) */
+(function () {
+const host = typeof window !== 'undefined' && typeof window.idlewickFiles === 'function' ? window.idlewickFiles : null;
+let saver = null;
+const ask = host ? Promise.resolve().then(() => host()).then(d => (saver = d || null), () => null) : null;
+DQ.saveFile = async (filename, data) => {
+  if (host) {
+    const d = saver || await Promise.race([ask, new Promise(r => setTimeout(r, 8000, null))]);
+    if (!d) return 'blocked';
+    try { await d.save({ filename, data }); return 'saved'; }
+    catch (e) { const c = e && e.code; return c === 'declined' ? 'no' : c === 'rate_limited' ? 'wait' : 'blocked'; }
+  }
+  try {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'text/plain' })), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+    return 'saved';
+  } catch (e) { return 'blocked'; }
+};
 })();

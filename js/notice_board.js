@@ -17,7 +17,9 @@ const counts = () => { const os = orderSkills();
   const orders = Q.ordersReady ? Q.ordersReady() : 0;
   const p = Q.warrantProgress && Q.warrantProgress(), wanted = (p && p.got >= p.w.n ? 1 : 0) + os.filter(ready).length;
   const chall = challenges().filter(m => !beaten(m) && Q.combatLvl() >= m.mini.req).length;
-  return { orders, wanted, chall }; };
+  /* a warrant nobody has taken down yet: something to do, though nothing to hand in */
+  const offer = !p && Q.wantedOpen && Q.wantedOpen() && Q.warrantOffer && Q.warrantOffer() ? 1 : 0;
+  return { orders, wanted, chall, offer }; };
 const TABS = [['orders', 'Orders', 'quest'], ['wanted', 'Wanted', 'attack'], ['challenges', 'Challenges', 'skull']];
 const section = (label, body) => body ? `<section class="nb-sec"><h3 class="nb-label">${label}</h3>${body}</section>` : '';
 /* a bounty: the person asking, what they want beaten with its picture and count, the pay and one button */
@@ -40,7 +42,7 @@ const body = tab => {
     return out || UI.emptyState('board', 'No posters up yet.', 'Warrants come at Combat 5; bounties at Melee, Ranged or Magic 60; a champion after 25 wins against its kind.'); }
   const cs = challenges(); return cs.length ? `<p class="nb-lede">The tough ones on the road to each town’s boss. Each pays its quest once.</p><div class="nb-list">${cs.map(challengeCard).join('')}</div>` : UI.emptyState('board', 'Nobody has asked yet.', 'Challenges appear as you reach new towns.'); };
 UI.V.noticeboard = () => { orderSkills().forEach(sk => Q.depthOrder(sk)); const c = counts(), tab = UI.boardTab, n = { orders: c.orders, wanted: c.wanted, challenges: c.chall };
-  const nav = `<nav class="lr-cats panel shop-cats nb-cats" role="tablist" aria-label="Notice board"><span class="lr-label">Jobs</span>${TABS.map(([k, name, ic]) => `<button class="lr-cat shop-cat ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-do="boardtab" data-a="${k}"><span class="lr-c-name">${ico(ic)}<span>${name}</span></span>${n[k] ? `<small class="lr-c-count">${n[k]} ready</small>` : ''}</button>`).join('')}</nav>`;
+  const nav = `<nav class="lr-cats panel shop-cats nb-cats" role="tablist" aria-label="Notice board"><span class="lr-label">Jobs</span>${TABS.map(([k, name, ic]) => `<button class="lr-cat shop-cat ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-do="boardtab" data-a="${k}"><span class="lr-c-name">${ico(ic)}<span>${name}</span></span>${n[k] ? `<small class="lr-c-count ${k === 'challenges' ? '' : 'todo'}">${n[k]} ready</small>` : k === 'wanted' && c.offer ? `<small class="lr-c-count offer">${c.offer} to take</small>` : ''}</button>`).join('')}</nav>`;
   return `<div class="shop-shell notice-board">${nav}<section class="panel nb-main"><div class="phead"><h2>${TABS.find(t => t[0] === tab)[1]}</h2></div><div class="nb-body">${body(tab)}</div></section></div>`; };
 /* the quiet line other pages keep for a job (owner, 21 Dec 2026: "One quiet progress line"): who, what and how far,
    a click opening its card on the board; handing in, taking and dropping happen only there */
@@ -57,6 +59,7 @@ UI.boardLine = (tab, sk) => { let face = '', txt = '', done = false;
 UI.DO.noticeopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'orders'; Q.go('noticeboard');
   setTimeout(() => { const el = sk ? document.querySelector(`#view :is(.nb-order,.order-note)[data-sk="${sk}"]`) : document.querySelector('#view .wanted-strip'); if (el) { el.scrollIntoView({ block: 'nearest' }); (el.querySelector('.btn:not([disabled])') || el).focus?.({ preventScroll: true }); } }, 0); };
 /* the Quests menu's dot: a board job to hand in now (challenges are fights, never a hand-in) */
+Q.boardOffers = () => counts().offer;
 Q.boardReady = () => { const c = counts(); return c.orders + c.wanted; };
 const now0 = Q.nowCount; if (now0) Q.nowCount = pages => now0(pages) + (pages.includes('noticeboard') ? Q.boardReady() : 0);
 UI.DO.boardtab = a => { if (TABS.some(t => t[0] === a)) { UI.boardTab = a; UI.render(false); } };

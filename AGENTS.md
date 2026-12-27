@@ -292,7 +292,7 @@ dated line to the history file.
   auto-accept or auto-claim. Use existing objective art (unmet creatures silhouetted), progress tracks and counts;
   retain 48px logical height. A finished quest turns the row green, with one pale **View reward** (its words open it too) that opens that quest's own card on the Quests page, picked, in view and focused, and hands nothing in; the gold Claim reward is on the card (owner, 26 Dec 2026; `U.DO.questview`, `tests/everyday-screens.cjs`). The objective to do now is marked (`qt-now`), finished ones fade, and finishing one raises no toast for the quest the row shows (owner, 18 Dec 2026). When a running task meets its objective, work carries on: the Now card adds the met objective and a "Next: <objective>" button that selects the next part without starting it, and the row rings that objective in steel blue until it is picked or met (owner, 20 Dec 2026; `U.nowNudge`, js/quest_tracker.js). Until First Steps is accepted the row reads "First Steps" with Choose your first job, and the idle Now card says "Start with Home's next step" (owner, 20 Dec 2026). Keep icon columns separate from text in compact
   controls, especially spell/food/ability tiles. Compact existing page tabs and shell gaps rather than pushing active controls offscreen.
-  Magic charging uses a labelled progress bar and a cast flash, respecting calm/reduced-motion settings.
+  Magic charging uses a labelled progress bar and a cast flash, respecting calm/reduced-motion settings; it fills at an even pace and is full just as the spell goes. On the stage a spell gathers over the hero's head in its element's own shape, flies and lands a beat after the weapon's blow, and its number is the spell's colour (owner, 27 Dec 2026; `T.spell`, `UI.spellLand`).
   **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): gold starts/commits the current
   decision; blue fill and a restrained inset edge identify selection/configuration; neutral pale outlined controls
   support Queue, source routes and navigation; slate Stop remains in the Start position; red is destructive. One
@@ -664,7 +664,7 @@ dated line to the history file.
   2026: "Big moments get full pop-ups; everyday things get small side toasts; never a notification bar"; js/fx.js
   `DQ.NOTE_TIERS`, `tests/note-tiers.cjs`): every note has exactly one tier, the first row of the table its key matches.
   **Big** is a closed list, one full-screen moment at a time (js/new_moment.js, showing the thing's own drawing), and
-  unlock moments that land together wait at least three minutes after the last one began (`DQ.MOMENT_GAP_MS`; a road
+  unlock moments that land together wait at least three minutes after the last one began (`DQ.MOMENT_GAP_MS`; a new skill, a road
   or a moment you walked to never waits; owner, 19 Dec 2026): a skill
   opens; a system opens (a feature, a Stage 2 system arriving with its level; Task planning, the Trial tower, Housing and
   Workers are toasts, owner 19 Dec 2026); the first time you meet a
@@ -687,7 +687,7 @@ dated line to the history file.
   (`tests/kills-bell.cjs`). **The bell says what is in it** (owner, 26 Dec 2026: "make it more obvious when something goes to the
   notification bell though. I don't want a load of stuff to be missed"; js/bell_tag.js, `tests/bell-tag.cjs`): while anything
   went only to the bell and hasn't been read, it is a gold tag with its icon, the newest thing's picture and "3 new", its tooltip
-  naming the newest four; it swings once as something lands (still under calm) and stays lit, through a reload (`S.bellSeen`),
+  naming the newest four; it swings once as something lands and gives a small shake every eight seconds until it is read (owner, 27 Dec 2026: "subtle, not obtrusive"; still under calm), and stays lit, through a reload (`S.bellSeen`),
   until the bell is opened, which lists the new ones first. On a page under 1800 px it is the bell and the count alone; its place is as wide
   as the tag, so nothing beside it moves. An ordinary level and a stopped task show on the rail, so they don't light it. A new note picks its row in the table. **Corrections sit where they are made** (owner, 18 Dec 2026, Pass 1): a reason
   an action you just pressed cannot go ahead shows beside that control (`.lw-blocked`, js/fx.js, gone on the next click,
@@ -765,7 +765,7 @@ dated line to the history file.
   1.6, boss 2, at most half the round) in which nobody attacks; it comes out of the round, never added to it (owner, 6
   Dec: "Free pauses"), so the next blow lands when it always did and kills an hour are unchanged; the fall plays and the next
   creature walks in, and the stage says "Next creature approaching" in place of "vs" (`DQ.restLeft`). A blow that would
-  land on a creature still dying brings the next one in first (`combat_motion.js` cut-in; `tests/combat-backtoback.cjs`).
+  land on a creature still dying brings the next one in first, a different kind too; if its drawing isn't ready the hero holds still (`combat_motion.js` cut-in; `tests/combat-backtoback.cjs`).
 - **Home**: the live journey, selected goal, real giver and objective progress (`js/hearthside.js`), one clear main
   action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale, the hero at
   three times the room's scale (owner, 29 Nov: "at least 1.5x as tall"; 28 Nov: a six-foot hero stands over the desk and chest), the companion on the rug and
@@ -867,7 +867,7 @@ dated line to the history file.
   new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next at
   level 30: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
   what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
-  numbers and detail go in tooltips. All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Peg's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
+  numbers and detail go in tooltips. An accepted quest raises no toast: its giver's portrait flies to the quest row, which lights steel blue (owner, 27 Dec 2026; `DQ.questTaken`). All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Peg's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
   guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
   automatically" (a trap: "A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.";
   `tests/ui-rules.cjs` R7).
@@ -1248,7 +1248,7 @@ dated line to the history file.
   (travelling first) and never starts it. The rules stay in their own files and every button is the job's own action. Handing
   in, taking, dropping and swapping happen only on the board: a skill page that a note wants work from, a style page's header
   (the line beside the style's seal; owner, 21 Dec 2026: "Drop the tab, line in header") and Where to fight keep one quiet line
-  (face, who, count, what) that opens its card there (`UI.boardLine`). The Quests menu shows its dot when a board job can be
+  (face, who, count, what) that opens its card there (`UI.boardLine`). The gold is followed all the way (owner, 27 Dec 2026): the tab that lit a menu's dot wears a gold count, the job's row a gold "1 ready", and the menu's tooltip says what waits and where; a warrant nobody has taken is a pale blue "1 to take". Track goes to the Combat page as the hunt starts. The Quests menu shows its dot when a board job can be
   handed in (`DQ.boardReady`); the hearth's notice board opens the board. A new job of this kind gets a card here.
 - **Orders: three notes** (owner, 24 Dec 2026: "Three notes", "New people's orders", "Small early orders"; `js/orders.js`, the
   words in `js/orders_data.js`, `tests/orders.cjs`): people ask for things, each in their own words. Somebody starts asking once
@@ -1557,7 +1557,7 @@ dated line to the history file.
   by mouse or Enter, which keeps focus on it; hovering, opening the page or a selection made for you never clears it
   (owner, 18 Dec 2026, desktop polish Pass 1). While the row is out of view one quiet cue marks only the nearest closed
   tab or method list on its page, or its skill's rail row from another page; an open ancestor never carries one
-  (`js/unlock_new.js`). Only things with a row to pick get one (a perk or a piece of gear has none). **A system unlock waits for its page**: on its page the
+  (`js/unlock_new.js`). Only things with a row to pick get one (a perk or a piece of gear has none), and only once the hero can do it: a recipe whose ingredients are still to be found, or a place not reached, waits and is marked the day it opens (owner, 27 Dec 2026). **A new skill's moment plays at once, wherever you are** (owner, 27 Dec 2026: "this should pop up straight away"): over a fight too, with no gap, waiting only for a pop-up already open. **A system inside a skill waits for its page**: on its page the
   full moment plays at once; elsewhere its skill's rail row takes a dot and the moment plays when the player next opens
   that page (`waitForPage` in js/fx.js); a system with no page (task planning) plays at once.
   Keep the bell, settings and away summary. Other major
@@ -1885,4 +1885,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`, and from the 26 Dec review `bell-tag`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`, and from the 26 Dec review `bell-tag`, `clean-edges`. The programme (docs/programme-2026-12-22.md): `save-safety`, `save-file`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`. `ls tests` is the full list.

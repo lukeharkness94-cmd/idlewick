@@ -35,6 +35,11 @@ const targets=(x,r)=>{
  if(r.kind==='tier')return (k==='hunttier'||k==='capturetier')&&a===String(r.id);
  return false;}));
 };
+/* New is only on what the hero can do now (owner, 27 Dec 2026): a recipe whose ingredients nobody has found yet, or a thing in a
+   town not reached, waits, and is marked New the day it opens. Being short of materials is not a lock */
+const can=r=>{if(!r)return true;const c=r.kind==='recipe'&&D.RECIPES[r.id];if(c)return !Q.recipeDiscovery?.(c)&&!Q.recipeGate?.(c)&&(!Q.recipeLvlOk||Q.recipeLvlOk(c));
+ const t=r.kind==='fieldwork'?String(r.id).replace(/^lure:/,''):r.kind==='node'?(D.NODE[r.id]||Object.values(D.NODE).find(n=>n.id===r.id))?.town:null;return !t||!D.TOWN[t]||Q.townUnlocked(t);};
+const shut=e=>e.classList.contains('locked')||e.getAttribute('aria-disabled')==='true'||e.disabled;
 const LABEL='<span class="unlock-new-badge" role="img" aria-label="New">New</span>',CUE='<span class="unlock-new-badge nl-cue" role="img" aria-label="Something new inside"></span>';
 const dot=(e,cue)=>{if(!e||e.querySelector(':scope > .unlock-new-badge, :scope .dk-top > .unlock-new-badge'))return;const at=e.querySelector('.dk-top')||e;const lv=at.querySelector(':scope > b.mono');at.insertAdjacentHTML('beforeend',cue?CUE:LABEL);if(lv)at.appendChild(lv);};
 /* the category tab a recipe sits under (and its type tab), so a new one inside a closed category still shows */
@@ -46,10 +51,11 @@ function paint(){
  const all=Q.newUnlocks();if(!all.length)return;
  const rail=new Set();
  for(const x of all){
+  const r=destination(x);if(!x.system&&!can(r))continue;
   const here=pageOf(x)===U.view||(U.view==='combat'&&['melee','ranged','magic'].includes(pageOf(x)));
-  if(here){const r=destination(x),rows=targets(x,r);
+  if(here){const rows=targets(x,r);
    /* the row is showing: its label is the only mark */
-   if(rows.length){rows.forEach(e=>dot(e));continue;}
+   if(rows.length){rows.filter(e=>!shut(e)).forEach(e=>dot(e));continue;}
    /* hidden under a closed tab or a method's dropdown: the nearest one (the type tab before its category) */
    const up=parents(x,r).filter(e=>e.getAttribute('aria-selected')!=='true'&&!e.classList.contains('on'));if(up.length){dot(up[up.length-1],true);continue;}
    if(parents(x,r).length)continue;}
@@ -63,7 +69,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(
 },true);
 const render=U.render;U.render=(...a)=>{const r=render(...a);paint();return r;};
 for(const f of ['renderDock','renderRail']){const f0=U[f];if(f0)U[f]=(...a)=>{const r=f0(...a);paint();return r;};}
-let queued=false,last='';Q.on('ui',()=>{const key=U.view+JSON.stringify(Q.newUnlocks());if(key===last||queued)return;last=key;queued=true;requestAnimationFrame(()=>{queued=false;paint();});});
+let queued=false,last='';Q.on('ui',()=>{const all=Q.newUnlocks(),key=U.view+JSON.stringify(all.map(x=>[x.key,x.system||can(destination(x))]));if(key===last||queued)return;last=key;queued=true;requestAnimationFrame(()=>{queued=false;paint();});});
 
 /* choosing a method from its dropdown is the explicit selection that clears its dot */
 const dm=U.DO.depthmethod;if(dm)U.DO.depthmethod=(sk,id,...a)=>{const r=dm(sk,id,...a);for(const x of Q.newUnlocks(sk)){const d=destination(x);if(d&&d.kind==='method'&&String(d.id)===String(id))delete store()[P+x.key];}paint();return r;};

@@ -11,7 +11,9 @@ const span = min => !isFinite(min) ? 'all day' : min < 1 ? 'under a minute' : mi
 Q.expeditionSpan = span;
 /* how fast the creature in front of you eats your food: a ten minute dry run with your own gear and an endless pack,
    counting the meals that auto-eat uses (a single fight rarely triggers one, so a per-kill count would say "none") */
-const rateCache = { key: '', who: '', at: 0, res: null }, special = m => !!(m.boss || m.mini || m.champ || m.tower);
+/* one answer kept for each creature and set of choices, the last dozen: creatures take turns in a quick fight, and a
+   forecast each time stopped the picture for half a second (27 Dec 2026) */
+const rates = new Map(), special = m => !!(m.boss || m.mini || m.champ || m.tower);
 const dryRun = monId => {
   const snap = JSON.stringify(S()), act = Q.act, fight = Q.fight, hist = JSON.stringify(Q.hist), awayDone = Q.awayDone, res = { eaten: 0, ms: 0, died: false };
   Q.forecasting = true; const orig = Q.S; /* run on a copy and put the original object back: code that holds the save by reference stays valid */
@@ -28,8 +30,9 @@ Q.expedition = () => {
   const m = Q.combatFocus && Q.combatFocus(); if (!m || m.town !== S().town || Q.forecasting) return null;
   /* a choice (creature, gear, food, spell, how you fight) is worked out again at once; levels creeping up in a fight wait their turn */
   const s = S(), have = meals(), who = JSON.stringify([m.id, s.equip, s.ammo && s.ammo.id, Q.foods ? Q.foods() : [], s.abilities, s.style, s.spell, s.defPace, s.settings, s.town]), key = who + JSON.stringify([Q.combatLvl(), Q.maxHp()]);
-  let r = rateCache.res;
-  if (rateCache.key !== key && (rateCache.who !== who || Date.now() - rateCache.at > 2500 || !r)) { rateCache.key = key; rateCache.who = who; rateCache.at = Date.now(); try { r = rateCache.res = dryRun(m.id); } catch (e) { r = rateCache.res = null; } }
+  let c = rates.get(who);
+  if (!c || c.key !== key && Date.now() - c.at > 2500) { c = { key, at: Date.now(), res: null }; try { c.res = dryRun(m.id); } catch (e) {} rates.delete(who); rates.set(who, c); if (rates.size > 12) rates.delete(rates.keys().next().value); }
+  const r = c.res;
   if (!r || r.blocked || !r.ms) return { m, have, unknown: true };
   const perMin = r.eaten / (r.ms / 60000);
   return { m, have, perMin, minutes: perMin > .01 ? have / perMin : Infinity, died: r.died };

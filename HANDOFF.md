@@ -109,6 +109,16 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 ## Recent sessions
 
+### 27 Dec 2026: the owner's own play notes
+
+- Fixed: Save to file on the hosted page (`DQ.saveFile`, `scripts/hosted-page.py` builds that page), the Quests corners, the bell's
+  size (and a small shake), Give outside its circle on Safari (not checked in Safari), Your fighter flashing open, the hero striking
+  at a creature that isn't there, and the spell's cast, charge bar and number colour.
+- Changed: an accepted quest flies to the quest row with no toast; New waits until a thing can be done; a new skill's moment plays at
+  once; the Notice board's gold is marked on the tab and the job, an untaken warrant says "1 to take", and Track goes to Combat.
+- The food forecast (js/expedition.js) now keeps an answer for each creature. It used to run again at every change of creature, about
+  0.4 s here. Tests: `save-file`, `clean-edges`, and new parts of `combat-backtoback`, `new-moment` and `notice-board`.
+
 Full text of each is in `docs/handoff-archive.md` under the same date.
 
 - 26 Dec (review stage 3: fish and motion). All 29 fish in the water are drawn at their true length beside the hero, facing the hook

@@ -53,12 +53,12 @@ const importSave0 = DQ.importSave;
 DQ.importSave = text => { DQ.backup('before import'); return importSave0(text); };
 let bkAcc = 0;
 DQ.on('ui', () => { if (!DQ.started || ++bkAcc % 300) return; const L = readBk(); if (!L.length || Date.now() - L[0].t > 20 * 60000) DQ.backup('auto'); });
-DQ.downloadSave = () => {
+DQ.downloadSave = async () => {
   const text = DQ.exportSave(), d = new Date(), name = `idlewick-${(S().name || 'hero').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-hero${DQ.advLvl()}-${d.toISOString().slice(0, 10)}.txt`;
-  try {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
-  } catch (e) { return DQ.toast('Could not make a file here. Use Copy as text instead.', true); }
+  const how = await DQ.saveFile(name, text);
+  if (how === 'no') return DQ.toast('Nothing was saved to a file.');
+  if (how === 'wait') return DQ.toast('Answer the save box that is already open, or try again in a minute.', true);
+  if (how !== 'saved') return DQ.toast('This page can’t save files. Use Copy as text instead.', true);
   S().exportedAt = Date.now(); DQ.save(); DQ.toast('Saved to file'); UI.render(false);
 };
 document.addEventListener('change', e => {

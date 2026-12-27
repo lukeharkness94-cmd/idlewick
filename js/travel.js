@@ -133,6 +133,19 @@ const fly = o => { if (travel.off.flights) return null;
 };
 travel.fly = fly;
 
+/* ---------- a quest accepted (owner, 27 Dec 2026: no "Accepted" toast) ---------- */
+/* its giver's portrait flies from the quest's card, or the button that took it, to the quest row under the menu, which now
+   shows that quest, and the row lights steel blue for a moment; without motion the row lights and nothing flies */
+let lit = 0;
+const lightRow = () => { const row = q1('#quest-strip'); if (!row) return; row.classList.remove('qt-taken'); void row.offsetWidth; row.classList.add('qt-taken'); clearTimeout(lit); lit = setTimeout(() => row.classList.remove('qt-taken'), ms(T.taken)); };
+DQ.questTaken = id => { const q = D.QM[id], g = gate(); if (!q || g === 'drop') return;
+  const face = [q1(`#q-${esc(id)} .portrait, #q-${esc(id)} img[data-folk]`), q1(`#view .qrow[data-a="${esc(id)}"] .qr-face`)].find(shown), from = face ? box(face.getBoundingClientRect()) : pressRect();
+  const t = document.createElement('template'); t.innerHTML = DQ.folkPortrait ? DQ.folkPortrait(q.giver, 40) : ''; const src = t.content.querySelector('img')?.getAttribute('src');
+  /* the page redraws first, then the portrait leaves from where it was */
+  requestAnimationFrame(() => { const to = [q1('#quest-strip .qt-emblem'), q1('#quest-strip')].find(shown); let f = null;
+    if (g === 'show' && src && from && to) { const lg = (DQ.pixelArt?.logicalOf && DQ.pixelArt.logicalOf(src)) || pngSize(src) || [32, 32], k = R.scaleFor(lg[0], 48); f = fly({ from, to, art: { src, w: lg[0] * k, h: lg[1] * k }, dur: T.flight.quest, kind: 'quest', id, onLand: lightRow }); }
+    if (!f) lightRow(); }); };
+
 /* ---------- the material sound lands with the arrival ---------- */
 let held = null;
 const sound0 = DQ.itemSound;

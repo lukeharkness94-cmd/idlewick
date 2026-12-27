@@ -339,15 +339,18 @@ const arrive = () => { if (waitHero !== DQ.S || !waiting.length || !DQ.ui) retur
   for (const w of waiting.slice()) if (onSkill(w.page)) { waiting.splice(waiting.indexOf(w), 1); ackShown(w.o); showUnlock({ ...w.o, localUnlock: true }); } };
 DQ.waitingUnlocks = () => waitHero === DQ.S ? waiting.map(w => w.o.key) : [];
 addEventListener('load', () => { const r0 = DQ.ui && DQ.ui.render; if (!r0) return; DQ.ui.render = (...a) => { const r = r0(...a); setTimeout(arrive, 0); return r; }; });
+/* a new skill never waits (owner, 27 Dec 2026: "this should pop up straight away"): not for its page, not for the gap, not for
+   the fight on screen; only for a pop-up already open */
+const newSkill = o => /^unlock:/.test(o.key || '');
 const unlockBlocked = o => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
-  || (!o.localUnlock && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
+  || (!o.localUnlock && !newSkill(o) && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
 /* moments that land together are spaced out (owner, 19 Dec 2026, polish sweep): an unlock moment waits until
    DQ.MOMENT_GAP_MS after the last one began. A road (a boss beaten, a grand opening) and a moment you walked to (its
    page) never wait; they still count as the last moment. Automated browsers use no gap unless
    localStorage['idlewick.momentGap'] = '1'. */
 DQ.MOMENT_GAP_MS = 180000;
 const gapMs = () => navigator.webdriver && localStorage.getItem('idlewick.momentGap') !== '1' ? 0 : DQ.MOMENT_GAP_MS;
-const noGap = o => !!o.localUnlock || /^(boss:|grand:)/.test(o.key || '');
+const noGap = o => !!o.localUnlock || newSkill(o) || /^(boss:|grand:)/.test(o.key || '');
 let lastMoment = -Infinity;
 DQ.momentWait = () => Math.max(0, lastMoment + gapMs() - performance.now());
 const pumpUnlocks = () => {
@@ -431,7 +434,7 @@ const notify = o => {
       const page = unlockPage(o);
       /* a system opened while you are elsewhere waits for you (owner, 18 Dec 2026): a dot on its rail row, and the moment
          plays when you next open its page */
-      if (page && !onSkill(page)) { markSilent(o, true); waitForPage(o, page); }
+      if (page && !onSkill(page) && !newSkill(o)) { markSilent(o, true); waitForPage(o, page); }
       else { ackShown(o); showUnlock({ ...o, localUnlock: !!page }); }
     } else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;

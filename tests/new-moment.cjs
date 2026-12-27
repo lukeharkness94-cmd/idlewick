@@ -23,16 +23,15 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
         dice: [a(), a(), a()].join() === [c(), c(), c()].join(), name: U.nameOf({ title: 'Mining unlocked!' }), kinds: [U.kindOf({ key: 'unlock:mining' }), U.kindOf({ key: 'feature:guide-first' }), U.kindOf({ key: 'plan' })] }; });
     assert.ok(pure.order, 'the steps come in order'); assert.ok(pure.dice, 'seeded dice repeat');
     assert.equal(pure.name, 'Mining'); assert.deepEqual(pure.kinds, ['skill', 'guide', 'feature']);
-    /* An unlock met off its page waits for that page and plays when the player opens it (owner, 18 Dec 2026). */
-    await p.evaluate(() => { DQ.go('overview'); DQ.notify({ kind:'unlock', key:'unlock:mining', title:'Mining unlocked' }); });
-    await p.waitForTimeout(600);
-    assert.equal(await p.locator('.unlock-moment').count(), 0, 'no moment over another page');
-    assert.equal(await p.locator('#notes .skill-arrival').count(), 0, 'no side card');
-    assert.ok(await p.evaluate(() => DQ.waitingUnlocks().includes('unlock:mining')), 'it waits for Mining');
-    await p.evaluate(() => DQ.go('mining'));
-    await p.waitForSelector('.unlock-moment');
-    assert.ok(!(await p.evaluate(() => DQ.waitingUnlocks().includes('unlock:mining'))), 'played on arrival');
-    await p.evaluate(() => { DQ.closeUnlockMoment(); for(let i=0;i<8;i++) DQ.closeModal(); });
+    /* a new skill plays at once, over whatever page you are on (owner, 27 Dec 2026); a system inside a skill still waits for its page (18 Dec 2026) */
+    await p.evaluate(() => { DQ.go('overview'); DQ.notify({ kind:'unlock', skill:'crafting', key:'sysopen:crafting:pattern', title:'Patterns' }); });
+    await p.waitForTimeout(500);
+    assert.equal(await p.locator('.unlock-moment').count(), 0, 'a system waits for its page');
+    await p.evaluate(() => DQ.notify({ kind:'unlock', key:'unlock:mining', title:'Mining unlocked' }));
+    await p.waitForSelector('.unlock-moment', { timeout: 1500 });
+    assert.equal(await p.evaluate(() => DQ.ui.view), 'overview', 'a new skill plays without going to its page');
+    assert.ok(!(await p.evaluate(() => DQ.waitingUnlocks().includes('unlock:mining'))), 'nothing left waiting for it');
+    await p.evaluate(() => { DQ.closeUnlockMoment(); DQ.go('mining'); for(let i=0;i<8;i++) DQ.closeModal(); });
     await p.waitForFunction(() => !document.querySelector('.unlock-moment'));
     /* 2 the moment and its queue */
     await p.evaluate(() => { window.__rnd = 0; const r = Math.random; Math.random = (...a) => { if (/new_moment\.js/.test(new Error().stack || '')) window.__rnd++; return r(...a); }; });

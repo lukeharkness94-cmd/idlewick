@@ -139,7 +139,7 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
   const wt = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : w.id === 'greenwood_blade' ? 'axe' : 'sword';
   return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: !TWO_HANDS.has(move) && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
     bowLen: w && /long|yew|magic/.test(w.id) ? 30 : 24, orb: w && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff' }; };
-const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
+const SPELL_COL = { fire: '#ff8a52', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
 /* One pixel size (owner, 5 Dec 2026): the hero is the one hand-drawn 72 x 96 figure (js/pixel_hero_fine.js), so the
@@ -439,7 +439,19 @@ const burst = (x, y, cols, n, o = {}) => { if (calm() || quiet()) return; const 
 /* a projectile needs a creature on the stage to land on: none while its drawing is still being made (a cold first draw), it
    is walking in or it has fallen. Display only: the engine's blow and number are unchanged. */
 const foeThere = () => { const f = F.foe; return !!(f && f.el && f.el.classList.contains('cm-ready')) && !['dead', 'approach'].includes(f.cur.state); };
-const shoot = (kind, from, to, t0, t1, col, atFoe = true) => { if (calm() || quiet() || (atFoe && !foeThere())) return; fx.shots.push({ kind, from, to, t0, t1, col }); fx.live = true; wake(); };
+const shoot = (kind, from, to, t0, t1, col, atFoe = true, o) => { if (calm() || quiet() || (atFoe && !foeThere())) return; fx.shots.push({ kind, from, to, t0, t1, col, ...o }); fx.live = true; wake(); };
+/* each element's own shape, drawn by hand: a flame, a splinter of ice, a forked spark and an aether star (w white, l light, c its colour, d dark) */
+const ORB = {
+  fire:   ['...c.....', '..cc..c..', '.dcc.cc..', '.dclccc.c', 'ddcllccc.', 'dcllwlccc', 'dcllwwlcd', '.dcllllcd', '..ddcccd.'],
+  frost:  ['......l..', '..c..ll..', '..cc.lc..', 'd.clllc..', '.dclwllcc', '..cllwwll', '.ccclllc.', 'dc..dcd..', '....d....'],
+  storm:  ['.....ll..', '....lwc..', '...lwc...', '..lwwlll.', '.ddclwwc.', '....lwc..', '...lwc.d.', '..lwd....', '..lc.....'],
+  aether: ['....l....', 'd...l...c', '.c.clc.d.', '...lwl...', 'llclwwlll', '..clwlc..', '.d.clc.c.', 'c...l...d', '....c....']
+};
+const ORB_DARK = { fire: '#b8402a', frost: '#4f8fb0', storm: '#7a62c8', aether: '#9a4fc0' };
+const drawOrb = (x, X, Y, el, size) => { const m = ORB[el] || ORB.aether, col = SPELL_COL[el] || '#c3ace7', from = Math.round(4 * (1 - size)), X0 = Math.round(X) - 4, Y0 = Math.round(Y) - 4;
+  for (let j = from; j < 9 - from; j++) for (let i = from; i < 9 - from; i++) { const c = m[j][i]; if (c === '.') continue; x.fillStyle = c === 'w' ? '#ffffff' : c === 'l' ? '#fff3d8' : c === 'd' ? ORB_DARK[el] || '#7a62c8' : col; x.fillRect(X0 + i, Y0 + j, 1, 1); } };
+/* it gathers: motes draw in from all round while the shape grows */
+const drawGather = (x, X, Y, k, s) => { x.fillStyle = s.col; for (let i = 0; i < 10; i++) { const a = i * 2.4 + 1, p = (k * 1.6 + (i % 5) / 5) % 1, r = 11 * (1 - p); x.globalAlpha = Math.min(1, .3 + p) * Math.min(1, k * 4); x.fillRect(Math.round(X + Math.cos(a) * r), Math.round(Y + Math.sin(a) * r), i % 3 ? 1 : 2, i % 3 ? 1 : 2); } x.globalAlpha = 1; if (k > .12) drawOrb(x, X, Y, s.el, Math.min(1, .25 + k)); };
 const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearRect(0, 0, fx.w, fx.h); let any = false;
   for (const p of fx.parts) { const t = (now - p.t0) / 1000; if (t < 0) { any = true; continue; } if (t > p.life) continue; any = true;
     const k = t / p.life, X = p.x + p.vx * t, Y = p.y + p.vy * t + .5 * p.g * t * t; x.globalAlpha = k > .6 ? 1 - (k - .6) / .4 : 1; x.fillStyle = p.col;
@@ -455,6 +467,9 @@ const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearR
     else if (s.kind === 'quarrel') { /* a crossbow bolt: short, flat and fast, a square head and two vanes */
       const ang = Math.atan2(fy1 - fy0, fx1 - fx0), c = Math.cos(ang), sn = Math.sin(ang);
       for (let i = -4; i <= 1; i++) { x.fillStyle = i >= 0 ? '#c7d2cd' : i <= -3 ? '#d8d0c0' : '#8a6040'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
+    else if (s.kind === 'gather') drawGather(x, fx0, fy0, k, s);
+    else if (s.kind === 'ring') { const n = 20, r = (2 + 9 * (1 - (1 - k) * (1 - k))) * (s.big ? 1.35 : 1); x.globalAlpha = 1 - k; x.fillStyle = s.col; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; x.fillRect(Math.round(fx0 + Math.cos(a) * r), Math.round(fy0 + Math.sin(a) * r), k < .5 ? 2 : 1, k < .5 ? 2 : 1); } }
+    else if (s.kind === 'spell') { const dx = fx1 - fx0, dy = fy1 - fy0, n = Math.hypot(dx, dy) || 1; x.fillStyle = s.col; for (let i = 9; i >= 1; i--) { if (i * 1.8 > k * n) continue; const w = i < 4 ? 3 : i < 7 ? 2 : 1; x.globalAlpha = .85 - i * .08; x.fillRect(Math.round(X - dx / n * i * 1.8 - w / 2), Math.round(Y - dy / n * i * 1.8 - w / 2 + (i % 2 ? 1 : 0)), w, w); } x.globalAlpha = 1; drawOrb(x, X, Y, s.el, 1); }
     else if (s.kind === 'stone') { x.fillStyle = '#8a8274'; x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 2, 2); }
     else { /* a bolt: a bright core in the spell's colour with a short tail */
       const dx = fx1 - fx0, dy = fy1 - fy0, n = Math.hypot(dx, dy) || 1; x.fillStyle = s.col; for (let i = 1; i <= 4; i++) { x.globalAlpha = 1 - i * .2; x.fillRect(Math.round(X - dx / n * i * 1.6) - (i < 3 ? 1 : 0), Math.round(Y - dy / n * i * 1.6) - (i < 3 ? 1 : 0), i < 3 ? 2 : 1, i < 3 ? 2 : 1); }
@@ -481,6 +496,8 @@ const heroCtx = () => { const st = (Q.pstats && Q.pstats().style) || 'melee', st
 M.lastHeroImpact = 0; M.foeImpactAt = 0; M.heroBusyUntil = 0;
 // Finish an interrupted entrance before a strike or projectile can target it.
 const arrive = (f, now) => {
+  /* no fade-in left half done either */
+  document.getElementById('av-foe')?.getAnimations().forEach(a => { if (a.effect?.getTiming().iterations === 1) a.finish(); });
   if (!f.ready || !f.el || calm()) return;
   if (f.cur.state === 'approach') begin(f, 'idle', now, { blend: 0 });
   if (LOCKED.has(f.cur.state)) return;
@@ -496,6 +513,14 @@ const heroAttack = (p, t0, w) => {
      the hero shooting at an empty spot and the next creature appearing already dying). Timing and outcomes unchanged. */
   /* 7 Dec 2026 (owner: "the weapon animation ... fires before there's even a creature there"): the creature is in place
      before the shot leaves the weapon (or the blade lands), its walk quickened (up to 3.5x) when there is too little time */
+  /* 27 Dec 2026 (owner: "my character still tries to attack when a creature doesn't appear"): the fight has moved on to a
+     different creature while the last one's body still holds the stage, so the new one is brought on now; if its drawing
+     isn't ready the hero holds still and only the number shows */
+  if (Q.fight && !calm() && (!f.el || f.id !== Q.fight.id)) {
+    UI.deathHold = 0; f.queue.length = 0; if (UI.updateEncounter) UI.updateEncounter(true); bindAll();
+    if (f.el && f.id === Q.fight.id && f.ready) { f.deadUntil = t0; begin(f, 'approach', t0, { revive: true, blend: 0, k: 3.5, from: 12 }); M.stats.brought = (M.stats.brought || 0) + 1; }
+  }
+  if (Q.fight && !calm() && (!f.el || !f.ready || f.id !== Q.fight.id)) { M.stats.held = (M.stats.held || 0) + 1; return; }
   const arriveBy = SHOT.has(mv) ? t0 + H.release * 1000 - 40 : imp - 120;
   if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
     // A quick rematch gets a short entrance from nearby, never the prior corpse.
@@ -544,7 +569,7 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
   const ctx = heroCtx(), p = CM.plan(side, text, kind, delay, ctx), t0 = pnow(); if (!p) return;
   if (p.who === 'hero' && p.act === 'attack') { const wt = W8() && Q.weight.hitOf(side, text, kind); heroAttack(p, t0, wt ? CM.hitWeight(wt.tier) : 1); }
   else if (p.who === 'foe' && p.act === 'attack') foeAttack(p, t0);
-  else if (p.who === 'foe' && p.act === 'flinch') { const w = t0 + p.at * 1000; schedule(F.foe, 'flinch', Math.max(w, M.lastHeroImpact), { w: .6 }); }
+  else if (p.who === 'foe' && p.act === 'flinch') { const w = t0 + p.at * 1000; schedule(F.foe, 'flinch', Math.max(w, M.lastHeroImpact, /el-/.test(kind) ? UI.spellLand || 0 : 0), { w: .6 }); }
   else if (p.who === 'hero' && p.act === 'sparkle') later(t0 + p.at * 1000, () => { const c = heroPoint(13, 14); if (c) burst(...toFx(c[0], c[1]), ['#7cf08c', '#e8ffe0', '#b8f0a0'], 7, { speed: 14, dir: -Math.PI / 2, spread: 2.8, g: -30, life: .8, rise: 1 }); });
   else if (p.who === 'hero' && p.act === 'block') schedule(F.hero, 'block', t0 + p.at * 1000);
 });
@@ -553,19 +578,23 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
    shows, and a label names the spell and how it landed. Display only: the engine has already settled the cast. */
 Q.on('spellcast', e => { if (!e || UI.view !== 'combat' || document.hidden) return; const col = SPELL_COL[e.el] || '#c3ace7';
   const label = () => { const el = document.getElementById('av-foe'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">${Q.esc(e.name)}${e.lasts ? ', lingering' : e.dmg ? e.weak ? ', weak spot' : e.resist ? ', resisted' : '' : ' missed'}</span>`, col); };
-  if (!live() || !ensure()) { setTimeout(label, 260); return; }
-  /* how it's cast (js/spell_shapes.js): a heavy one is a fatter bolt, a twin's second follows the first, a lingering one always lands and smoulders */
-  const hit = !!e.dmg || !!e.lasts, now0 = pnow(), late = e.shape === 'twin' && now0 - (M.twinAt || -1e9) < 60 ? 150 : 0, t0 = now0 + late, land = t0 + 260; if (e.shape === 'twin') M.twinAt = late ? -1e9 : now0;
-  const a = heroPoint(12, 36), b = foeChest(); if (a) burst(...toFx(a[0], a[1]), [col, '#ffffff'], e.shape === 'heavy' ? 12 : 5, { speed: 12, spread: 6.2, g: 0, life: .3 });
-  if (a && b && fx.cv) for (const o of e.shape === 'heavy' ? [-3, 0, 3] : [0]) shoot('bolt', toFx(a[0], a[1] + o), toFx(b[0] + (hit ? 0 : -14), b[1] + o + (hit ? 0 : -10)), t0, land, col);
-  later(land, () => { const c = foeChest(); if (hit && c) burst(...toFx(c[0], c[1]), [col, '#ffffff'], e.shape === 'heavy' ? 16 : 7, e.lasts ? { speed: 10, dir: -Math.PI / 2, spread: 2.2, g: -24, life: 1.1, rise: 1 } : { speed: 44, dir: Math.PI * .15, spread: 2.4 });
+  if (!live() || !ensure()) { setTimeout(label, 680); return; }
+  /* how it's cast (js/spell_shapes.js): a heavy one bursts wider, a twin's second follows the first, a lingering one always lands and smoulders */
+  const S = T.spell, hit = !!e.dmg || !!e.lasts, now0 = pnow(), heavy = e.shape === 'heavy', late = e.shape === 'twin' && now0 - (M.twinAt || -1e9) < 60 ? S.twin * 1000 : 0; if (e.shape === 'twin') M.twinAt = late ? -1e9 : now0;
+  /* it lands a beat after the weapon's blow, so the two read as two */
+  const blow = M.lastHeroImpact > now0 ? M.lastHeroImpact + S.after * 1000 : 0, land = Math.max(now0 + (S.gather + S.fly) * 1000, blow) + late, go = land - S.fly * 1000; UI.spellLand = land;
+  const head = heroPoint(8, -7), from = head && toFx(head[0], head[1]);
+  if (from && fx.cv) { shoot('gather', from, from, go - S.gather * 1000, go, col, true, { el: e.el });
+    later(go, () => { const b = foeChest(); if (!b) return; shoot('spell', from, toFx(b[0] + (hit ? 0 : -14), b[1] + (hit ? 0 : -10)), go, land, col, true, { el: e.el }); burst(from[0], from[1], [col, '#ffffff'], 5, { speed: 16, spread: 6.2, g: 0, life: .25 }); }); }
+  later(land, () => { const c = foeChest(); if (hit && c) { const at = toFx(c[0], c[1]); shoot('ring', at, at, land, land + S.ring * 1000, col, false, { big: heavy });
+    burst(at[0], at[1], [col, '#ffffff', col], heavy ? 24 : 15, e.lasts ? { speed: 12, dir: -Math.PI / 2, spread: 2.6, g: -24, life: 1.1, rise: 1 } : { speed: 58, spread: 6.2, g: 70, life: .5, size: 1 }); }
     label(); });
 });
 Q.on('spelldry', e => { if (UI.view !== 'combat' || document.hidden) return; const el = document.getElementById('av-you'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">Out of runes</span>`, '#e8d8c0'); });
 /* the killing blow: the creature dies when it visibly lands; the stage holds the next creature back while it does */
 Q.on('slain', () => {
   if (!live() || !ensure() || !F.foe.el) return;
-  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact, UI.impactUntil || 0), tm = f.times || CM.timesOf(f.arch, f.tier);
+  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact, UI.impactUntil || 0, UI.spellLand || 0), tm = f.times || CM.timesOf(f.arch, f.tier);
   f.queue = f.queue.filter(q => q.at < when - 1); schedule(f, 'death', when, { revive: true, blend: 0 });
   f.deadUntil = when + CM.holdFor(f.tier, tm) * 1000; f.diedAt = when;
   UI.deathHold = Math.max(UI.deathHold || 0, f.deadUntil);
@@ -582,7 +611,7 @@ let wasFighting = false;
 Q.on('act', () => { const fighting = !!(Q.act && Q.act.kind === 'fight');
   if (fighting && !wasFighting && live()) { M.comeIn = true; setTimeout(() => { M.comeIn = false; }, 400); requestAnimationFrame(() => { if (!ensure()) return; if (!calm()) begin(F.hero, 'approach', pnow(), { from: 22, blend: 0 }); if (F.foe.el && !(Q.fight && Q.fight.tracking > 0) && !calm()) begin(F.foe, 'approach', pnow(), { revive: true, blend: 0 }); wake(); }); }
   wasFighting = fighting; if (fighting) wake(); });
-Q.on('encounter', () => { M.comeIn = true; setTimeout(() => { M.comeIn = false; }, Math.max(1500, (UI.deathHold || 0) - pnow() + 600)); wake(); });
+Q.on('encounter', next => { if (next && next.id && live()) loadSrc(foeUrl(next.id)); /* its drawing is ready before it is needed */ M.comeIn = true; setTimeout(() => { M.comeIn = false; }, Math.max(1500, (UI.deathHold || 0) - pnow() + 600)); wake(); });
 /* eating: the food goes to the mouth after the creature's blow has landed; the bite is heard as it is taken */
 const eat0 = Q.eat;
 Q.eat = (id, auto) => {

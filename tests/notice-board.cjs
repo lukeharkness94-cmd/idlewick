@@ -44,6 +44,14 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     assert.ok(w.strip && w.bounties, 'the Wanted tab holds the warrant and the bounties: ' + JSON.stringify(w));
     assert.ok(w.styleLine && !w.styleBtn, 'the Melee header keeps a line beside its seal, with no Bounties tab: ' + JSON.stringify(w));
 
+    /* 4a (owner, 27 Dec 2026): the tab and the job say what waits, and Track goes to the fight */
+    const mk = await p.evaluate(() => { const Q = DQ, look = () => { Q.go('noticeboard'); Q.ui.render(true); Q.ui.upd(); const t = document.querySelector('.stab[data-a="noticeboard"] .notice-badge'), n = [...document.querySelectorAll('.nb-cats .lr-cat')].map(x => x.querySelector('.lr-c-count')?.className.replace('lr-c-count', '').trim() + ':' + (x.querySelector('.lr-c-count')?.textContent || '')); return { n: t.hidden ? 0 : +t.textContent, gold: t.classList.contains('todo'), wanted: n[1], orders: n[0], tip: document.querySelector('.tnav[data-a="quests"]').dataset.tip || '' }; }; const r = {};
+      r.offer = look(); const o = Q.orderSlots().find(x => x.key); Q.give(o.key, o.n); r.ready = look(); Q.take(o.key, o.n);
+      Q.ui.boardTab = 'wanted'; Q.S.town = Q.warrantOffer().town; Q.takeWarrant ? Q.takeWarrant(Q.warrantOffer().id) : Q.ui.DO.wantedtake(Q.warrantOffer().id); Q.openingCombatNeed = () => null; Q.S.inv.shrimp = 50; Q.go('noticeboard'); Q.ui.render(true); const t = document.querySelector('.wanted-strip [data-do="hunttrack"]'); r.track = !!t; t && t.click(); r.view = Q.ui.view; r.act = Q.act && [Q.act.kind, !!Q.act.track]; Q.stopAct(true); return r; });
+    assert.ok(mk.offer.n >= 1 && !mk.offer.gold && mk.offer.wanted === 'offer:1 to take', 'a warrant to take is marked: ' + JSON.stringify(mk.offer));
+    assert.ok(mk.ready.gold && /^todo:\d ready/.test(mk.ready.orders) && /Notice board/.test(mk.ready.tip), 'an order ready is gold on the tab, the job and in the tooltip: ' + JSON.stringify(mk.ready));
+    assert.deepEqual([mk.track, mk.view, mk.act], [true, 'combat', ['fight', true]], 'Track starts the hunt and goes to it');
+
     /* 4b: a champion on the Wanted tab (22 Dec 2026: the area table is keyed by town, and the tab could not be drawn) */
     const ch = await p.evaluate(() => { const m = DQ.data.MONLIST.find(x => x.champ && x.town === 'willowbrook'); DQ.S.beast.kills[m.base] = 40; DQ.ui.boardTab = 'wanted'; DQ.go('noticeboard'); DQ.ui.render(true);
       const card = document.querySelector(`#view .nb-champ [data-a="${m.id}"]`)?.closest('.nb-champ'), area = Object.values(DQ.data.AREAS).flat().find(a => a.id === m.champ.area);

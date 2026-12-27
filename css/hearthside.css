@@ -5168,6 +5168,12 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
   #view .combat-d .encounter-arena .splat.poison{color:#b8e04a}
   #view .combat-d .encounter-arena .splat.weak{color:#ffb03a}
   #view .combat-d .encounter-arena .splat.power{color:#ff8a2a;font-size:calc(7px * var(--k) + 6px)!important}
+  /* a spell's number is the spell's own colour, and larger (owner, 27 Dec 2026) */
+  #view .combat-d .encounter-arena .splat.hit:is(.el-fire,.el-frost,.el-storm,.el-aether){font-size:calc(6px * var(--k) + 10px)!important}
+  #view .combat-d .encounter-arena .splat.hit.el-fire{color:#ff8a52}
+  #view .combat-d .encounter-arena .splat.hit.el-frost{color:#9fdcec}
+  #view .combat-d .encounter-arena .splat.hit.el-storm{color:#c8b8ff}
+  #view .combat-d .encounter-arena .splat.hit.el-aether{color:#e2a8ff}
   #view .combat-d .encounter-arena .splat small{font:inherit;font-size:.55em;color:inherit}
   #view .combat-d .encounter-arena .splat.word{font-size:var(--fs-h3)!important;animation-name:splatWord}
   @keyframes splatWord{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
@@ -6333,11 +6339,14 @@ html.short.lw-1600 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):no
 /* laptops: the journal slides out over the stage from "Your fighter" */
 #view .combat-x.cwj.cwj-slide{grid-template-columns:minmax(0,1fr)!important}
 #view .combat-x.cwj.cwj-slide>.combat-live{grid-column:1/-1!important}
-#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:352px;z-index:30;padding:12px;border-radius:var(--r-panel);background:linear-gradient(var(--panel),var(--panel)),#4b331e;box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate var(--t-base) var(--ease-glide),visibility 0s linear .22s}
+#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:352px;z-index:30;padding:12px;border-radius:var(--r-panel);background:linear-gradient(var(--panel),var(--panel)),#4b331e;box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden}
+/* it slides only when you open or close it (js/combat_journal.js slide): a redrawn fight makes it anew, and it used to play its way out (27 Dec 2026) */
+#view .combat-x.cwj.cwj-slide.cwj-moving>.combat-targets{transition:translate var(--t-base) var(--ease-glide),visibility 0s linear .22s}
 /* none, not 0 0: a translate of any size makes the drawer the box its fixed dropdown lists are placed in and clipped by */
-#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:none;visibility:visible;transition:translate var(--t-base) var(--ease-glide),visibility 0s var(--ease-settle)}
+#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:none;visibility:visible}
+#view .combat-x.cwj.cwj-slide.cwj-open.cwj-moving>.combat-targets{transition:translate var(--t-base) var(--ease-glide),visibility 0s var(--ease-settle)}
 #view .combat-x.cwj.cwj-slide .cwj-close{display:inline-flex}
-html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
+html.calm #view .combat-x.cwj.cwj-slide.cwj-moving>.combat-targets{transition:none}
 /* under the stage: the next fight, abilities, food */
 #view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important}
 #view .combat-x.cwj .combat-hud>.combat-abils{margin:0;padding:10px 12px;min-width:0}

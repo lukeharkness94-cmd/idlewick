@@ -115,7 +115,9 @@ UI.DO.hunttrack = (id, area) => {
   const a = area ? DQ.combatAreas(S().town).find(a => a.id === area && a.monsters.some(m => m.id === id)) : DQ.areaForMonster?.(id);
   if (!a || a.town !== S().town) return;
   if (!DQ.startHunt(a.id, id, false)) return;
-  DQ.act.track = true; S().act.track = true; if (DQ.fight) DQ.fight.tracking = DQ.trackRounds(); DQ.save(); UI.render(false);
+  DQ.act.track = true; S().act.track = true; if (DQ.fight) DQ.fight.tracking = DQ.trackRounds(); DQ.save();
+  /* from the Notice board, say, you go and watch the hunt begin (owner, 27 Dec 2026) */
+  if (UI.view !== 'combat') DQ.go('combat'); else UI.render(false);
 };
 /* Where everything sits (owner, 22 Nov 2026: "it should really feel logical"):
    left column, YOUR FIGHTER: what you wear, how you fight (weapon, art, training focus) and your abilities;

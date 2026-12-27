@@ -129,12 +129,26 @@ const place = () => { if (UI.view !== 'combat') return; const box = document.que
   const html = (art ? `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>` : '') + (sl ? `<button type="button" class="ab-tile on cx-art cx-spell ${sl.on ? '' : 'idle'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<b>${esc(sl.name)}</b><small>${esc(sl.small)}</small>${sl.on && !sl.dry ? '<span class="cx-charge" role="progressbar" aria-label="Magic charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-spellcharge></i><span class="cx-charge-label">Charging 0%</span></span>' : ''}</button>` : '');
   const grid = box.querySelector('.ab-tile')?.parentElement; if (grid) grid.insertAdjacentHTML('afterbegin', html); else box.querySelector('.kit-head')?.insertAdjacentHTML('afterend', html); };
 /* the spell's charge: how far the readied spell is toward its next cast, between the engine's ticks too (display only) */
-let charging = false;
-const charge = () => { if (charging || !Q.frame) return; charging = true;
-  Q.frame.add(() => { const bars = UI.view === 'combat' ? document.querySelectorAll('[data-spellcharge]') : []; if (!bars.length) { charging = false; return false; }
-    const f = Q.fight, sp = Q.castSpell && Q.castSpell(), every = sp ? Q.spellEvery(sp) : 0;
-    const ahead = f && f.round > 0 && f.stAt && f.stRate ? Math.min(f.stGain || 0, Math.max(0, Date.now() - f.stAt) * f.stRate) : 0, k = f && sp && every ? Math.max(0, Math.min(1, ((f.st || 0) + ahead) / every)) : 0;
-    const w = (k * 100).toFixed(1) + '%'; bars.forEach(b => { if (b.style.width !== w) b.style.width = w; const row=b.parentElement,n=Math.round(k*100),label=row.querySelector('.cx-charge-label'),text=Q.act?.kind==='fight'?'Charging '+n+'%':'Waiting for combat';if(row.getAttribute('aria-valuenow')!==String(n))row.setAttribute('aria-valuenow',String(n));if(label&&label.textContent!==text&&!row.closest('.cx-cast'))label.textContent=text; }); }); };
-Q.on && Q.on('spellcast', e => { const t0 = document.querySelector('#view .cx-spell'); if (t0 && e && !t0.textContent.includes(e.name)) { document.querySelectorAll('#view .cx-art').forEach(x => x.remove()); try { place(); charge(); } catch (err) {} } document.querySelectorAll('#view .cx-spell').forEach(t => { t.classList.remove('cx-cast'); void t.offsetWidth; t.classList.add('cx-cast');const label=t.querySelector('.cx-charge-label');if(label)label.textContent='Cast!'; setTimeout(() => t.classList.remove('cx-cast'), 500); }); });
-UI.render = (...a) => { const r = render0(...a); try { place(); setTimeout(() => { place(); charge(); }, 0); } catch (e) {} return r; };
+/* It fills at an even pace and is full just as the spell goes: the cast rides on a blow, so the bar works out which blow
+   that will be and closes the gap that is left over the time that is left (owner, 27 Dec 2026: it used to run ahead, sit
+   at 100% and jump). It never goes backwards but for the cast, when it empties */
+let charging = false, fill = 0, castAt = -1e9, filling = null;
+const fillStep = (dt, now) => { const f = Q.fight, a = Q.act, sp = f && a?.kind === 'fight' && Q.castSpell ? Q.castSpell() : null;
+  if (!sp) { filling = null; fill = 0; return 0; }
+  const every = Q.spellEvery(sp), gain = a.dur * D.PACE[a.pace || 'steady'].speed;
+  if (filling !== f) { filling = f; fill = Math.min(1, (f.st || 0) / every); }
+  const blows = Math.max(1, Math.ceil((every - (f.st || 0)) / Math.max(1, gain) - 1e-6)) + (f.tracking > 0 ? f.tracking : 0), left = Math.max(0, a.t0 + a.dur - Date.now()) + (blows - 1) * a.dur;
+  fill = left <= dt ? 1 : Math.min(1, fill + (1 - fill) * dt / left);
+  /* the cast empties it, over a third of a second */
+  const out = 1 - (now - castAt) / 350; return out > 0 ? Math.max(fill, out * out) : fill; };
+const showFill = k => { const n = Math.round(k * 100), w = (k * 100).toFixed(2) + '%';
+  document.querySelectorAll('#view [data-spellcharge]').forEach(b => { if (b.style.width !== w) b.style.width = w; const row = b.parentElement, label = row.querySelector('.cx-charge-label'), text = Q.act?.kind !== 'fight' ? 'Waiting for combat' : n >= 100 ? 'Ready' : 'Charging ' + n + '%';
+    if (row.getAttribute('aria-valuenow') !== String(n)) row.setAttribute('aria-valuenow', String(n)); if (label && label.textContent !== text && !row.closest('.cx-cast')) label.textContent = text; }); };
+const charge = () => { showFill(fill); if (charging || !Q.frame) return; charging = true; let last = performance.now();
+  Q.frame.add(() => { if (UI.view !== 'combat' || !document.querySelector('#view .cx-charge')) { charging = false; filling = null; return false; } const now = performance.now(), dt = Math.min(250, now - last); last = now; showFill(fillStep(dt, now)); }); };
+UI.spellFill = () => fill; // for tests
+Q.on && Q.on('spellcast', e => { const again = performance.now() - castAt < 60; castAt = performance.now(); fill = 0; if (again) return; /* a twin's second bolt is the same cast */
+  const t0 = document.querySelector('#view .cx-spell'); if (t0 && e && !t0.textContent.includes(e.name)) { document.querySelectorAll('#view .cx-art').forEach(x => x.remove()); try { place(); charge(); } catch (err) {} }
+  document.querySelectorAll('#view .cx-spell').forEach(t => { t.classList.add('cx-cast'); const label = t.querySelector('.cx-charge-label'); if (label) label.textContent = 'Cast!'; setTimeout(() => t.classList.remove('cx-cast'), 500); }); });
+UI.render = (...a) => { const r = render0(...a); try { place(); charge(); setTimeout(() => { place(); charge(); }, 0); } catch (e) {} return r; };
 })();

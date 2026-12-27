@@ -139,7 +139,7 @@ const pick = id => { const m = animal(id); if (!m) return; UI.huntMode = 'ground
 const openHunting = () => UI.view === 'hunting' ? UI.render(false) : Q.go('hunting');
 const huntAnimal = id => { if (!animal(id) || !Q.skillUnlocked('hunting')) return false; UI.DO.huntground(id); return true; };
 UI.DO.huntground = id => { if (!Q.skillUnlocked('hunting')) return Q.go('hunting'); UI.huntMode = 'ground'; if (id && animal(id)) pick(id); openHunting(); };
-const track0 = UI.DO.hunttrack; UI.DO.hunttrack = id => huntAnimal(id) || track0(id);
+const track0 = UI.DO.hunttrack; UI.DO.hunttrack = (id, ...a) => huntAnimal(id) || track0(id, ...a);
 const hq0 = UI.DO.huntquest; if (hq0) UI.DO.huntquest = id => huntAnimal(id) || hq0(id);
 /* pick the lure to lay for this animal (a visible button per lure; no dropdown). Picking it again lets the game choose. */
 UI.DO.huntlure = arg => { const [id, lure] = String(arg).split('|'); if (!animal(id) || !LURES().includes(lure)) return; const h = H(), before = h.lureSel[id];

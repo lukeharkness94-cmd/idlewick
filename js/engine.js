@@ -581,8 +581,9 @@ DQ.pstats = () => {
 };
 /* what a spell's bolt (or a lingering one's burn) does when it lands: health, XP and the number over the creature */
 const spellHit = (m, f, sp, sd, o) => { const HS = DQ.hpScale(m), sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd;
-  DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (o.weak ? 'weak' : o.resist ? 'resist' : 'spell') : 'miss', 260); if (!o.tick) DQ.sfx('cast');
+  /* the cast is told first: the stage works out when the bolt lands (UI.spellLand) and the number, in the spell's colour, waits for it */
   if (!o.tick && !DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el: o.el, dmg: sd, weak: o.weak, resist: o.resist, shape: o.shape || null });
+  DQ.splat('foe', sd || sp.name, (sd ? 'hit ' + (o.weak ? 'weak' : o.resist ? 'resist' : 'spell') : 'miss') + ' el-' + o.el, 470); if (!o.tick) DQ.sfx('cast');
   if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } };
 /* ---- The equipped spell ----
    One spell rides along with any weapon and casts itself on its own timer (D.SPELL_CAST), a few runes a cast. Its hit
