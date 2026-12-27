@@ -25,7 +25,8 @@ const cut = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth
         /* the foe steps in before it stands still: wait for it (slow on a busy machine) */
         for (let i = 0; i < 40 && Q.combatMotion && Q.combatMotion.foeShown && !Q.combatMotion.foeShown(); i++) await new Promise(r => setTimeout(r, 100));
         const foe = document.getElementById('av-foe'); Q.floatAt(foe, `${Q.ico('coin')}+12 coins · 2 bones`, '#f3d58a'); Q.floatAt(foe, `+4 XP`, '#9ad');
-        await new Promise(r => setTimeout(r, 250));
+        /* the numbers can wait for the blow to land; look once both are up (a loaded machine missed them at a fixed 250 ms; 27 Dec 2026) */
+        await new Promise(r => setTimeout(r, 250)); for (let i = 0; i < 40 && document.querySelectorAll('#fx .fl').length < 2; i++) await new Promise(r => setTimeout(r, 75));
         const fr = foe.getBoundingClientRect(), fl = [...document.querySelectorAll('#fx .fl')].map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { r: [r.left, r.top, r.right, r.bottom], bg: cs.backgroundColor, ts: cs.textShadow }; });
         const over = fl.some(f => f.r[0] < fr.right && f.r[2] > fr.left && f.r[1] < fr.bottom && f.r[3] > fr.top);
         return { town: t, floats: fl.length, over, bg: fl.map(f => f.bg), ts: fl.map(f => f.ts) }; }, town);

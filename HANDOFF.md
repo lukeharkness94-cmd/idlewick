@@ -55,8 +55,11 @@ XP taper, changing rent.
   (it compares the Fishing card now). `ui-effects` stalled for 20 minutes: since XP flies from the running task's picture, its
   thousands of seconds advanced in one go launched a flight to the rail for every gain, each forcing a layout; the test turns on
   Reduce effects (it checks effects, not feel) and passes alone in under 6 minutes. Players see one flight per action, so the game
-  is unchanged. Flaky that run: `readability-sweep`, `intro`, `world-life`, `combat-backtoback`, `action-gold`, `staged-ruins`,
-  `opening-routes-ui`, `catch-redraw`.
+  is unchanged. The eight flaky that run are steadied (27 Dec): `intro` and `opening-routes-ui` wait for the opening's fade to end,
+  `world-life` clicks Enter only once the redrawn button is there, `readability-sweep` waits for both numbers, `combat-backtoback`
+  doesn't judge a creature while the machine stopped drawing, `catch-redraw` judges the rising catch only inside its 850 ms,
+  `staged-ruins` reads cards once drawn, and `action-gold` counts the bell's gold "N new" tag as an act-now mark, as the rules say.
+  All eight pass together with every core kept busy.
 - **Flaky on a busy machine, pass alone**: `ui-feel`, `combat-journal`, `world-life`, `opening-routes-ui`, `quest-combat-controls`,
   `ability-triggers`, `ui-current`, `player-feedback-ui`, `bell-raids`, `polish-frame`, `real-scale`.
   Each reads something that lasts a fraction of a second, or times the drawing. Say so when one turns up; steady it when you next
