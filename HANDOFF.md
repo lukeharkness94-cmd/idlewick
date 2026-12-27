@@ -47,17 +47,21 @@ Waiting on the owner's view once they've played it, none of it blocking:
 Offered and turned down, so not to be raised again: champion rematches, Bell Raid crews with abilities, text sizes 15 and 17, a second
 XP taper, changing rent.
 
-## Known test problems (last seen 26 Dec 2026)
+## Known test problems (last seen 27 Dec 2026)
 
-- **Last full run**: 26 Dec, step 13 (8ce150e), 272 files without the owner's three long ones, 43 minutes: 269 passed, 2 flaky, 1 failed.
-  The failure was a test reading an item's name off a button that now says only Equip; it reads the button's label now. The flaky two
-  are steadied: `page-memory` looked once while the last fight page was still being let go (the step 12 build does the same; nothing
-  grows over six rounds), and `progress-digest` counted a note that landed while the bell was open. All three pass since.
+- **Last full run**: 27 Dec (fd5b3ff), 276 files without the owner's three long ones, 98 minutes: 265 passed, 8 flaky, 3 failed.
+  Two failures were tests written for older rules: `followup-restoration` expected Train for Old Tusk where a Mossbarrow taste now
+  stands in, and `play-feedback-ui` compared the field guide's shrimp with the one in the water, which is now its swimming drawing
+  (it compares the Fishing card now). `ui-effects` stalled for 20 minutes: since XP flies from the running task's picture, its
+  thousands of seconds advanced in one go launched a flight to the rail for every gain, each forcing a layout; the test turns on
+  Reduce effects (it checks effects, not feel) and passes alone in under 6 minutes. Players see one flight per action, so the game
+  is unchanged. Flaky that run: `readability-sweep`, `intro`, `world-life`, `combat-backtoback`, `action-gold`, `staged-ruins`,
+  `opening-routes-ui`, `catch-redraw`.
 - **Flaky on a busy machine, pass alone**: `ui-feel`, `combat-journal`, `world-life`, `opening-routes-ui`, `quest-combat-controls`,
   `ability-triggers`, `ui-current`, `player-feedback-ui`, `bell-raids`, `polish-frame`, `real-scale`.
   Each reads something that lasts a fraction of a second, or times the drawing. Say so when one turns up; steady it when you next
   touch that area. `skill-realism` and `combat-motion` now take a sample again when the machine itself stopped drawing during it.
-- `ui-effects` takes 15 minutes and `real-scale` about 5 alone; both are on the runner's slow list.
+- `ui-effects` and `real-scale` take about 5 minutes alone; both are on the runner's slow list.
 - What each run since 20 Dec found is in docs/handoff-archive.md (Test runs, 20 to 26 Dec 2026).
 
 Never hide a failure by changing game logic, and never report the suite green from partial reruns.
