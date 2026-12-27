@@ -2,7 +2,7 @@
    (DQ.ui.V), its tabs, a fight, the title and a set of pop-ups with a mid-game sample hero and lists whatever is painted
    gold or green (fill, edge or ring), split into buttons that act (data-ui-role commit or .primary) and everything else.
    Fails when an acting button is not gold, when any button is filled green, or when something that is not an acting button
-   (a menu's dot and the Village's Finish sign apart, which are act-now marks) is filled with the action gold.
+   (a menu's dot, the counts that lit it and the Village's Finish sign apart, which are act-now marks) is filled with the action gold.
    tests/action-gold.cjs runs it. Usage: IDLEWICK_URL=... node scripts/audit-colours.cjs [LIST=1] [PAGES=shop,combat] */
 const { chromium } = require('playwright');
 const { heroes } = require('../tests/heroes-harness.cjs'), { compilePage, loadPage } = require('../tests/page-harness.cjs');
@@ -36,7 +36,7 @@ const SCAN = root => { const out = [];
         const sel = '#pagebar [role=tab],#view [role=tablist] [role=tab],#view .lr-cat,#view [data-do=shopcategory]', n = Math.min(TABS, document.querySelectorAll(sel).length); for (let i = 0; i < n; i++) { const t = document.querySelectorAll(sel)[i]; if (!t || t.disabled) continue; try { t.click(); } catch (e) {} for (let k = 0; k < 4; k++) DQ.closeModal(); await wait(20); out.push(...scan(document.querySelector('#view'))); }
         if (v === 'fight') DQ.stopAct && DQ.stopAct(true); return out; }, [page, SRC, +(process.env.TABS || 2)]); add(page, L); if (process.env.TIME) console.error(page, Date.now() - t0); }
     if (!only) for (const [i, [n, js]] of Object.entries(POPS).entries()) if (i % N === w) add('pop:' + n, await p.evaluate(async ([js, SRC]) => { for (let i = 0; i < 8; i++) DQ.closeModal(); try { (0, eval)(js); } catch (e) { return []; } await new Promise(r => setTimeout(r, 300)); const m = document.querySelector('.modal'); return m ? eval(SRC)(m) : []; }, [js, SRC])); }));
-  await b.close(); const list = [...found.values()], bad = list.filter(x => !/hubdot|sl-sign/.test(x.el) /* act-now marks: a menu's dot and the Village's Finish sign */ && (x => x.how === 'acts-not-gold' || x.how === 'green fill' && x.on !== 'plain' && x.on !== 'in-button' || x.how === 'gold fill' && x.on !== 'act')(x));
+  await b.close(); const list = [...found.values()], bad = list.filter(x => !/hubdot|sl-sign|notice-badge\.todo|lr-c-count\.todo/.test(x.el) /* act-now marks: a menu's dot, the Village's Finish sign and the counts that lit the dot */ && (x => x.how === 'acts-not-gold' || x.how === 'green fill' && x.on !== 'plain' && x.on !== 'in-button' || x.how === 'gold fill' && x.on !== 'act')(x));
   if (process.env.LIST) for (const x of list.filter(x => x.on !== 'act' || x.how === 'acts-not-gold').sort((a, b) => a.how < b.how ? -1 : 1)) console.log(`${x.how.padEnd(13)} ${x.on.padEnd(9)} ${x.col.padEnd(22)} ${x.el}  "${x.text}"  ${[...x.pages].slice(0, 5).join(',')}${x.pages.size > 5 ? ' +' + (x.pages.size - 5) : ''}`);
   console.log(`${hero.name}: ${pages.length} pages; ${bad.length} colour jobs wrong${errors.length ? '; page errors: ' + errors.slice(0, 3).join(' | ') : ''}`); for (const x of process.env.LIST ? [] : bad) console.log(`${x.how} ${x.on} ${x.col} ${x.el} "${x.text}" ${[...x.pages].slice(0, 4).join(',')}`);
   process.exit(bad.length || errors.length ? 1 : 0);
