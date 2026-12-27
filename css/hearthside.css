@@ -4501,6 +4501,11 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 .cw-next-body>.where{flex:1 1 auto;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
 .cw-next-body>.where .wh-minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cw-next-body>.boss-foot{flex:0 0 220px;align-self:stretch}
+/* a quest's or a source's next fight sits on one line across the top of the tray, the card under it (owner, 27 Dec 2026) */
+.cw-next-body:has(>.cw-route-fight){flex-wrap:wrap}
+.cw-next-body>.cw-route-fight{flex:1 1 100%;margin:0;justify-content:space-between}
+.cw-next-body>.cw-route-fight>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;min-width:0}
+.cw-next-body>.cw-route-fight>span>small{display:inline}.cw-next-body>.cw-route-fight>span>small::after{content:":"}
 .cw-next-body>.cw-foe{flex:1 1 auto;margin:0;border:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-content:start}
 .cw-next-body>.cw-foe>.cw-foe-h,.cw-next-body>.cw-foe>.cw-hp{grid-column:1}
 .cw-next-body>.cw-foe>.cw-stats,.cw-next-body>.cw-foe>.cw-drops,.cw-next-body>.cw-foe>.cw-trackline{grid-column:2}

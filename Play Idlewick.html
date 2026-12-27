@@ -1272,8 +1272,8 @@ html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb 
 :root:root:root #hud .bellb .belldot span{font:inherit!important}
 .bell-list .bell-h{margin:4px 0 0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) 'Rubik',sans-serif}
 .bell-list .bell-h:not(:first-child){margin-top:10px}
-:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 4px 4px 11px!important}
-:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:4px 11px 11px 4px!important;box-shadow:none!important}
+:root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 0 0 11px!important}
+:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:0 11px 11px 0!important;box-shadow:none!important}
 :root:root:root .village-scene .site-spot .site-mark{width:max-content!important;max-width:none!important}
 :root:root:root .village-scene .site-spot .site-mark>:is(img,.sm-item,.ic){flex:none!important;min-width:32px!important;max-width:none!important}
 :root:root:root .village-scene .site-spot .site-mark>.ic{min-width:22px!important}
@@ -5361,6 +5361,10 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 .cw-next-body>.where{flex:1 1 auto;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
 .cw-next-body>.where .wh-minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cw-next-body>.boss-foot{flex:0 0 220px;align-self:stretch}
+.cw-next-body:has(>.cw-route-fight){flex-wrap:wrap}
+.cw-next-body>.cw-route-fight{flex:1 1 100%;margin:0;justify-content:space-between}
+.cw-next-body>.cw-route-fight>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;min-width:0}
+.cw-next-body>.cw-route-fight>span>small{display:inline}.cw-next-body>.cw-route-fight>span>small::after{content:":"}
 .cw-next-body>.cw-foe{flex:1 1 auto;margin:0;border:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-content:start}
 .cw-next-body>.cw-foe>.cw-foe-h,.cw-next-body>.cw-foe>.cw-hp{grid-column:1}
 .cw-next-body>.cw-foe>.cw-stats,.cw-next-body>.cw-foe>.cw-drops,.cw-next-body>.cw-foe>.cw-trackline{grid-column:2}
@@ -67420,7 +67424,7 @@ const routedFightHtml = ({ m, route }) => {
   const kind = route.quest ? 'Quest objective' : D.ITEMS[route.item]?.name || 'Ingredient source';
   const label = route.quest ? m.name : DQ.monName(m);
   const locked = DQ.openingCombatNeed?.() || DQ.fightSupplyNeed() || DQ.combatLvl() < (m.boss?.req || m.mini?.req || 0);
-  return `<div class="cw-quest cw-route-fight"><span><small>${esc(kind)}</small><b>${esc(label)}</b></span>${m.town === S().town ? `<button class="btn sm" data-do="routefight" data-a="${m.id}" ${locked ? 'disabled' : ''}>${route.quest ? 'Fight' : 'Track'}</button>` : ''}</div>`;
+  return `<div class="cw-quest cw-route-fight"><span><small>${esc(kind)}</small> <b>${esc(label)}</b></span>${m.town === S().town ? `<button class="btn sm" data-do="routefight" data-a="${m.id}" ${locked ? 'disabled' : ''}>${route.quest ? 'Fight' : 'Track'}</button>` : ''}</div>`;
 };
 const windowHtml = () => {
   const town = S().town, ground = DQ.huntGround ? DQ.huntGround(town) : null; if (!ground) UI.cwTab = 'areas';
@@ -67497,7 +67501,8 @@ const shape = () => {
     const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
-    if (route && route.m.id !== act.id && route.m.town === S().town) {
+    const shownBeside = route && !!x.querySelector(`.boss-foot[data-b="bossentry:${route.m.id}"], .wh-mini-art[data-a="${route.m.id}"]`);
+    if (route && route.m.id !== act.id && route.m.town === S().town && !shownBeside) {
       if (!previousRoute) body?.insertAdjacentHTML('afterbegin', routedFightHtml(route));
     } else previousRoute?.remove();
     arena && arena.classList.toggle('cw-peeking', !!UI.cwPeek);
