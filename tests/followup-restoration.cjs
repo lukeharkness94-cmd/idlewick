@@ -24,7 +24,10 @@ const { chromium } = require('playwright');
       out.bought = Q.buyLocalSupply(n.a, +n.b);
       for (let k = 0; k < 8; k++) { n = Q.journeyNext(); out.steps.push(n.title + ' · ' + n.action);
         if (n.action === 'journeytask' && n.a === 'wood') Q.give('log_' + n.b, 30); else if (n.action === 'projectfinish') { Q.finishProject(n.a); break; } else break; }
-      out.done = !!S.projects.moss_windmill; out.after = Q.journeyNext().title; out.offered = Q.followupRestorationStep && Q.followupRestorationStep();
+      out.done = !!S.projects.moss_windmill; out.after = Q.journeyNext().title; out.taste = Q.journeyNext().skip || null;
+      /* with Mossbarrow's tastes put away, the step is training for Old Tusk again */
+      const skip0 = S.tasteSkip; S.tasteSkip = { ...(skip0 || {}) }; for (const t of Q.data.TASTES) if (t.boss === 'oldtusk') S.tasteSkip[t.sk + ':oldtusk'] = 1;
+      out.afterPlain = Q.journeyNext().title; S.tasteSkip = skip0; out.offered = Q.followupRestorationStep && Q.followupRestorationStep();
       /* a shelf with a carry limit (wheat: 12 at a time) is bought and delivered in rounds for the granary */
       S.projects.moss_pond = true; S.coins = 5000; S.lastBeatAt = (S.gameTime || 0) - 31 * 60e3; out.rounds = [];
       for (let k = 0; k < 10; k++) { const x = Q.journeyNext(); out.rounds.push(x.action);
@@ -37,7 +40,8 @@ const { chromium } = require('playwright');
     assert.match(r.steps[0], /^Buy 8 wool for the windmill sails$/); assert.equal(r.routeSpent, 0, 'the route spends nothing');
     assert.equal(r.view, 'shop'); assert.equal(r.selected, 'market:wool'); assert.ok(r.bought);
     assert.ok(r.done, 'windmill restored'); assert.equal(r.offered, null, 'not offered again right after a reward');
-    assert.match(r.after, /Old Tusk/);
+    /* a taste of a new skill stands in for another round of training before Old Tusk (owner, 26 Dec 2026) */
+    assert.match(r.taste || '', /:oldtusk$/, 'the next step is a Mossbarrow taste: ' + r.after); assert.match(r.afterPlain, /Old Tusk/);
     assert.ok(r.granary, 'granary restored in rounds: ' + r.rounds.join(' > ')); assert.ok(r.rounds.filter(x => x === 'localroute').length >= 2 && r.rounds.includes('projectgive'));
     /* Saltmere for a combat-trained hero (Woodcutting far below palm's 27): the jetty's shelf sells palm logs (owner, 26 Nov) */
     const salt = await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S;

@@ -47,7 +47,10 @@ const { chromium } = require('playwright');
       return seen.size;
     });
     assert.ok(frames > 3, 'Fishing displays moving work frames');
-    const fishing = await page.locator('.activity-scene.fish .scene-target img').getAttribute('src');
+    /* in the water the shrimp is its own drawing at its true length (owner, 26 Dec 2026; js/hand_swim_1.js); its card keeps the 64 × 64 */
+    const inWater = await page.locator('.activity-scene.fish .scene-target img').getAttribute('src');
+    assert.equal(inWater, await page.evaluate(() => DQ.pixelArt.swimUrl('shrimp')), 'the shrimp in the water is its swimming drawing');
+    const fishing = await page.locator('[data-do="taskselect"][data-b="shrimp"] img').first().getAttribute('src');
     await shot('idlewick-fishing-work');
     await page.evaluate(() => { DQ.stopAct(true); DQ.ui.guideTopic = 'fish'; DQ.go('bestiary'); });
     await page.locator('[data-do="guidepick"][data-a="shrimp"]').click();
@@ -55,7 +58,7 @@ const { chromium } = require('playwright');
       await img.decode();
       return [img.getAttribute('src'), img.naturalWidth, img.naturalHeight];
     });
-    assert.deepEqual(guide, [fishing, 64, 64], 'the guide and Fishing use the exact same 64 × 64 shrimp');
+    assert.deepEqual(guide, [fishing, 64, 64], 'the guide and the Fishing card use the exact same 64 × 64 shrimp');
     await shot('idlewick-shrimp-guide');
 
     await page.evaluate(() => {
