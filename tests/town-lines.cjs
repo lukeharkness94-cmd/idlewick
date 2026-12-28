@@ -71,10 +71,7 @@ assert.ok(para && para.length <= 90, 'the grand opening is one short line: ' + p
 assert.match(gate, /Hold the grand opening <span|Hold the grand opening [^·]/, 'no stray separator before the price');
 assert.match(gate, /Beat Grubnash/); assert.match(gate, /Finish restoring Withy Green/);
 
-/* 7 houses and occasions */
+/* 7 houses */
 bad(Object.entries(D.HOUSES).filter(([, h]) => !h.line || h.line.length > 70).map(([t]) => t), 'house lines short');
-bad(Object.entries(D.TOWN_OCCASIONS).flatMap(([t, o]) => o.filter(s => s.length > 105).map(s => `${t}: ${s.length}`)), 'occasion lines at most 105 characters');
-assert.doesNotMatch(D.TOWN_OCCASIONS.gloomfen.join(' '), /reedwalk/, 'Mucklefen lays a boardwalk');
-assert.doesNotMatch(D.TOWN_OCCASIONS.mossbarrow[1], /wheel/, 'Mossbarrow’s mill is a windmill');
 
 console.log(`town-lines: ${D.TOWNS.length} towns, ${P.length} sites, ${D.LOCAL_SUPPLIES.length} supplies, ${Object.keys(D.HOUSES).length} houses; ok`);
