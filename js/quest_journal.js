@@ -1,7 +1,7 @@
 /* Quest journal navigation uses the existing quest, pin and contextual-route systems. */
 (() => {
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S;
-UI.B.qstate=(e,id)=>{const q=D.QM[id];if(!q)return;const p=UI.questProgress(q);e.textContent={new:'New',locked:'Locked',active:p.pct+'%',ready:'✓ Return',done:'✓ Done'}[p.state];};
+UI.B.qstate=(e,id)=>{const q=D.QM[id];if(!q)return;const p=UI.questProgress(q);e.textContent=DQ.questPayPending&&DQ.questPayPending(id)?'Choose':{new:'New',locked:'Locked',active:p.pct+'%',ready:'✓ Return',done:'✓ Done'}[p.state];};
 UI.B.qsteps=(e,id)=>{const q=D.QM[id];if(q)e.textContent=`${UI.questProgress(q).complete}/${q.obj.length} objectives complete`;};
 const txt=UI.B.qtxt;
 UI.B.qtxt=(e,id,j)=>{txt(e,id,j);const q=D.QM[id];if(q)e.closest('.obj')?.classList.toggle('ok',Q.objProg(q,S().q[id],+j)>=q.obj[j].n);};

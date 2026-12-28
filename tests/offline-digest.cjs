@@ -40,9 +40,7 @@ const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       assert.equal(await page.locator('.wb-activities .wb-activity').count() >= 1, true);
       assert.match(await page.locator('.wb-activity h3').first().getAttribute('data-tip'), /XP per hour/);
       assert.match(await page.locator('.wb-main-quest').innerText(), /First Steps.*Chop 5 logs.*0 \/ 5/is);
-      assert.equal(await page.locator('.wb #inboxbox, .wb [data-do="openevent"]').count(), 0);
-      const pending = await page.evaluate(() => DQ.S.inbox.length);
-      assert.equal(await page.locator('.wb-encounter-count').count(), pending > 0 ? 1 : 0);
+      assert.equal(await page.locator('.wb-encounter-count').count(), 0); /* nothing waits on a decision (owner, 28 Dec 2026) */
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       /* Carry on is always there; beside it the biggest news is the main button when there is some (owner, 22 Dec 2026) */
       const visibleContinue = await page.getByRole('button', { name: 'Carry on', exact: true }).evaluate(el => {

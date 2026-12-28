@@ -516,11 +516,6 @@ svg.pxmap{image-rendering:pixelated;background:#123440}
 .qadd{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:var(--fs-tag);background:var(--ground);border:1px solid var(--line2);color:var(--brass-hi);opacity:0;transition:opacity var(--t-fast) var(--ease-settle),border-color var(--t-fast) var(--ease-settle)}
 .card:hover .qadd,.card:focus-within .qadd{opacity:1}.qadd:hover{border-color:var(--brass)}
 @media (hover:none){.qadd{opacity:.85}}
-.events{display:flex;flex-direction:column;gap:10px}
-.event{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;background:var(--ground);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:12px}
-.ev-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:var(--fs-h3);color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
-.ev-b p{margin:2px 0 8px}.ev-opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.inboxp{border-color:var(--brass-lo)}
 .dchip{display:inline-flex;align-items:center;gap:4px;font:var(--fw-strong) var(--fs-tag) var(--f-body);padding:1px 7px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--c)}
 .dchip.weak{background:color-mix(in srgb,var(--c) 16%,transparent)}.dchip.weak::before{content:'▲';font-size:var(--fs-tag)}
 .dchip.res{opacity:.75;text-decoration:line-through;text-decoration-thickness:1px}.dchip.unk{color:var(--mute);border-color:var(--line2)}
@@ -575,7 +570,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .card .ico.sprite img{width:32px;height:32px}
 .srow .mini{width:48px}
 .ic.pxi{width:16px;height:16px;vertical-align:-3px}
-.ic.pxi.lg,.big .pxi,.ring .mid .pxi,.card .ico .pxi,.eq .pxi,.slot .pxi,.lb-ic .pxi,.locked-page .big .pxi,.skillhero .big .pxi,.ev-ic .pxi{width:32px;height:32px;vertical-align:middle}
+.ic.pxi.lg,.big .pxi,.ring .mid .pxi,.card .ico .pxi,.eq .pxi,.slot .pxi,.lb-ic .pxi,.locked-page .big .pxi,.skillhero .big .pxi{width:32px;height:32px;vertical-align:middle}
 .logo .ic.pxi{width:64px;height:64px}
 .brand .ic.pxi{width:32px;height:32px}
 .t-ic .pxi,.n-ic .pxi,.itm .pxi,.fu-ic .pxi,.w-ic .pxi{width:16px;height:16px}
@@ -589,7 +584,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .lootrow[data-do]{cursor:pointer}.lootrow[data-do]:hover{background:color-mix(in srgb,var(--c) 16%,transparent)}.lootrow .rar{display:flex;flex-direction:column;align-items:flex-end}.lootrow .where{font:var(--fw-regular) var(--fs-tag) var(--f-body);color:var(--mute);letter-spacing:0}.lootrow .where.bank{color:var(--warn)}
 /* ---------- Everything on a 24px grid ---------- */
 .ic.pxi{width:16px;height:16px;vertical-align:-6px}
-.ic.pxi.lg,.big .pxi,.ring .mid .pxi,.card .ico .pxi,.eq .pxi,.slot .pxi,.lb-ic .pxi,.locked-page .big .pxi,.skillhero .big .pxi,.ev-ic .pxi,.brand .ic.pxi{width:48px;height:48px;vertical-align:middle}
+.ic.pxi.lg,.big .pxi,.ring .mid .pxi,.card .ico .pxi,.eq .pxi,.slot .pxi,.lb-ic .pxi,.locked-page .big .pxi,.skillhero .big .pxi,.brand .ic.pxi{width:48px;height:48px;vertical-align:middle}
 .brand .ic.pxi{width:16px;height:16px}
 .logo .ic.pxi{width:72px;height:72px}
 .t-ic .pxi,.n-ic .pxi,.itm .pxi,.fu-ic .pxi,.w-ic .pxi,.card .ico .pxi{width:16px;height:16px}
@@ -2463,18 +2458,6 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 #toastlayer{position:fixed;inset:0;pointer-events:none;z-index:300}
 .toast.at-btn{bottom:auto;transform:translate(-50%,-100%);animation-name:toast-near}
 @keyframes toast-near{0%{opacity:0;margin-top:6px}10%{opacity:1;margin-top:0}85%{opacity:1}100%{opacity:0}}
-/* the outcome of a choice from your time away, shown where the choice was */
-.ev-result{display:grid;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 60%,var(--line));background:color-mix(in srgb,var(--c) 12%,var(--panel2));animation:qrv-pop var(--t-slow) var(--ease-spring) both}
-.ev-result.bad{--c:#e2574c}
-.ev-result .evr-head{display:flex;gap:10px;align-items:center}
-.ev-result .evr-head b{font-size:var(--fs-read)}
-.ev-result .evr-msg{margin:0}
-.evr-tiles{display:flex;flex-wrap:wrap;gap:8px}
-.evr-tile{display:grid;justify-items:center;gap:2px;min-width:96px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line2);animation:qrv-pop var(--t-slow) var(--ease-spring) both;animation-delay:calc(var(--i) * 140ms + 150ms)}
-.evr-tile b{font-size:var(--fs-h3)}.evr-tile small{font-size:var(--fs-meta);color:var(--mute)}
-.evr-tile.loss b{color:#e2574c}.evr-tile.gain b{color:#5cc08a}
-.evr-tile .evr-art{display:grid;place-items:center;width:48px;height:48px}.evr-tile .evr-art .ic{width:32px;height:32px}
-@media (prefers-reduced-motion:reduce){.ev-result,.evr-tile{animation:none}}
 
 /* Compact item tiles (Nov 2026): shop stock as small tiles (48px picture, name, price on one line) and backpack/bank
    slots at 64px, so a full pack or a long shop list fits without huge cards */
@@ -2520,11 +2503,6 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 /* your own supper table is 864 px wide (js/suppers.js) */
 .m-card.wide:has(.supper){width:min(912px,calc(var(--vw100,100vw) - 32px));max-width:none}
 .m-card.wide:has(.wb){width:min(900px,calc(var(--vw100,100vw) - 32px));max-width:none}
-/* a choice shows its odds under its label instead of in a line of text below */
-.ev-opts{display:flex;flex-wrap:wrap;gap:8px}
-.btn.ev-opt{display:inline-grid;justify-items:start;gap:1px;text-align:left;padding:6px 12px;max-width:240px;height:auto;line-height:var(--lh-snug)}
-.btn.ev-opt small{font-size:var(--fs-tag);font-weight:var(--fw-regular);opacity:.8;white-space:normal}
-.btn.primary.ev-opt small{color:#3a2508;opacity:.9}
 
 /* Thieving perks under the selected target */
 .thief-perks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
@@ -2723,7 +2701,10 @@ button.rl-i:hover{border-color:var(--brass-hi)}
 .fguide .gcol+.gcol{border-left:1px solid var(--line);padding-left:22px}
 .fguide .gcol-h{font:var(--fw-strong) var(--fs-label) var(--f-ui);color:var(--ink);padding:8px 0 2px}
 .fguide .gcol .gsec:first-of-type{border-top:0}
-.fguide .gdrop{min-height:0}
+.fguide .gdrop{min-height:0}.gdrop>b{color:var(--ink);font-weight:var(--fw-strong)}.gdrop-pic{display:grid;place-items:center;width:40px;height:40px}.gdrop-pic img{width:32px;height:32px;image-rendering:pixelated}
+/* what a fight or a job throws up stays behind a pop-up: the line for a defeat ran across the Abilities list (owner, 28 Dec 2026) */
+body:has(>.modal) #fx .fl{visibility:hidden}
+
 @media (max-width:980px){.fguide .ghero{grid-template-columns:minmax(0,1fr)}.fguide .gcols{grid-template-columns:minmax(0,1fr)}.fguide .gcol+.gcol{border-left:0;padding-left:0;border-top:1px solid var(--line)}}
 
 /* Beastmastery: deliberate actions on screen; only the companion reference list scrolls. */
@@ -2858,15 +2839,6 @@ html.short .estate-scenery{height:50px}.estate-supply-tabs button{pointer-events
 
 .rs-drills{margin:0;display:flex;align-items:center;gap:8px}.rs-pips{display:inline-flex;gap:5px}.rs-pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:transparent}.rs-pips i.on{background:var(--brass)}.rs-pips i.run{background:var(--good)}
 
-/* Decisions (Nov 2026): straight after what you earned, equal choices that say what they do, and the deal for offers */
-.event .ev-t{font-size:var(--fs-read)}.event .ev-b p{margin:2px 0 10px;font-size:var(--fs-label)}
-.ev-ic{width:48px;height:48px}
-.ev-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-.btn.ev-opt{display:grid;justify-items:start;justify-content:stretch;align-content:start;gap:3px;text-align:left;padding:9px 12px;max-width:none;height:auto;line-height:var(--lh-snug);white-space:normal}
-.btn.ev-opt b{font-size:var(--fs-body);font-weight:var(--fw-strong)}.btn.ev-opt small{font-size:var(--fs-meta);font-weight:var(--fw-regular);opacity:1;color:var(--mute);white-space:normal}
-.btn.ev-opt:hover small{color:var(--ink)}
-.ev-deal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px dashed var(--line)}
-.ev-deal .dl-art .pxi,.ev-deal .dl-art img{width:32px;height:32px}
 .dl-i{display:grid;gap:1px}.dl-i small{font-size:var(--fs-tag);color:var(--mute)}.dl-i b{font-size:var(--fs-label);font-variant-numeric:lining-nums tabular-nums}
 .dl-i.good b{color:var(--good,#7fd18b)}.dl-i.bad b{color:var(--bad,#e2574c)}
 .dl-afford{font-size:var(--fs-meta);color:var(--mute);margin-left:auto}.dl-afford.bad{color:var(--bad,#e2574c)}
@@ -3080,18 +3052,6 @@ html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
 .tw-prize b{display:block}.tw-prize small{display:block;font-size:var(--fs-meta)}
 .tw-all{display:flex;gap:5px;margin-top:6px}.tw-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--line)}.tw-dot.part{background:color-mix(in srgb,var(--brass) 45%,transparent)}.tw-dot.on{background:var(--brass);border-color:var(--brass)}
 
-/* ---------- World events: a card over the page, bottom left; never a modal ---------- */
-#worldcard{position:fixed;left:calc(196px + 16px);bottom:18px;z-index:120; /* under the notes (130) and every pop-up (250) */ max-width:440px;pointer-events:none}
-#worldcard.show{pointer-events:auto}
-.wc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:14px 16px;border:1px solid var(--c,var(--brass));border-radius:12px;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:wc-in var(--t-slow) var(--ease-settle)}
-@keyframes wc-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.wc{animation:none}} html.calm .wc{animation:none}
-.wc-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,transparent)}.wc-ic svg,.wc-ic img{width:26px;height:26px}
-.wc-b b{font:var(--fw-strong) var(--fs-read) var(--f-display)}.wc-b p{margin:4px 0 10px}
-.wc-ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.wc-ch .btn{display:grid;text-align:left}.wc-ch .btn small{font-size:var(--fs-tag);opacity:.85}
-.wc-x{background:none;border:0;color:inherit;font-size:var(--fs-h2);cursor:pointer;align-self:start}
-.wc-pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--c,var(--brass));border-radius:999px;background:var(--panel);color:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}.wc-pill svg,.wc-pill img{width:18px;height:18px}.wc-pill span{font-size:var(--fs-meta);color:var(--mute)}
-#worldcard{display:grid;gap:8px}.wc-ch .btn small{color:inherit;opacity:.78}
 .wb-museum p{margin:4px 0 0}
 
 /* ---------- Whole-number pixel scales (Dec 2026, from the player: everything in the chunky pixel look) ----------
@@ -4050,7 +4010,6 @@ body{background-color:var(--page,var(--ground))}
 .hs-town-caption{padding:14px;display:grid;gap:9px}
 .hs-town-caption h2{font-size:var(--fs-h3)}
 .hs-town-caption p{font-size:var(--fs-body);margin:0;color:var(--mute)}
-.hs-home .inbox{grid-column:1/-1}
 .hs-home .also-goals{margin:0}
 .hs-home .also-goals ul{margin:4px 0 0}
 .hs-home .also-goals li:nth-child(n+3){display:none}
@@ -4220,20 +4179,6 @@ html.short .hs-town-card .pxscene{height:132px!important}
 
 .shop-quantity-slot{min-height:44px}
 
-/* A resolved return encounter stays in its original slot, with a quiet local reveal. */
-.events .ev-result{box-sizing:border-box;outline:none;animation:encounter-result-in var(--t-base) var(--ease-settle) both}
-.events .ev-result:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-@keyframes encounter-result-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.events .ev-result{animation:none}}
-html.calm .events .ev-result{animation:none}
-.events .ev-result{align-content:start;gap:8px}
-.events .evr-tiles{gap:8px 16px;align-items:center}
-.events .evr-tile{display:flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:transparent;border-radius:0;animation:none}
-.events .evr-tile .evr-art{width:32px;height:32px}
-.events .evr-tile b{font-size:var(--fs-read)}
-
-.events .evr-tile.gain b{color:var(--good)}
-.events .evr-tile.loss b{color:var(--bad)}
 
 /* Requirements, skill-header routes and player feedback share the reading hierarchy. */
 #tip .tt-k{font-size:var(--fs-meta)}
@@ -4246,7 +4191,6 @@ html.calm .events .ev-result{animation:none}
 .combat-dps{display:block;font-size:var(--fs-meta);font-weight:var(--fw-strong);white-space:nowrap;font-variant-numeric:tabular-nums;margin:4px 0 8px;color:var(--text)}
 .village-standing{display:grid;grid-template-columns:auto minmax(120px,240px) 1fr;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line2);flex:none;grid-column:1/-1}
 .village-standing .bar{height:8px}.village-standing small{font-size:var(--fs-meta)}
-.event-fullscreen{padding:20px;background:#07101aea}.event-fullscreen>.m-card.wide{width:min(1200px,100%);max-width:none;height:calc(var(--vh100,100dvh) - 40px);display:flex;flex-direction:column}.event-fullscreen .m-body{flex:1;min-height:0;display:flex}.encounter-moment{display:flex;flex-direction:column;flex:1;min-width:0}.event-panorama{background-image:linear-gradient(transparent,#101a2470),var(--event-scene);background-size:100% 100%,1280px 720px;background-repeat:no-repeat;background-position:center 65%;image-rendering:pixelated;min-height:120px;flex:1;max-height:calc(var(--vh,1vh) * 45);border-radius:8px}.encounter-moment .events{flex:none;padding-top:12px}.encounter-moment .event,.encounter-moment .ev-result{margin:0}.encounter-moment .ev-t{font-size:var(--fs-h2)}.encounter-moment .ev-b>p{font-size:var(--fs-h3);max-width:75ch}.encounter-moment .ev-opts{display:flex;flex-wrap:wrap;gap:12px}.encounter-moment .ev-opt{flex:1;min-width:180px;min-height:64px}.event-fullscreen .m-act{margin-top:12px}
  .workspace-focus>.activity-stage{display:flex;flex-direction:column;min-height:0;max-height:100%;position:static}
  .workspace-focus>.activity-stage>.activity-scene{height:168px;min-height:168px;flex:0 0 168px}
  .workspace-focus>.activity-stage>.activity-scene.fish{height:208px;min-height:208px;flex-basis:208px}
@@ -4265,7 +4209,6 @@ html.calm .events .ev-result{animation:none}
 .village-map>.phead .village-standing{grid-template-columns:auto minmax(100px,180px);gap:8px;padding:0;background:none;border:0;flex:0 1 auto}
 .village-map>.phead .village-standing small{display:none}
 .village-map>.phead .village-standing .bar{min-width:100px}
-.event-panorama{position:relative;display:grid;place-items:center}.event-subject .ic{width:112px;height:112px;filter:drop-shadow(0 10px 8px #0007)}
  .magic-runes .activity-stage{display:flex;flex-direction:column;padding:0;min-height:0;height:100%;max-height:100%;overflow:hidden}
  /* the Runes scene is as tall as every other work scene (28 Nov 2026: it was squeezed to a thin strip under a tall
     caption, cutting the hero's head off); the caption scrolls inside instead, as on the other activity pages */
@@ -4274,7 +4217,7 @@ html.calm .events .ev-result{animation:none}
 @media (max-height:800px) {
  .magic-runes .activity-scene{height:168px!important;min-height:168px!important}
 }
-.recipe-reveal-art :is(img,svg,.ic),.event-subject :is(img,svg,.ic){width:128px!important;height:128px!important;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 12px #b6934a60)}
+.recipe-reveal-art :is(img,svg,.ic){width:128px!important;height:128px!important;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 12px #b6934a60)}
 .magic-runes .activity-choices .skill-shop-link{display:none}
 
 /* ---------- Title (20 Nov 2026): the player's town behind a parchment card, in the player's theme ---------- */
@@ -5469,15 +5412,6 @@ html.calm .lw-spark{display:none}
 html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 #view .encounter-arena .avatar.cm-on.slain,#view .encounter-arena .avatar.cm-on.hit{animation:none!important}
 
-/* decisions waiting, on Home (js/hearthside.js) */
-.home-decisions{display:grid;gap:8px;margin:0}
-.home-decisions h3{margin:0}
-.home-decisions .hd-list{display:grid;gap:6px}
-.home-decisions .hd-card{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:6px 10px;min-height:52px}
-.home-decisions .hd-card .ic{width:32px;height:32px}
-.home-decisions .hd-card span{display:grid;min-width:0}
-.home-decisions .hd-card b{font-family:var(--f-ui);font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home-decisions .hd-card small{font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 
 
 /* ===== Text fit (owner, 29 Nov 2026: "Check everywhere where text might drop onto two lines and either make it smaller
@@ -6945,24 +6879,6 @@ html.calm .fv-tips{animation:none}
 #view .combat-d .encounter-arena>.side>.cw-foe:is(:hover,:focus-within)>.cw-ft-row:first-child::after{border-top:0;border-bottom:6px solid #c9d4dd}
 #view .combat-d .encounter-arena>.side>.cw-foe:focus-visible{outline:2px solid #a9c8e2;outline-offset:0}
 
-/* ---- formerly css/world_events.css ---- */
-/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
-   encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
-   the "it waited for you" label and the unavailable-choice reason. Motion is opacity/translate only, off when calm. */
-.modal.event-fullscreen.world-moment{padding:0}
-.modal.event-fullscreen.world-moment>.m-card.wide{width:100%;height:var(--vh100,100dvh);max-height:none;border-radius:0;border:0;padding:20px clamp(16px,calc(var(--vw100,100vw) * .04),56px)}
-.world-moment .event-panorama{max-height:none;min-height:180px}
-.world-moment .encounter-moment .events{max-width:1200px;width:100%;margin:0 auto}
-.world-moment .m-act{max-width:1200px;width:100%;margin-left:auto;margin-right:auto}
-.world-moment .event-subject{display:flex;flex-direction:column;align-items:center;gap:10px}
-.world-moment .we-art{display:flex;align-items:flex-end;justify-content:center;gap:18px}
-.world-moment .we-when{font-family:var(--f-ui);font-size:var(--fs-meta);padding:4px 12px;border-radius:999px;background:#101a24cc;color:#f4ead2;letter-spacing:0}
-.world-moment .m-act{justify-content:flex-end}
-.event .ev-opt.ev-no small,.ev-opt[disabled] small{color:var(--warn,#c9833a);opacity:1}
-html:not(.calm) .world-moment .we-art{animation:we-arrive var(--t-moment) var(--ease-settle) both}
-@keyframes we-arrive{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
-@media (prefers-reduced-motion:reduce){html .world-moment .we-art{animation:none}}
-.world-moment .we-art{padding:14px 28px;border-radius:50%;background:radial-gradient(closest-side,#f4ead2e6 55%,#f4ead200)}
 
 /* ---- formerly css/beasts.css ---- */
 /* Beastmastery → Capture (js/beast_capture.js, 26 Nov 2026). The page is laid out like Hunting → Hunting ground: the
@@ -7037,7 +6953,6 @@ html.calm .activity-scene.capture .scene-target{animation:none!important}
 .activity-scene.rigged .scene-worker.lean-tap{animation-name:lean-tap}
 .activity-scene.rigged .scene-worker.lean-sight{animation-name:lean-sight}
 .activity-scene.rigged .scene-worker.lean-cast{animation-name:lean-cast}
-.activity-scene.rigged .scene-worker.lean-sidle{animation-name:lean-sidle}
 .activity-scene.rigged .scene-worker.lean-pull{animation-name:lean-pull}
 .activity-scene.rigged .scene-worker.lean-jab{animation-name:lean-jab}
 .activity-scene.rigged .scene-worker.lean-duck{animation-name:lean-duck}
@@ -7050,7 +6965,6 @@ html.calm .activity-scene.capture .scene-target{animation:none!important}
 @keyframes lean-tap{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}28%{transform:translate(-1px,0);animation-timing-function:ease-in}40%{transform:translate(1px,0);animation-timing-function:ease-out}}
 @keyframes lean-sight{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}15%,45%{transform:translate(2px,0);animation-timing-function:ease-in-out}60%,80%{transform:translate(1px,0);animation-timing-function:ease-in-out}}
 @keyframes lean-cast{0%,100%{transform:translate(0,0);animation-timing-function:ease-out}12%{transform:translate(-3px,0);animation-timing-function:ease-in}22%{transform:translate(3px,0);animation-timing-function:ease-out}34%,76%{transform:translate(0,0);animation-timing-function:ease-in}80%{transform:translate(-2px,0);animation-timing-function:ease-out}}
-@keyframes lean-sidle{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}30%,62%{transform:translate(3px,0);animation-timing-function:ease-in-out}}
 @keyframes lean-pull{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}50%{transform:translate(-2px,0);animation-timing-function:ease-in-out}}
 /* Athleticism's gauntlet: the weight goes into each punch and comes back to the guard; under the pendulum the body sways back as it drops */
 @keyframes lean-jab{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}10%{transform:translate(-1px,0);animation-timing-function:ease-in}20%{transform:translate(3px,0);animation-timing-function:ease-out}40%{transform:translate(0,0);animation-timing-function:ease-in-out}60%{transform:translate(-1px,0);animation-timing-function:ease-in}70%{transform:translate(3px,0);animation-timing-function:ease-out}90%{transform:translate(0,0)}}
@@ -7097,7 +7011,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .lock-pips{display:inline-flex;gap:3px;vertical-align:middle;margin-inline:4px}
 .lock-pips i{width:10px;height:10px;border-radius:2px;background:var(--ground);box-shadow:0 0 0 1px var(--ink)}
 .lock-pips i.on{background:var(--brass)}
-.thief-tabs .tab-lock{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-family:var(--f-body);font-size:var(--fs-tag);line-height:var(--lh-tight);opacity:.85}
+:is(.thief-tabs,.bench-tabs) .tab-lock{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-family:var(--f-body);font-size:var(--fs-tag);line-height:var(--lh-tight);opacity:.85}
 
 /* The selected catch keeps its own art, from below the surface to the lift. */
 .activity-scene.fish .scene-target {
@@ -7247,7 +7161,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
     .close-card,.cmp,.combat-equipped-slot,.combat-gear-item,.copy-box,.create,.creature-ability,.ct-btn,.cw-area,
     .cw-chip,.cw-drop,.cw-dt,.cw-foe-pic,.cw-quest,.cw-trackmsg,.cw-plan,.defeat-caption,.dg-row,.dg-row.more,.disc-card,.else,
     .ench-gain,.ench-pips i,.ench-row,.est-count,.estate-fields,.estate-fields .plot,.estate-pasture,
-    .estate-route-target,.ev-deal,.ev-result,.event,.evr-tile,.explore-left,.field-tool,.fig-mark,.filter-toggle,
+    .estate-route-target,.explore-left,.field-tool,.fig-mark,.filter-toggle,
     .filter-toggle.on,.first-animal,.flyloot,.folk-card,.folk-head .folk-face.big,.food-tile,.furn,.gbtn,.gl-dot,
     .gladder li,.goal,.goal-choice,.gsprite,.gt,.gt.unk,.guild-row,.guild-seal,.h-lv,.h-stop,.h-task,.hfurn,
     .hfurn .pips i,.homestats div,.hq,.hroom,.hunt-kit-item,.hunt-recent i.fail,.hunt-steps > span,.hunt-track-steps li,
@@ -7262,7 +7176,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
     .story-stage-person img,.study-note,.swatch,.tab,.tabchip,.tag,.tbtn,.tech,.tech-family,.thief-perk,.thief-perk.off,
     .tile,.tile.locked,.tm-c,.toast,.tog .sw,.toolrow,.trophy,.tw-dot,.tw-floor,.tw-floor.later,.tw-n,.tw-prize,
     .understanding,.understanding.done,.unlock-grid > article,.wb-activity,.wb-banner,.wb-beds .bed,.wb-chip,.wb-decide,
-    .wb-do,.wb-face .portrait,.wb-next,.wb-opt,.wb-status,.wb-tile,.wb-totals > b,.wc,.wc-pill,.wh-mini,.wh-quest):not(button,[data-do],[role=button],[role=tab],[role=switch],a[href],input,textarea,select,.btn,.site-spot,.tc-room,.hearth-spot){
+    .wb-do,.wb-face .portrait,.wb-next,.wb-opt,.wb-status,.wb-tile,.wb-totals > b,.wh-mini,.wh-quest):not(button,[data-do],[role=button],[role=tab],[role=switch],a[href],input,textarea,select,.btn,.site-spot,.tc-room,.hearth-spot){
     border-color:transparent!important;outline-color:transparent!important}
   .fancy::before,.fancy::after{border-color:transparent!important}
 
@@ -7751,7 +7665,6 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 /* Project alternatives keep the shared control buffer. */
 .project-card .proj-line{row-gap:var(--ctl-gap,8px)}
 /* one home for an unlock (owner, 18 Dec 2026): a small yellow dot on the row, its category tab and its rail row */
-.unlock-new-badge{display:inline-block;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:#f2c94c;box-shadow:0 0 0 1.5px #2a1c10;flex:none;align-self:center;vertical-align:middle}
 
 /* ---- css/review_consistency.css ---- */
 @layer refinements{
@@ -7901,11 +7814,11 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
    anvil large with the piece on it, the card of choices beside it, the numbers and one button at the foot. Only the
    choices scroll; the anvil, the piece and the button stay put. */
 @layer journal{
-:root:root:root:root #view>.activity-workspace.forge-flow{grid-template-columns:220px 260px minmax(0,1fr)!important;align-items:stretch!important;height:100%!important;min-height:0!important}
-:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:224px 232px minmax(0,1fr)!important}
+:root:root:root:root #view>.activity-workspace.forge-flow{grid-template-columns:260px minmax(0,1fr)!important;align-items:stretch!important;height:100%!important;min-height:0!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:240px minmax(0,1fr)!important}
 :root:root:root:root:root #view:has(.forge-flow){overflow:hidden!important}
-:root:root:root:root #view .forge-flow>.forge-kinds{grid-column:2!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-:root:root:root:root #view .forge-flow>.forge-bench{grid-column:3!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+:root:root:root:root #view .forge-flow>.forge-kinds{grid-column:1!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+:root:root:root:root #view .forge-flow>.forge-bench{grid-column:2!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
 #view .forge-kind-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:8px;margin:-8px;min-height:0}
 #view .forge-kind{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;text-align:left;color:var(--ink)}
 #view .forge-kind.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
@@ -8103,7 +8016,7 @@ html.calm #view .forge-rig.strike{animation:none}
    One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
    selection blue or a yellow dot). Where the row is out of sight, one quiet ring on the nearest closed tab or the
    skill's rail row, in the colour of the lettering around it. */
-.unlock-new-badge{display:inline-flex;align-items:center;flex:none;align-self:center;margin:0 0 0 8px;padding:0 7px;min-height:20px;
+.unlock-new-badge{display:inline-flex;align-items:center;flex:none;width:max-content;white-space:nowrap;align-self:center;margin:0 0 0 8px;padding:0 7px;min-height:20px;
   border-radius:6px;background:#f6f6f3;color:#2f3b47;box-shadow:inset 0 0 0 1.5px #646b74;
   font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body,Rubik,sans-serif);letter-spacing:0;white-space:nowrap;pointer-events:none}
 /* on a choice card: the fixed slot, top right, clear of the picture and the name */

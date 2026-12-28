@@ -52,8 +52,8 @@ The journal now carries choices, not only voices (`js/quest_choices.js`).
   The button the game would pick is marked; after a minute of game time it is picked for you, so a quest never stalls
   while you are away. Once made, the card shows the choice as one quiet line.
 - **Choose your reward**: on hand-in, 20 Working quests show two rewards side by side (coins and an item, or XP and
-  the town's material) in place of the reward tiles. The quest is already complete. "Decide later" leaves the choice
-  under Decisions waiting on Home and Activity, where it never expires.
+  the town's material) in place of the reward tiles. The quest is already complete, and the choice stays
+  on the quest's own card, on the Current list, where it never expires.
 - Stage 3 (Story quests, the town closers' lasting rewards, the Questmaster and The Wick at Rest) is still to come.
 
 ## Story quests (4 December 2026, quest rewrite stage 3)

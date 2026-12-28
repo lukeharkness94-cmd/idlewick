@@ -418,8 +418,8 @@ dated line to the history file.
   the end state at once; Web Animations on transform, translate and opacity, rolls on `DQ.frame`, never Math.random.
   **Alive at rest** (stage 4; js/life_rules.js `DQ.LIFE` holds the timings table `T` in seconds and the pure decisions,
   js/life.js draws them; `tests/polish-life.cjs`): screens you only look at move gently, and only their pictures move.
-  The map: cloud shadows drift, smoke rises from towns you have restored (`LIFE.mapPlan`: none without a finished,
-  undamaged restoration, none under fog), owned boats bob off Saltmere, birds cross now and then, the sea glints away
+  The map: cloud shadows drift, smoke rises from towns you have restored (`LIFE.mapPlan`: none without a finished
+  restoration, none under fog), owned boats bob off Saltmere, birds cross now and then, the sea glints away
   from the fog, the hero's marker blinks; one canvas of the map's size laid over it (its own layer, no clicks, only
   last frame's boxes cleared). The shop: each town's keeper (`LIFE.KEEPERS`, a hero-style chibi with its own shelf, 64 ×
   40) sits where `LIFE.fitBox` finds the shop header free at the biggest whole-number scale (left out if nowhere),
@@ -470,7 +470,7 @@ dated line to the history file.
   on the hour by the player's clock, on Home and Town pages, each town its own (Withy Green's church bell counts the
   hour, Saltmere a foghorn and harbour bell, Cold Edge a gong, Mucklefen a wooden knock, Smeltham a bronze clang, Highstairs
   chimes, the Hollow a cracked bell, Mossbarrow a farm bell), once per hour, only in its first two minutes, none under
-  Always daytime; on the ambience bus and the Room filter. Pop-ups (`DQ.modal`, so the story screen and world events
+  Always daytime; on the ambience bus and the Room filter. Pop-ups (`DQ.modal`, so the story screen
   too) hush music and ambience by `D.HUSH` (-9 dB and a low-pass, 250 ms down, 600 ms back; one state, never deeper
   when pop-ups replace or stack). Equipping, unequipping and bank moves sound by the item's material
   (`DQ.itemMaterial`: metal, leather, cloth, wood, paper, gem, food, potion), one sound per gesture, landing with the item's flight (stage 3), Interface filter.
@@ -521,7 +521,7 @@ dated line to the history file.
   top): plain icon-and-word links with no chrome, 32px icons, the page you're on marked by a brass underline; the HUD's other parts keep their
   places (css/hearthside.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. The top bar's Backpack is the one way to the
   Hero pages (backpack and equipment, tools, bank); the portrait only shows the hero, their level and health (owner, 22 Dec 2026: one home per thing). Exploration sits with the skills. A menu shows a dot only for
-  something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. The 236px left rail holds the Now card (the one place the running task shows: its progress, Stop/Retreat, "then …" for the
+  something to do now (a quest to hand in, a site to finish, a crop to pick, a quest reward to choose), never a number. The 236px left rail holds the Now card (the one place the running task shows: its progress, Stop/Retreat, "then …" for the
   queue, the XP an hour in its tooltip; a name too long for "Fighting …" stands alone, never cut, `UI.fitNowName`), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
   three labelled groups (owner, 7 Dec 2026: "I like the skills being broken down"; `UI.DOCK_GROUPS`, js/shell.js):
   Gathering, Making, Venturing; a new skill joins a group there. The rail lists the skills you have learned and the two
@@ -672,9 +672,8 @@ dated line to the history file.
   finished (a main quest's story scene is its moment); every quest done; a legend, a named weapon or a rare curio found
   for the first time; a companion gained (caught or hatched). **Toast**: everyday news rises at the side (a level that opens something to do, make or catch, and milestones 10, 25,
   50, 75, 90 and 99; any other level goes to the bell and the rail bar's pop, and a skill's small perks are never
-  announced, the progress card above Uses showing one running "Perks so far" line instead; owner, 19 Dec 2026; quests ready, new and done, mini-bosses, defeats, achievements, eggs,
-  world events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
-  over the Combat page in a fight, on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026), and anywhere they rise above a gold button they would cover, the shop's Buy included (22 Dec 2026). Layers, low to high: the page, a world event's pill, notes, pop-ups, tooltips, the big moments, which put a tooltip away as they open. **Log**: the bell only (the first time you find an ordinary item, and every Field guide entry after the first; owner, 26 Dec 2026: "Bell only, always"; a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
+  announced, the progress card above Uses showing one running "Perks so far" line instead; owner, 19 Dec 2026; quests ready, new and done, mini-bosses, defeats, achievements, eggs): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
+  over the Combat page in a fight, on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026), and anywhere they rise above a gold button they would cover, the shop's Buy included (22 Dec 2026). Layers, low to high: the page, notes, pop-ups, tooltips, the big moments, which put a tooltip away as they open. **Log**: the bell only (the first time you find an ordinary item, and every Field guide entry after the first; owner, 26 Dec 2026: "Bell only, always"; a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
   is missing; worker jobs, furniture, rumours, bait
   and read hints, museum entries, loot). One act is one treatment (`DQ.foldNotes`): a quest hand-in that teaches a
   skill, levels it and finishes the quest shows its biggest note (or its story scene) and the rest go quietly to the
@@ -775,8 +774,8 @@ dated line to the history file.
   of vegetables; it opens Cooking), coat pegs, a fern and a bed nook with a patchwork quilt; where the window is
   narrower than the room the nook side is cropped, never the bookshelf; the goal card is a note pinned over the room's
   top right (the Goal Board's note in two columns, the next step beside the long-term track, so it stays above
-  the pegs, nook and kitchen shelves; on laptop-width rooms one 360px column, so the tools over the window stay in view; where Home's late board reaches the worktop the kitchen's target keeps the cupboard below it, `DQ.hearthPlace`), any decision waiting sits in a tray beside Step outside at its top left, and neither
-  covers a way in (`tests/hearth-overlap.cjs`); the notice board opens the Notice board; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
+  the pegs, nook and kitchen shelves; on laptop-width rooms one 360px column, so the tools over the window stay in view; where Home's late board reaches the worktop the kitchen's target keeps the cupboard below it, `DQ.hearthPlace`), and it covers no
+  way in (`tests/hearth-overlap.cjs`); the notice board opens the Notice board; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
   house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
   desk, the chest and the kitchen worktop in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
   few stops (a seeded plan); the room is drawn without them while they walk and they have a layer of their own at the
@@ -1039,7 +1038,7 @@ dated line to the history file.
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Highstairs has two mini-bosses (`js/minibosses.js`; a new region needs two
   with art, lore, weaknesses and a quest); combat XP counts damage up to the creature's remaining health; a first boss
-  victory ends the fight; damage types show what deals them (`DQ.dtypeSources`). Each town's two fighting areas share
+  victory ends the fight, its health bar emptying as the last blow lands (`tests/first-win-stage.cjs`); damage types show what deals them (`DQ.dtypeSources`). Each town's two fighting areas share
   no creature (owner, 13 Dec 2026: "the overlap is removed"; `D.ROSTER`, the list in docs/hunting.md,
   `tests/creature-roster.cjs`).
 - **Champions** (owner, 13 Dec 2026, A8: "named elite variants of ordinary monsters with a bespoke reward, one per
@@ -1104,6 +1103,10 @@ dated line to the history file.
   skill opens by level or by doing (`actionReq`; Smithing: hold 5 copper and 5 tin ore, Crafting: hold 10 flax fibres,
   Thieving: Hero 13 and a visit to Mossbarrow). A main quest may still teach its skill on hand-in if the hero has not
   learned it (`q.teaches`; `q.unlocks` reads as the skill only while it is locked), and never names itself as the way in.
+- **Pockets are picked from behind** (owner, 28 Dec 2026: "make them similar size to me and maybe the animation has me creeping up on
+  them"): in the scene the nine people stand full height from the side, looking away, the purse on the near hip
+  (`A.MARK_SIDE`, js/hand_pockets_1.js, 72 × 96 beside the hero; the dwarf shorter); the hero tiptoes up from a few paces behind, stops, dips a
+  hand in and creeps back (`SPEC.thieve`, `DQ.creepAt`). A new person to rob needs that drawing as well as the card's.
 - **Thieving: three menus, rooms and locks** (owner, 12 Dec 2026: "I want burglaries and heists to be their own
   separate menu options that unlock as you level up ... completely rethought ... consider actual house sizing!";
   `js/thieving_jobs.js` the rules, `js/thieving_scene.js` the pictures, the THIEF table in js/data.js;
@@ -1240,7 +1243,8 @@ dated line to the history file.
   shows one pen at a time, picked from tabs of the pens you own with their ready counts (owner, 16 Dec 2026, focused
   pens), at the biggest whole-number scale that fits (2x to 8x) with a yard pixel a hero pixel, so each animal stands
   at its real size and wanders the yard on `DQ.frame` (a hive stays put; still under calm). A click selects an animal
-  for the panel on the right (Pet, Collect, Sell). An older save keeps every animal. **One yard, two kinds** (owner,
+  for the panel on the right (Pet, Collect, Sell). The yard shrinks to leave room for the next pen's plan under it, so buying an
+  animal is in reach with the plan open or shut (owner, 28 Dec 2026). An older save keeps every animal. **One yard, two kinds** (owner,
   22 and 25 Dec 2026): the farm's pens and the beasts' homes share one row of tabs over both pages (`UI.yardStrip`,
   js/beast_homes.js; a pen's tab opens it on Farming, a home's on Beastmastery) and one gold button at its end that
   collects the lot; no pen or home has a Collect of its own.
@@ -1309,8 +1313,9 @@ dated line to the history file.
   together or not at all. A grip heals in ordinary fights (`D.GRIPS`: oak 1 HP every 5 wins up to elder 3 every 3,
   never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. **Masterwork II and III** (owner, 21 Dec 2026, polish sweep decision 23: "Higher masterwork tiers") are laid on the finish before, on a copy held, for three times its coins and twice its bars (astral sword: 360,000, then 1.1M, then 3.2M coins; a voidsteel or starmetal one costs what the astral or elder weapon it began as does), and raise it to +7% and +10%, Masterwork II also taking two crown coral and III two edge pearls (below); each shows on the weapon (a thin gold inlay down the blade, then a broad bright one; a bow's tips, then its limbs; on starmetal, gold already, the lines are cut in dark metal) and is its own id (`__mw2`, `__mw3`). Neither adds damage or works against a
   boss, mini-boss, tower or champion. A shop's weapon links to its recipe.
-- **The forge** (owner, 18 Dec 2026; `js/forge.js`, the forge block in css/hearthside.css): Smithing's first
-  column has a Forge category ("Your own") beside the plain recipes, which stay for batches. Its list picks the kind
+- **The forge** (owner, 18 Dec 2026; `js/forge.js`, the forge block in css/hearthside.css): a tab along the top of
+  Smithing, Customise your gear, beside Recipes and Made to order (owner, 28 Dec 2026: "their own top menu items"; `js/bench_tabs.js`);
+  the plain recipes stay for batches. Its list picks the kind
   (sword, dagger, warhammer, knives, axe, pickaxe); the bench is a big anvil, no hero, at a whole-number scale with the
   piece's shadow on it: the top half picks the blade's or head's metal, the bottom half the handle's wood. The card
   beside it shows the choices for the part clicked (a tool's Head, Handle or Oil; a weapon's Blade or Finish). Blade lists your own weapons of that kind, what the picked one can be turned into, then new ones; Finish has a tile for each handle's wood, a line saying what the picked one heals, and the three Masterworks, all in view at 1440 × 900 and up (owner, 21 and 26 Dec 2026), and the anvil's lower half opens it. A new metal, a handle and a finish can be picked together and are one spend. Each row its picture, name
@@ -1323,8 +1328,8 @@ dated line to the history file.
   rest (every stat, the handle's heal, the finish, XP) behind Compare all stats, which only shows or hides. Then the
   costs and one button. Forging spends and saves at once, then the piece is built over
   about 6 s in three stages with anvil strikes (a click hurries it; still under calm and reduced motion).
-  **Crafting's Workbench** (owner, 18 Dec 2026, polled with the forge: "Matching bench in Crafting") is the same page in
-  Crafting's first column ("Your own", `UI.workbench`): the kinds are bow, crossbow, staff and
+  **Crafting's Workbench** (owner, 18 Dec 2026, polled with the forge: "Matching bench in Crafting") is the same page on
+  Crafting's own tab, Customise your weapon (`UI.workbench`): the kinds are bow, crossbow, staff and
   wand, the bench a 64 × 64 bowyer's bench with its leg vise, hung drawknife and rasp, string, glue and shavings (`A.workbenchBig`, js/pixel_smith_gear.js) with no hero; the top half picks
   what the body is made of (Body), the bottom half the stock's or haft's wood, then the same finish, which still needs
   the Smithing anvil for its tier; one Make button, Crafting XP, a knife's sound and no forge fire. A shop's bow, staff,
@@ -1428,14 +1433,14 @@ dated line to the history file.
   offers Mabel's food route or Peg's timber route and teaches basic Cooking at acceptance. Each route
   leaves something kept (owner, 4 Dec 2026; `js/first_steps_gifts.js`, `S.fork`, `tests/first-steps-gifts.cjs`): Mabel's
   apron (Cooking XP +5%) with her fish stew recipe, or Peg's hand axe (Woodcutting 5% faster), both shown on the
-  choice; kept things, not pack items; from Mossbarrow the other is offered in Decisions waiting for 2,500 coins. **A paid offer is never refused for good**
-  (owner, 22 Dec 2026; `js/kept_offers.js` `DQ.keptOffer`, `tests/rule-breaks.cjs`): its buttons are Buy and Not now, and
-  Not now puts it on the Rare wares shelf of its town's shop (`S.shelf`) until it is bought, paid and handed over
+  choice; kept things, not pack items; from Mossbarrow the other is on that town's Rare wares shelf for 2,500 coins. **A paid offer is never refused for good**
+  (owner, 22 Dec 2026; `js/kept_offers.js` `DQ.keptOffer`, `tests/rule-breaks.cjs`): it goes straight on
+  the Rare wares shelf of its town's shop (`S.shelf`) with a note in the bell (28 Dec 2026), and stays until it is bought, paid and handed over
   together; a new offer of this kind registers there. Boss estimates begin
   qualitative, with details earned through a 45-second scout or a real attempt. Unattended work causes no new
   pickpocket injury, makes no mark warier and breaks no field trap. Source work guarantees a first rare
   find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
-  approaches and permanent recipes. A restored town's festival, once funded through its world event, returns every week (`D.TOWN_OCCASIONS`). Optional paid salvage crews credit
+  approaches and permanent recipes. Optional paid salvage crews credit
   up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
   purchases and existing accepted quest progress consistent. Peg's letter-before-creation proposal is separate.
 - **Quests**: any number of main quests may be accepted at once (owner, 6 Dec 2026; Home shows the first active one in
@@ -1460,12 +1465,13 @@ dated line to the history file.
   5,000 coins (`D.LEDGER_PRICE`); no exclusive item is ever without a later way to it. A twist left alone for 60 seconds of game time picks itself: the option the player
   highlighted, else the way the hero can do, the first when there is nothing in it. **Every quest decision picks, then
   confirms** (owner, 11 Dec 2026; `js/pick_confirm.js` `UI.pickConfirm`, `tests/pick-confirm.cjs`): a twist, the choice
-  of two rewards (hand-in card and Decisions waiting), a side story's approach, a story scene's decision and a chapter's
+  of two rewards (on the quest's card), a side story's approach, a story scene's decision and a chapter's
   ending. A click only highlights (kept in memory, nothing saved); each option says what it does (the objective it
   sets, the reward it pays, or that only the story remembers it); one button names the highlighted option and commits
   it. Option ids ride on `data-pick`, never `data-b`, which marks a bound figure. The 20 mid-tier ones pay one of two rewards, coins with an item
   (`D.QUEST_PAY_ITEM`) or XP with the town's material: handing in finishes the quest at once, and the choice is made on
-  the hand-in card or waits under Decisions waiting (`S.inbox`, type `questpay`, paid through `DQ.resolveEvent`). No
+  the quest's card (`DQ.questPay`, paid and saved together); until it is, the quest stays on the Current list as "Choose" and lights the
+  Quests menu (28 Dec 2026). No
   choice locks anything away: every reward item is made, found or sold elsewhere, and a quest finished before this rule
   is never paid again. **Story quests** (`js/quest_story.js`, `tests/quest-story.cjs`): the eight town-closing quests are
   cosy work, never a fight: finish a restoration (objective `restored`, read from the town), cook or bring a meal, have
@@ -1511,13 +1517,12 @@ dated line to the history file.
   before Seal and send and records `S.seen.intro`; under calm and reduced motion each beat is one still frame. Replay from the Journal; automated browsers skip it unless
   `localStorage['idlewick.intro'] = '1'` (`tests/intro.cjs`).
 - **Restoration** shows what changed (ruined and restored art, the benefit, a villager's thanks). Every restored building gives its own small effect (its `fx`; owner, 29 Nov: switched back on for every
-  save) and restoring all six in a town earns the town's reward (`D.TOWN_RESTORED`, shown in the Village header); damage
-  pauses both until repaired. Standing is derived
-  (10 per finished non-relic project), never a currency; local supplies need standing and the restored, undamaged
+  save) and restoring all six in a town earns the town's reward (`D.TOWN_RESTORED`, shown in the Village header). Standing is derived
+  (10 per finished non-relic project), never a currency; local supplies need standing and the restored
   building. Restoration migration version 1 rules in docs/connected-systems.md.
 - **Every town gate has two keys** (owner, 4 Dec 2026; `js/town_second_key.js`, `tests/town-second-key.cjs`): the next
   town opens by beating the town's boss or, slowly and peacefully, by restoring it. Once every non-relic restoration
-  in a town is finished and undamaged, a last stage, the grand opening, costs 15,000 coins and ordinary materials the
+  in a town is finished, a last stage, the grand opening, costs 15,000 coins and ordinary materials the
   town's projects use (`D.GRAND_OPENING`; needs as held / required tiles, atomic with rollback on a failed save, hold to
   confirm). It opens the next road exactly as the boss win does for travel and nothing else: no trophy, kill or boss
   quest, and the boss stays to fight, so never read "town unlocked" as "boss beaten". The last town has none. The map's
@@ -1595,30 +1600,21 @@ dated line to the history file.
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
   towers (visible but locked until Combat 10, including direct fights, `D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio. The Hollow Spire's top floor is the one that says it's an optional stretch and what to bring (`stretch` in
   `D.TOWERS`; owner, 25 Dec 2026).
-- **World events** (`js/world_events.js`; owner, 11 Dec 2026: "much less often and have much more impact"): the
-  first an hour into real play (`S.playtime`), then one every 3 to 4 hours, live or for time away, and at most one
-  per absence; away encounters (plan.js) wait for the first 15 minutes. Six events, each able to leave something
-  lasting: a falling star (mine 1,500 ore for star shards, a curio and a recipe), a traveller (a settler worker for a
-  free bed, or a stall: that town's shop 5% cheaper for good), bandits (hunt them in a chain of three fights for a named
-  weapon or chests, or pay a toll for a quiet day), a raid on a restored town (fight it off and the site is fortified:
-  half its effect again and never damaged by events), a travelling merchant (one recipe, egg or gem), and a festival
-  (fund it and that town holds it every week on that weekday, +10% XP there that day). One event waits at most
-  (`DQ.WORLD_CAP` 1); a new one settles the waiting one with its sensible free default (`DQ.worldSettle`). Nothing is
-  lost by waiting or being away: every default is free and harmless, declining never locks anything. An event never
-  opens by itself (owner, 7 Dec 2026: one notification hierarchy): a toast says what happened and where, it waits in
-  `S.inbox`, and its town's scene shows a brass marker over the square (`js/world_ui.js` marks, placed clear of the
-  site signs); the toast, the marker or its Activity card opens its full-screen scene, with work running behind it;
-  Decide later or Escape keeps it. Choices resolve atomically, unaffordable ones show why, fights need the event's
-  town, every event has a free choice; each event's first lasting result leaves its curio for the hearth's shelf
-  (`D.CURIOS`). What lasts is saved in `S.worldKept`. Buildings can be damaged, never destroyed; repair is cheap. No
-  spendable reputation.
-- **Away encounters** (plan.js, 21 types): least-seen first, never discarded at capacity, outcomes replace their slot,
-  chosen in a large scene; Welcome Back opens with a two-line diary entry written from the real report (town, hour and
+- **Nothing waits on a decision** (owner, 28 Dec 2026: "let's get rid of the decisions in town ... they're just another button to
+  click at this point"): there are no world events, no away encounters, no Decisions waiting and no building damage. Anything that
+  replaces them has to change the town you can see, and is shown to the owner as concepts first. **What they gave turns up at work**
+  (`js/stray_finds.js`, `D.STRAY_FINDS`, regression T2 and T3): star shards from Mining 30 (1 in 500 an ore; the first is certain
+  by 1,250 and brings the Stargazer's hood's pattern and the star itself), a stranger's map on walks, the toll board from robbers, a
+  bent gate bar from bosses and mini-bosses, the mule's bell from pickpocketing and the festival ribbon from Crafting, each a small
+  chance certain by its count (`S.museum.tries`), with the work, the odds and the count in the Museum. Time away counts, a forecast
+  doesn't. Hunter's feast comes from roe deer and Lantern tea from baking bread. A new curio needs a row there. Older saves are paid
+  back for festivals, stalls and reinforced buildings (`DQ.SAVE_REV` 9).
+- **Welcome Back** opens with a two-line diary entry written from the real report (town, hour and
   weather now, the main task, the level it brought), then one list of what happened (js/welcome.js `UI.awayNews`): the notes,
   the same news folded into one line with a count, places discovered, finished studies and what the beasts gained; then the
   totals. **The biggest news is its main button** (owner, 22 Dec 2026: "Biggest news"; `UI.returnNews`): a reward to claim,
   else a building to finish, else crops or animals to collect, with a pale Carry on beside it; with none, Carry on is the
-  gold one. Decisions keep in Activity without a button to put them off. Raw food brought home offers to cook it next, and
+  gold one. Raw food brought home offers to cook it next, and
   after four hours or more there is sometimes a neighbour's note under the door. A new line goes in js/welcome.js or wraps
   `UI.welcomeBody`; `tests/hook-callers.cjs` fails when a wrapped hook has no caller left in the game.
 - **Seasons** follow the real month (`DQ.season()`): autumn leaves, spring blossom, summer butterflies, winter snow in
@@ -1641,6 +1637,11 @@ dated line to the history file.
   gear, boats and restorations already did. Needs show as named held / required tiles with a source route, a short
   build refuses with one plain sentence, the spend is atomic with rollback on a failed save, and big builds hold to
   confirm like big purchases.
+- **Each stage asks for its own wood** (owner, 28 Dec 2026: "Hazel and Birch", "The wood of their stage", "Silver takes Ash"): Withy Green's
+  buildings, grand opening and A Map in the Bark take hazel or birch, never oak; Mossbarrow's market, the cottage, its garden, first
+  fireplace, larder and feeding trough and the Timber cottage take birch, the first two bought farm plots hazel and Saltmere's jetty palm.
+  Iron tools take oak, silver ash, steel willow. Regular logs are for the well, the inn, first tools, bows, planks, fuel and small early
+  jobs. A tree never pays less XP than one that opens before it, wild flax included (`tests/unique-levels.cjs`).
 - **The cottage: Fittings and Decor** (owner, 4 Dec 2026; `js/data2.js` `D.ROOMS`, `js/decor.js`, `tests/decor.cjs`):
   decorating is two things and the page says which. **Fittings** are the seven rooms' three tiered pieces each, every
   one a permanent stat bonus, called fittings wherever the player reads about them (never furniture); their coins
@@ -1721,8 +1722,7 @@ dated line to the history file.
   more lamps between its own, a fountain or well, flower boxes or banners on its lit homes and a roof over its market.
   Each is bought once for coins (10,000 to 70,000 at Withy Green, times the town's step to 18 at the Hollow Crown, about
   10.3M in all) and its house's materials (from Saltmere on the fountain also takes storm glass and the market roof cloud silk, two rising to five at the Hollow Crown), spent and saved together or not at all (big ones hold to confirm), and gives
-  1% to whatever the town is known for (below; owner, 24 Dec 2026, in place of the +1% XP they gave while you stood there), paused like the town's reward while a
-  building there is damaged. They dress what is already there: nothing in a town's plan moves; the fountain and the
+  1% to whatever the town is known for (below; owner, 24 Dec 2026, in place of the +1% XP they gave while you stood there). They dress what is already there: nothing in a town's plan moves; the fountain and the
   roof stand where `D.TOWN_IMPROVE.at` puts them, clear of the sites, the house plot, the landmark and the bell, and a
   roof over empty ground gets a trestle and crates. Saved in `S.townImp` ({ townId: [kind] }; unknown towns and kinds
   dropped on load); nothing in a forecast or simulation; the scene's cache key carries `extras.imp`.
@@ -1731,9 +1731,7 @@ dated line to the history file.
   Town projects for nothing and kept at least a day. **Market town**: its shop is always at market-day prices, 10% off and 10%
   more for sales (the better of that and a real market day, never both; plain prices in forecasts and time away). **Craft
   town**: every order on the Notice board pays 5% more coins, craft towns adding up. **Festival town**: on its own weekday
-  every skill earns 5% more XP wherever the hero is, time away included; the best festival of the day counts, and a funded
-  festival's own 10% in its town isn't added to. Each improvement adds 1% (15%, 10% and 10% at most). It stops while a
-  building there is damaged. Saves from before the rule with improvements start as festival towns that can change at once.
+  every skill earns 5% more XP wherever the hero is, time away included; the best festival of the day counts. Each improvement adds 1% (15%, 10% and 10% at most). Saves from before the rule with improvements start as festival towns that can change at once.
   Saved in `S.townSpec` ({ town: { id, at } }). The scene is dressed for it (`extras.spec`, in its cache key): a new town needs
   its three dressings and a day.
 - **Suppers** (owner, 24 Dec 2026: "Three stories, then a keepsake"; `js/suppers.js`, `js/supper_data.js`, keepsakes drawn in
@@ -1748,12 +1746,12 @@ dated line to the history file.
 - **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): on Carpentry's Joinery tab, Carve a
   sign opens a sheet: pick a restored building, one of the motifs that suit it (`DQ.signMotifsFor`, the star always
   among them) and carve for two planks. The sign hangs on the building in the town scene (`extras.signs`); carving again
-  replaces it; a damaged building shows none until repaired. Appearance only: no XP, bonus or unlock. Saved in
+  replaces it. Appearance only: no XP, bonus or unlock. Saved in
   `S.signs`, spent and saved together.
 - **Made to order** (owner, 22 and 25 Dec 2026: "A named piece on show", "Pick one of three"; `js/commissions.js`,
   `js/commission_data.js`, drawings in `js/hand_showpieces_1.js` to `_3.js` and `js/hand_dress_2.js`, where each stands
-  `js/commission_art.js`, `tests/making-skills.cjs`, `tests/making-skills-ui.cjs`): a category at the foot of Cooking's, Smithing's and
-  Crafting's first column. At 60, 75 and 90 somebody asks for a one-off piece for their town; the hero picks one of three designs and
+  `js/commission_art.js`, `tests/making-skills.cjs`, `tests/making-skills-ui.cjs`): a tab along the top of Cooking,
+  Smithing and Crafting, locked with its level until 60 (owner, 28 Dec 2026). At 60, 75 and 90 somebody asks for a one-off piece for their town; the hero picks one of three designs and
   makes it once, and it stands in that town's scene with their name on it (`extras.made`, in the scene's cache key). The first piece pays
   coins and 15% of that level. They keep the pattern: a dish to cook from then on, a piece of decor or something to wear, none of it any
   stronger than what they could make already. The other two can be made whenever they like, and which is on show changes for nothing.
@@ -1770,7 +1768,7 @@ dated line to the history file.
   joinery from three (`D.JOINERY`): carved gateposts make its own bonus 1.4 times as strong, the other two swap it for a
   different one (24 kinds, each offered at four buildings; XP +5%, gathering, coins and the like; never damage taken, food or
   damage). It takes the town's planks (8 to 14, normal at level 4 up to elder at 90) once and pays XP once; from then the piece
-  goes up, comes down and swaps for nothing. Nothing on a building that is ruined or damaged. It stands beside its building in
+  goes up, comes down and swaps for nothing. Nothing on a building that is ruined. It stands beside its building in
   the town scene in the town's wood (`extras.join`, in the scene's cache key). A building's bonus is read through
   `DQ.projectFx(id)` and its words through `DQ.projectGain(id)`, never from `D.PROJECTS` directly. Saved in `S.joinery`
   ({ id: { up, made } }), spent and saved together, nothing in a forecast. A new piece needs its drawing, a line and a bonus that
@@ -1886,7 +1884,7 @@ The runner covers everything; these are the ones to read when you touch an area.
 `tests/regression.cjs`, `restock` (Node only), `script-removal` (each non-core script left out in turn; Node only) and `action-names` (one owner per button action), `hook-callers` and `dead-ends` (no hook, button, action or page left behind; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `hand-art` (every picture drawn by hand, front and side one animal, none twice), `art-pixel`, `creature-polish-2` (small animals), `creature-polish-4` (the towns' people), `villager-faces`, `drill-art`. Pages: `markup-balance` (every page's tags close, six heroes). Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
-`world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
+`world-life`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,

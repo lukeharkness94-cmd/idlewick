@@ -41,7 +41,7 @@ const { chromium } = require('playwright');
     /* 5 */
     await p.setViewportSize({ width: 1440, height: 900 });
     // Wait for the equipment panel to finish entering before checking every hit target.
-    await p.evaluate(() => { DQ.go('combat'); DQ.ui.render(true); });
+    await p.evaluate(() => { DQ.go('combat'); DQ.ui.render(true); }); await p.locator('.cwj-toggle').click(); /* the gear is in the drawer since 16 Dec 2026 */
     const slots = await p.waitForFunction(() => {
       const buttons = [...document.querySelectorAll('.combat-equipped .eq')];
       if (buttons.length < 7) return false;

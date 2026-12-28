@@ -24,7 +24,7 @@ if (!R || !UI) return;
 const T = R.T, ms = s => Math.round(s * 1000);
 const COMP = 'replace'; /* glides and settles own the transform for their quarter second; hover lifts use translate */
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const popup = () => !!document.querySelector('.modal, .story-stage, .encounter-moment, #intro:not([hidden])');
+const popup = () => !!document.querySelector('.modal, .story-stage, #intro:not([hidden])');
 /* time away (DQ.simulate) counts as offline until a moment after it returns, so the redraw that reports it moves nothing */
 let simEnd = -1e9, simming = 0;
 const sim0 = DQ.simulate; if (sim0) DQ.simulate = (...a) => { simming++; try { return sim0(...a); } finally { simming--; simEnd = performance.now(); } };

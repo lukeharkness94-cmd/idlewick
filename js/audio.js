@@ -629,15 +629,15 @@ D.AMBIENCE = {
   hollow: { bed: ['lowpass', 300, .04], drone: true, nature: [['whisper', 8, 16]], tiers: { ruined: [['wind', 7, 15]], mending: [['hammer', 12, 26], ['whisper', 10, 20]], restored: [['chatter', 10, 22], ['bell', 30, 60]] } },
 };
 D.AMBIENCE_FESTIVAL = [['children', 3, 7], ['market', 3, 8], ['pipe', 2, 5], ['chatter', 2, 6]];
-/* how restored a village is: its finished, undamaged projects */
+/* how restored a village is: its finished projects */
 DQ.restorationTier = town => { const st = DQ.S, P = Object.entries((DQ.data || {}).PROJECTS || {}).filter(([, p]) => p.town === town); if (!st || !P.length) return 'mending';
-  const f = P.filter(([id]) => st.projects[id] && !(st.damaged || {})[id]).length / P.length; return f < .34 ? 'ruined' : f < .75 ? 'mending' : 'restored'; };
+  const f = P.filter(([id]) => st.projects[id]).length / P.length; return f < .34 ? 'ruined' : f < .75 ? 'mending' : 'restored'; };
 /* the whole audio state as plain data (no AudioContext needed): what should be playing, and how loud the village is */
 DQ.ambiencePlan = (town, tier, o = {}) => { const A = D.AMBIENCE[town] || D.AMBIENCE.willowbrook, calm = !!o.calm;
   const layers = o.combat ? [] : [...A.nature, ...(A.tiers[tier] || []), ...(o.festival ? D.AMBIENCE_FESTIVAL : [])].map(([n, lo, hi]) => [n, calm ? lo * 2 : lo, calm ? hi * 2 : hi]);
   return { town, tier, bed: A.bed, layers, duck: o.combat ? .25 : 1, key: `${town}|${tier}|${o.festival ? 1 : 0}` }; };
 DQ.audioState = () => { const st = DQ.S; if (!st) return null; const town = st.town || 'willowbrook', combat = !!(DQ.act && DQ.act.kind === 'fight'), on = st.settings.ambience !== false && !st.settings.muted;
-  const plan = DQ.ambiencePlan(town, DQ.restorationTier(town), { combat, festival: !!(DQ.worldFestival && DQ.worldFestival()), calm: !!st.settings.reduceFx });
+  const plan = DQ.ambiencePlan(town, DQ.restorationTier(town), { combat, festival: !!(DQ.festivalHere && DQ.festivalHere()), calm: !!st.settings.reduceFx });
   return Object.assign(plan, { mode: combat ? 'combat' : 'village', music: combat ? (isBossy() ? 'boss' : 'combat') : town, ambienceOn: on, volumes: { master: st.settings.muted ? 0 : (st.settings.masterVol ?? 1), music: st.settings.music ? st.settings.musicVol : 0, ambience: st.settings.ambience === false ? 0 : (st.settings.ambVol ?? .45) * plan.duck, effects: st.settings.sfx ? st.settings.vol : 0 } }); };
 let ambTown = null, ambKey = null, ambNodes = [], ambLoop = null;
 /* ambience timers forget themselves once they fire, so a long session never accumulates thousands of stale ids */
@@ -694,7 +694,7 @@ DQ.ambienceRefresh = () => {
   if (!ctx) return; applyVolumes();
   const st = DQ.audioState(), want = S().ambience === false ? null : st.town;
   /* the layers follow the village, its restoration tier and festivals; a fight only ducks them (no restart, so no stacking) */
-  const plan = want && DQ.ambiencePlan(want, st.tier, { festival: !!(DQ.worldFestival && DQ.worldFestival()), calm: !!S().reduceFx });
+  const plan = want && DQ.ambiencePlan(want, st.tier, { festival: !!(DQ.festivalHere && DQ.festivalHere()), calm: !!S().reduceFx });
   if (!want) { if (ambTown) { stopAmbience(); ambTown = null; ambKey = null; } }
   else if (plan.key !== ambKey) startAmbience(want, plan);
   DQ.roomRefresh();
@@ -836,7 +836,7 @@ DQ.roomRefresh = () => {
 /* read-only: each room layer's wanted level, its gain right now, and whether it is fading out (tests, long sessions) */
 DQ.roomState = () => { const out = {}; for (const [k, L] of Object.entries(room)) out[k] = { target: L.target, gain: L.g.gain.value, dying: !!L.dying, timers: L.timers.size, tier: L.tier || null, events: L.events || 0, errors: L.errors || 0 }; return { on: roomOn(), inputs: DQ.S ? roomInputs() : null, layers: out }; };
 /* ---------- Pop-ups hush the world (owner, 27 Nov 2026, subtle polish) ----------
-   While a pop-up is open (DQ.modal: pop-ups, the story conversation, a full-screen world event) the music and the
+   While a pop-up is open (DQ.modal: pop-ups, the story conversation) the music and the
    ambience (village details, room layers, town bells) glide down by D.HUSH.db through a gentle low-pass (12 dB per
    octave, Q .5 so nothing rings) over `down` seconds, and come back over `up` when the last pop-up closes. Effects stay
    clear. The hush is one state, read from the page (is any `.modal` open?), so a pop-up that replaces another, or two

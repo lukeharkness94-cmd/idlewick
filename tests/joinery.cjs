@@ -4,7 +4,7 @@
      swap is offered at the same number of buildings and every bonus is one the game applies;
    2 a piece is refused without the level, the planks or the restoration, costs its planks once and saves with them, a
      failed save gives them back, and after that it goes up and down for nothing, one at a time;
-   3 the bonus follows what is up: stronger, swapped or its own, nothing while the building is damaged, and no swap makes
+   3 the bonus follows what is up: stronger, swapped or its own, and no swap makes
      a hero harder to kill; the cards say what is really given;
    4 a damaged record is cleaned as a save loads, and a forecast fits nothing;
    5 furniture made at the bench is owned like bought decor, once, whichever way it came;
@@ -28,7 +28,7 @@ const real = Object.keys(D.PROJECTS).filter(id => !D.PROJECTS[id].relic), fxOf =
   S.inv.plank_normal = 7; assert.equal(Q.joineryWhy('forge', 'rack'), 'short'); S.inv.plank_normal = 20; saves = false; assert.equal(Q.fitJoinery('forge', 'rack'), false); saves = true; assert.equal(Q.have('plank_normal'), 20, 'a failed save gives the planks back'); assert.equal(Q.joineryUp('forge'), null);
   const x0 = S.xp.carpentry; assert.ok(Q.fitJoinery('forge', 'rack')); assert.equal(Q.have('plank_normal'), 12); assert.ok(S.xp.carpentry > x0, 'making one teaches you something'); assert.equal(Q.fitJoinery('forge', 'rack'), false, 'it is up already');
   assert.ok(Q.fitJoinery('forge', 'sieve')); assert.equal(Q.have('plank_normal'), 4); const x1 = S.xp.carpentry; assert.ok(Q.fitJoinery('forge', 'rack'), 'one you have made goes back up'); assert.equal(Q.have('plank_normal'), 4, 'for nothing'); assert.equal(S.xp.carpentry, x1, 'and teaches nothing twice');
-  assert.deepEqual(J(Q.joineryShown('willowbrook')), { forge: 'rack' }, 'one at a time'); S.damaged = { forge: 1 }; assert.deepEqual(J(Q.joineryShown('willowbrook')), {}); assert.equal(Q.joineryWhy('forge', 'sieve'), 'broken'); S.damaged = {}; assert.ok(Q.joineryDown('forge')); assert.equal(Q.joineryUp('forge'), null); assert.ok(Q.joineryMade('forge', 'rack'));
+  assert.deepEqual(J(Q.joineryShown('willowbrook')), { forge: 'rack' }, 'one at a time'); assert.ok(Q.joineryDown('forge')); assert.equal(Q.joineryUp('forge'), null); assert.ok(Q.joineryMade('forge', 'rack'));
   pass('level, planks and restoration asked for; paid once with the save; up and down for nothing'); }
 
 { const S = hero(); for (const id of real) S.projects[id] = 1; for (const w of ['normal', 'oak', 'willow', 'maple', 'yew', 'magic', 'elder', 'wraithbark']) S.inv['plank_' + w] = 999; const base = J(fxOf());
@@ -39,7 +39,6 @@ const real = Object.keys(D.PROJECTS).filter(id => !D.PROJECTS[id].relic), fxOf =
   assert.ok(Math.abs(fxOf().dr - base.dr) < 1e-9); for (const id of real) Q.fitJoinery(id, 'posts'); const all = fxOf(); assert.ok(all.dr - base.dr < .045 && all.heal - base.heal < .08, `gateposts everywhere: damage −${((all.dr - base.dr) * 100).toFixed(1)} points, food +${((all.heal - base.heal) * 100).toFixed(1)}`);
   /* the words of the buildings themselves are the words the joinery uses */
   for (const id of real) assert.equal(Q.joinerySay(D.PROJECTS[id].fx), D.PROJECTS[id].reward, id);
-  S.damaged = { inn: 1 }; assert.ok(fxOf().heal < all.heal, 'a damaged building gives nothing, gateposts or not'); S.damaged = {};
   pass(`the bonus is the one that is up (all gateposts: ${((all.dr - base.dr) * 100).toFixed(1)} points less damage, food +${((all.heal - base.heal) * 100).toFixed(1)})`); }
 
 { const S = hero(); S.projects.inn = 1; S.inv.plank_normal = 50; Q.forecasting = true; assert.equal(Q.fitJoinery('inn', 'table'), false); Q.forecasting = false; assert.equal(S.joinery, undefined);

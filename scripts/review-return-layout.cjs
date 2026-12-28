@@ -86,7 +86,6 @@ async function record() {
       return {
         hero: Q.advLvl(), awayMs: S.lastAway?.gap, effectiveMs: Q.offlineEff(6 * 3600000),
         activity: Q.actLabel(), current, afterQuestCompleted, quest: originalQuest,
-        encounters: S.inbox.length,
         sections: [...document.querySelector('.wb').children].map(element => ({
           className: element.className, copy: element.innerText.trim(),
         })),

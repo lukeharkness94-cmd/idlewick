@@ -69,7 +69,7 @@ for(let m=0;m<MIN*2;m++){ // half-minute steps
  /* the diary (23 Dec 2026): what the hero is doing each half minute and how many things have been done, opened or asked */
  diary.push(await p.evaluate(minute=>({ minute, act: DQ.act ? DQ.act.kind+':'+DQ.act.id : null, sk: DQ.act ? DQ.actSkill(DQ.act) : null, hero: DQ.advLvl(), combat: DQ.combatLvl(), coins: DQ.S.coins,
   lv: Object.fromEntries(Object.keys(DQ.S.xp).filter(k => DQ.S.xp[k] > 0).map(k => [k, DQ.lvl(k)])), open: DQ.data.SKILLS.filter(k => DQ.skillUnlocked(k.id)).map(k => k.id), done: Object.values(DQ.S.q).filter(q => q.s === 'done').length,
-  active: Object.values(DQ.S.q).filter(q => q.s === 'active' || q.s === 'ready').length, waiting: (DQ.S.inbox || []).length, projects: Object.keys(DQ.S.projects).length, kinds: Object.keys(DQ.S.beast.kills || {}).length }), minute));
+  active: Object.values(DQ.S.q).filter(q => q.s === 'active' || q.s === 'ready').length, projects: Object.keys(DQ.S.projects).length, kinds: Object.keys(DQ.S.beast.kills || {}).length }), minute));
  if(nx!==lastNext){acts.push((m/2).toFixed(1)+'m NEXT: '+nx);lastNext=nx;}
 }
 const log=await p.evaluate(()=>LOG);const st=await p.evaluate(()=>({hero:DQ.advLvl(),combat:DQ.combatLvl(),coins:DQ.S.coins,lv:Object.fromEntries(Object.keys(DQ.S.xp).filter(k=>DQ.S.xp[k]>0).map(k=>[k,DQ.lvl(k)])),q:Object.entries(DQ.S.q).map(([k,v])=>k+':'+v.s).join(' ')}));

@@ -1,5 +1,5 @@
 /* Pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): every quest decision (a working quest's twist, the
-   choice of two rewards on the hand-in card and under Decisions waiting, a side story's approach, a story scene's
+   choice of two rewards on the hand-in card, a side story's approach, a story scene's
    decision) only highlights an option on click, says what each option does, and commits through one confirm button
    that names the highlighted option. A twist left for a minute takes the highlighted option, else the default.
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/pick-confirm.cjs */
@@ -39,13 +39,14 @@ const assert = require('node:assert/strict');
     await rw.locator('.pc-opt').nth(0).click(); await p.waitForTimeout(150);
     assert.ok(await p.evaluate(() => DQ.questPayPending('boar_hunt')), 'highlighting a reward pays nothing');
     assert.equal(await p.evaluate(() => DQ.S.coins), coins);
-    /* Decide later: it waits under Decisions waiting, where the card opens the same picker */
-    await p.evaluate(() => { DQ.ui.DO.qrevealdone(); DQ.go('activity'); }); await close(); await p.waitForTimeout(400);
-    assert.equal(await p.locator('#view .pick-confirm').count(), 0, 'the Activity list does not take choices itself');
-    await p.locator('#view .event [data-do="openevent"]').first().click(); await p.waitForTimeout(400);
-    const ib = p.locator('.modal .pick-confirm'); assert.equal(await ib.count(), 1, 'the waiting decision opens the picker');
+    /* left alone, the quest stays on the Current list and opens on the same picker (owner, 28 Dec 2026) */
+    await p.evaluate(() => DQ.go('overview')); await close(); await p.waitForTimeout(200);
+    assert.ok(await p.evaluate(() => DQ.actionTargets('quests').some(t => t.id === 'boar_hunt' && t.kind === 'quest-pay')), 'the Quests menu still says so');
+    await p.evaluate(() => { DQ.ui.questTab = 'current'; DQ.ui.tab.questSelected = null; DQ.go('quests'); }); await p.waitForTimeout(300);
+    const row = p.locator('.qrow[data-a="boar_hunt"]'); assert.equal(await row.locator('.state').innerText(), 'Choose'); await row.click(); await p.waitForTimeout(300);
+    const ib = p.locator('.qrv-choice .pick-confirm'); assert.equal(await ib.count(), 1, 'the quest opens on the choice');
     await ib.locator('.pc-opt').nth(1).click(); await p.waitForTimeout(150);
-    assert.ok(await p.evaluate(() => DQ.questPayPending('boar_hunt')), 'highlighting in the waiting decision pays nothing');
+    assert.ok(await p.evaluate(() => DQ.questPayPending('boar_hunt')), 'highlighting it there pays nothing');
     await ib.locator('.pc-go').click(); await p.waitForTimeout(300);
     assert.ok(!(await p.evaluate(() => DQ.questPayPending('boar_hunt'))), 'confirm pays the reward');
     assert.equal(await p.evaluate(() => DQ.S.q.boar_hunt.pick), 'b', 'the highlighted reward is the one paid');

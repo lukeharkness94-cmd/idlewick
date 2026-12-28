@@ -57,13 +57,13 @@ D.HOUSE = { price: 2500, adv: 14, where: 'a cottage on the hill above Withy Gree
 const F = (id, name, ic, fx, label, costs) => ({ id, name, ic, fx, label, costs });
 D.ROOMS = [
   { id: 'parlour', name: 'Parlour', price: 0, blurb: 'A fireplace, two chairs and somewhere to put your boots.', furn: [
-    F('fireplace', 'Fireplace', 'fire', { regen: [.3, .6, 1] }, v => `+${v * 100}% health regeneration`, [{ coins: 200, log_normal: 25 }, { coins: 1200, log_willow: 30, bar_iron: 10 }, { coins: 8600, log_yew: 40 }]),
+    F('fireplace', 'Fireplace', 'fire', { regen: [.3, .6, 1] }, v => `+${v * 100}% health regeneration`, [{ coins: 200, log_birch: 25 }, { coins: 1200, log_willow: 30, bar_iron: 10 }, { coins: 8600, log_yew: 40 }]),
     F('bookshelf', 'Bookshelf', 'book', { xpAll: [.02, .04, .07] }, v => `+${Math.round(v * 100)}% XP to every skill`, [{ coins: 800, log_oak: 20 }, { coins: 2950, log_maple: 30, cloth: 5 }, { coins: 17200, log_magic: 30, gem_ruby: 2 }]),
     F('rug', 'Rug', 'hide', { coin: [.03, .06, .1] }, v => `+${Math.round(v * 100)}% coins found`, [{ coins: 300, cowhide: 10 }, { coins: 1500, wool: 20 }, { coins: 10800, cloth: 30, gem_emerald: 1 }]),
   ] },
   { id: 'kitchen', name: 'Kitchen', price: 4000, blurb: 'A proper range, with a cold shelf for the cheese.', furn: [
     F('range', 'Iron range', 'cooking', { burn: [.05, .1, .18] }, v => `${Math.round(v * 100)}% less burnt food`, [{ coins: 500, bar_bronze: 10 }, { coins: 1950, bar_iron: 20 }, { coins: 12900, bar_steel: 30 }]),
-    F('larder', 'Larder', 'food', { heal: [.1, .2, .3] }, v => `Food heals ${Math.round(v * 100)}% more`, [{ coins: 600, log_normal: 30 }, { coins: 2450, log_willow: 30, bar_iron: 10 }, { coins: 15100, log_yew: 30 }]),
+    F('larder', 'Larder', 'food', { heal: [.1, .2, .3] }, v => `Food heals ${Math.round(v * 100)}% more`, [{ coins: 600, log_birch: 30 }, { coins: 2450, log_willow: 30, bar_iron: 10 }, { coins: 15100, log_yew: 30 }]),
     F('spicerack', 'Spice rack', 'crop', { xp_cooking: [.05, .1, .15] }, v => `+${Math.round(v * 100)}% Cooking XP`, [{ coins: 400, crop_onion: 20 }, { coins: 1950, crop_goldleaf: 10 }, { coins: 12900, crop_sunbloom: 20 }]),
   ] },
   { id: 'bedroom', name: 'Bedroom', price: 7000, blurb: 'A bed, and a chest for your things.', furn: [
@@ -78,7 +78,7 @@ D.ROOMS = [
   ] },
   { id: 'garden', name: 'Garden', price: 9000, blurb: 'Compost heaps, troughs and room for more beds.', furn: [
     F('compost', 'Compost heap', 'seed', { grow: [.1, .2, .3] }, v => `Crops grow ${Math.round(v * 100)}% faster`, [{ coins: 800, crop_potato: 30 }, { coins: 2950, crop_pumpkin: 20 }, { coins: 17200, crop_moonmelon: 15 }]),
-    F('trough', 'Feeding trough', 'pouch', { animal: [.1, .2, .3] }, v => `Animals produce ${Math.round(v * 100)}% faster`, [{ coins: 1000, log_normal: 40 }, { coins: 3950, log_willow: 40, bar_iron: 10 }, { coins: 21500, log_yew: 40, bar_steel: 20 }]),
+    F('trough', 'Feeding trough', 'pouch', { animal: [.1, .2, .3] }, v => `Animals produce ${Math.round(v * 100)}% faster`, [{ coins: 1000, log_birch: 40 }, { coins: 3950, log_willow: 40, bar_iron: 10 }, { coins: 21500, log_yew: 40, bar_steel: 20 }]),
     F('planter', 'Raised beds', 'crop', { plots: [1, 2, 3] }, v => `+${v} farm plot${v > 1 ? 's' : ''}`, [{ coins: 2000, log_oak: 30 }, { coins: 7400, log_maple: 40 }, { coins: 34400, log_magic: 40 }]),
   ] },
   { id: 'quarters', name: 'Servants’ quarters', price: 20000, blurb: 'Beds and meals for the people who work for you.', furn: [

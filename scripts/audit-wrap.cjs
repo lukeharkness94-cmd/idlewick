@@ -62,7 +62,6 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900').split(',').map(s => s.
     /* pop-ups: a representative set, each opened the way the game opens it */
     const POPS = [
       ['welcome', "DQ.emit('welcome', { items: { log_normal: 40, raw_shrimp: 12 }, xp: { woodcutting: 1200, fishing: 300 }, coins: 120, kills: {}, levels: [] }, 3 * 3600e3)"],
-      ['world event', "DQ.makeAwayEvents({ items: {} }, 8 * 3600e3); DQ.closeModal(); DQ.go('activity'); DQ.ui.render(true); const ev = (DQ.S.inbox || [])[0]; ev && DQ.ui.DO.openevent(ev.id)"],
       ['story', "DQ.openStory && DQ.openStory('opening_home', { replay: true })"],
       ['combat gear', "DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.combatgear()"],
       ['food plan', "DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.planfood(60)"],

@@ -51,49 +51,6 @@ DQ.on('queue', replan);
 
 /* ---------- Now playing: compact plan summary on the overview ---------- */
 
-/* ---------- Decisions from time away ---------- */
-/* the outcome of each choice made here, as a card in its place: what you chose, what happened, and tiles for every
-   coin, item, point of health and effect it changed (Nov 2026) */
-UI.eventResultHtml = r => { const tiles = [];
-  if (r.coins) tiles.push(`<div class="evr-tile ${r.coins > 0 ? 'gain' : 'loss'}"><span class="evr-art">${ico('coin')}</span><b>${r.coins > 0 ? '+' : '−'}${fmt(Math.abs(r.coins))}</b><small>coins</small></div>`);
-  for (const [k, n] of Object.entries(r.items || {})) tiles.push(`<div class="evr-tile ${n > 0 ? 'gain' : 'loss'}"><span class="evr-art">${DQ.itemIco(D.ITEMS[k])}</span><b>${n > 0 ? '+' : '−'}${fmt(Math.abs(n))}</b><small>${esc(D.ITEMS[k].name)}</small></div>`);
-  for(const [sk,n] of Object.entries(r.xp||{}))if(D.SK[sk])tiles.push(`<div class="evr-tile gain"><span class="evr-art">${ico(sk)}</span><b>+${fmt(n)}</b><small>${esc(D.SK[sk].name)} XP</small></div>`);
-  if (r.hp) tiles.push(`<div class="evr-tile ${r.hp > 0 ? 'gain' : 'loss'}"><span class="evr-art">${ico('heart')}</span><b>${r.hp > 0 ? '+' : '−'}${Math.abs(r.hp)}</b><small>health</small></div>`);
-  for (const b of r.buffs || []) tiles.push(`<div class="evr-tile loss"><span class="evr-art">${ico('clock')}</span><b>${esc(b)}</b><small>for a while</small></div>`);
-  return `<div class="ev-result ${r.bad ? 'bad' : ''}" data-event-id="${esc(r.id)}" tabindex="-1" role="status" aria-live="polite" style="--c:${r.col};min-height:${Math.max(0,Number(r.height)||0)}px"><div class="evr-head"><span class="ev-ic">${ico(r.ic)}</span><div><b>${esc(r.title)}</b>${r.chose ? `<small class="dim"> You chose: ${esc(r.chose)}</small>` : ''}</div></div><p class="evr-msg">${r.bad ? '✗' : '✓'} ${esc(r.msg)}</p>${tiles.length ? `<div class="evr-tiles">${tiles.map((t, i) => t.replace('class="evr-tile', `style="--i:${i}" class="evr-tile`)).join('')}</div>` : ''}</div>`; };
-/* a decision card: what happened, then each choice as an equal button saying exactly what it does (no choice is
-   pre-highlighted as if recommended). Offers made in coins show what the item is worth to you, so you can tell a
-   good deal from a bad one (Nov 2026, from the player). */
-const dealHtml = e => { const it = D.ITEMS[e.item]; if (!it) return '';
-  const row = (k, v, cls = '') => `<span class="dl-i ${cls}"><small>${k}</small><b>${v}</b></span>`;
-  if (e.type === 'trader') { const shop = DQ.sellPrice(e.item) * e.n, offer = Math.round(it.val * 1.5 * e.n), diff = offer - shop;
-    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Offer for ' + fmt(e.n), fmt(offer) + ' coins')}${row('Shop pays', fmt(shop) + ' coins')}${row('Verdict', diff > 0 ? `Good deal, +${fmt(diff)}` : diff < 0 ? `Poor deal, −${fmt(-diff)}` : 'Same as the shop', diff > 0 ? 'good' : diff < 0 ? 'bad' : '')}</div>`; }
-  if (e.type === 'rare') { const worth = DQ.sellPrice(e.item), buy = it.buy ? DQ.buyPrice(e.item) : 0, v = DQ.gearVerdict ? DQ.gearVerdict(e.item) : null, ce = DQ.canEquip(e.item), fair = buy ? e.price <= buy : false;
-    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Price', fmt(e.price) + ' coins')}${buy ? row('Shop price', fmt(buy) + ' coins') : ''}${row('Sells back for', fmt(worth) + ' coins')}${(it.slot ? row('For you', !ce.ok && !ce.equipped ? esc(ce.why || 'You can’t wear this yet') : v === 'up' ? '▲ Better than yours' : v === 'down' ? '▼ Worse than yours' : v ? '★ Unique effect' : 'No better than yours', v === 'up' ? 'good' : v === 'down' || !ce.ok ? 'bad' : '') : '')}${buy ? row('Verdict', fair ? 'Fair price' : `Costs ${fmt(e.price - buy)} over the shop`, fair ? 'good' : 'bad') : ''}<span class="dl-afford ${S().coins >= e.price ? '' : 'bad'}">You have ${fmt(S().coins)} coins</span></div>`; }
-  return ''; };
-const optSub = (e, k, sub) => { const it = D.ITEMS[e.item];
-  if (e.type === 'trader' && it && k === 'sell') return `Get ${fmt(Math.round(it.val * 1.5 * e.n))} coins for ${fmt(e.n)}`;
-  if (e.type === 'trader' && it && k === 'haggle') return `50%: ${fmt(Math.round(it.val * 2.2 * e.n))} coins, 50%: the trader leaves`;
-  if (e.type === 'rare' && k === 'buy') return `Pay ${fmt(e.price)} coins`;
-  return sub || (['no', 'pass', 'decline'].includes(k) ? 'Nothing happens' : ''); };
-/* a kept offer (js/kept_offers.js) has one price: drawn as money, so a big spend holds to confirm like any other */
-const priced = (e, k) => k === 'buy' && e.price > 0 && (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type);
-const short = (e, k) => priced(e, k) && S().coins < e.price ? `Needs ${fmt(e.price - S().coins)} more coins` : '';
-UI.inboxHtml = () => {
- DQ.inboxRefresh?.();
- const L=S().inbox||[],R=DQ.eventResults||[],all=[...L,...R],ids=new Set(all.map(e=>String(e.id)));
- DQ.eventDisplayOrder=(DQ.eventDisplayOrder||[]).filter(id=>ids.has(id));
- for(const e of all)if(!DQ.eventDisplayOrder.includes(String(e.id)))DQ.eventDisplayOrder.push(String(e.id));
- /* a quest's choice of two rewards is picked, then taken (owner, 11 Dec 2026; js/pick_confirm.js) */
- const card=e=>e.type==='questpay'&&UI.pickConfirm?`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${UI.pickConfirm({key:'qpay:'+e.q,act:'decide',a:e.id,confirm:'Take',label:'Choose your reward',cls:'ev-opts',opts:e.opts.map(([k,l,sub,no])=>({id:k,label:l,sub,disabled:!!no,why:no}))})}</div></div>`:`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), no = no || short(e, k), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${priced(e, k) ? `Buy for ${UI.money(e.price)}` : esc(l)}</b><small>${esc(no ? `${sub ? sub + ', ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
- return DQ.eventDisplayOrder.map(id=>{const r=R.find(e=>String(e.id)===id);return r?UI.eventResultHtml(r):card(L.find(e=>String(e.id)===id));}).join('');
-};
-UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world' || (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type)) ? 'Choose whenever you like. Nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
-DQ.on('inbox', () => { $$('#inboxbox').forEach(b => b.innerHTML = UI.inboxHtml() || '<p class="sm dim" style="margin:0">All settled.</p>'); UI.renderHud(); if (UI.view === 'overview' && !(S().inbox || []).length && !document.querySelector('.modal #inboxbox')) UI.refresh(); });
-/* results stay until you move on: another page, or closing the welcome-back pop-up */
-{ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== UI.view) DQ.eventResults = [], DQ.eventDisplayOrder=[]; return go0(...a); };
-  const close0 = DQ.closeModal; DQ.closeModal = (...a) => { if (document.querySelector('.modal #inboxbox')) DQ.eventResults = [], DQ.eventDisplayOrder=[]; return close0(...a); }; }
-
 /* ---------- Combat build pieces ---------- */
 const dchip = (t, cls) => { const d = D.DTYPES[t]; return `<span class="dchip ${cls}" style="--c:${d.col}" data-tip="text:${d.name}">${ico(d.ic)}${d.name}</span>`; };
 UI.weakChips = m => {
@@ -175,7 +132,7 @@ UI.render = fresh => {
 /* ---------- Actions ---------- */
 Object.assign(UI.DO, {
   plan: () => UI.openPlan(),
-  setpace: a => { if (!DQ.act) return; DQ.act.pace = a; S().act.pace = a; S().lastPace = a; DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx('tab'); replan(); },
+  setpace: a => { if (!DQ.act) return; DQ.act.pace = a; S().act.pace = a; DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx('tab'); replan(); },
   setrule: a => { if (!DQ.act) return; DQ.act.rule = a; S().act.rule = a; DQ.act.count = 0; DQ.act.elapsed = 0; const sk = DQ.actSkill(DQ.act); DQ.act.lvlTarget = sk ? DQ.lvl(sk) + 1 : 0; S().act.lvlTarget = DQ.act.lvlTarget; DQ.sfx('tab'); replan(); },
   setlevelstop: () => {
     const input = $('#plan-target-level');
@@ -199,7 +156,6 @@ Object.assign(UI.DO, {
   qdel: a => { S().queue.splice(+a, 1); DQ.emit('queue'); },
   qup: a => { const Q = S().queue, i = +a; if (i > 0) { [Q[i - 1], Q[i]] = [Q[i], Q[i - 1]]; DQ.emit('queue'); } },
   qclear: () => { S().queue = []; DQ.emit('queue'); },
-  decide: (a, b) => DQ.resolveEvent(a, b),
   abil: a => { if (DQ.toggleAbility(a)) { DQ.sfx('equip'); UI.render(false); } },
   abilswap: (off, on) => { const L = DQ.S.abilities || []; if (L.includes(off)) DQ.toggleAbility(off); if (on && DQ.data.AB[on] && !(DQ.S.abilities || []).includes(on)) DQ.toggleAbility(on); DQ.sfx('equip'); DQ.save && DQ.save(); UI.render(false); },
   eatstep: d => { const st = S().settings; st.eatAt = Math.max(30, Math.min(70, (st.eatAt || 50) + (+d || 0))); UI.render(false); },

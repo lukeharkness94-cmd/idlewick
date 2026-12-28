@@ -9,8 +9,7 @@
 
    The reward. The 20 mid-tier Working quests pay one of two rewards, chosen after the quest is already done: coins and
    an item, or XP and some of the town's material. Handing in never waits on it: the quest completes, the next one
-   opens, and the choice sits in the Waiting decisions inbox (S.inbox, type 'questpay') until the player takes it,
-   on the quest's own card or from the inbox. Everything in either reward can be got another way.
+   opens, and the choice waits on the quest's own card, on the Current list, until the player takes it. Everything in either reward can be got another way.
 
    Saved on the quest's own record: S.q[id].tw = { at, pick } and S.q[id].owed / S.q[id].pick. */
 (() => {
@@ -114,11 +113,6 @@ DQ.questReward = q => { const ch = DQ.questChoice(q); if (!ch) return qr0(q); co
   return { choice: ch }; };
 { const rt0 = DQ.rewardText; DQ.rewardText = (r, q) => r && r.choice ? [`Your choice: ${r.choice[0].label.toLowerCase()}, or ${r.choice[1].label.toLowerCase()}`] : rt0(r, q); }
 const what = c => DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(', ');
-const rowId = id => 'qp_' + id;
-const inbox = () => (S().inbox = S().inbox || []);
-const row = q => { const ch = DQ.questChoice(q); return { id: rowId(q.id), type: 'questpay', q: q.id, at: Date.now(), title: `${q.name}: choose your reward`, ic: 'quest', col: '#f3d58a',
-  text: `${q.giver} offers one of two rewards. Pick your reward whenever you like.`, opts: ch.map(c => [c.id, c.label, what(c)]) }; };
-const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true; if (!inbox().some(e => e && e.id === rowId(q.id))) { inbox().push(row(q)); DQ.emit && DQ.emit('inbox'); } };
 /* handing in: the quest is done at once; the reward is owed until chosen */
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], t = TW[id], r = rec(id);
     if (t && r && r.s === 'ready' && due(id, r)) DQ.questTwistChoose(id, hinted(id), true);   /* handed in before answering: the better way */
@@ -126,27 +120,22 @@ const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true;
     const mine = !!(q && PAY[id] && r && r.s === 'ready' && !r.pick);
     if (mine) r.owed = true;   /* owed from the moment of the hand-in, so the hand-in itself pays nothing */
     const out = c0(id, ...rest), now = rec(id);
-    if (mine && now && now.s === 'done') owe(q); else if (mine && now) delete now.owed;
+    if (mine && now && now.s !== 'done') delete now.owed;
     return out; }; }
-(DQ.inboxKinds = DQ.inboxKinds || {}).questpay = { resolve: (e, opt) => { const q = D.QM[e.q], r = q && rec(q.id), ch = q && DQ.questChoice(q), c = ch && ch.find(x => x.id === opt);
-  if (!q || !r || !c || r.pick) return 'Already settled.';
-  r.pick = opt; delete r.owed;
+/* take the reward (the quest's own card): paid and saved together, or not at all */
+DQ.questPay = (id, opt) => { if (DQ.forecasting || !DQ.questPayPending(id)) return false; const q = D.QM[id], r = rec(id), c = DQ.questChoice(q).find(x => x.id === opt); if (!c) return false;
+  const before = JSON.parse(JSON.stringify(S())); r.pick = opt; delete r.owed;
   const src = DQ.xpSource; DQ.xpSource = 'From the quest “' + q.name + '”';
   try { for (const [k, v] of Object.entries(c.xp || {})) DQ.addXp(k, v, { raw: true }); } finally { DQ.xpSource = src; }
   if (c.coins) DQ.addCoins(c.coins); for (const [k, v] of Object.entries(c.items || {})) DQ.grant(k, v);
-  DQ.achDirty = true; DQ.emit && DQ.emit('quests');
-  return `${q.giver} hands it over: ${what(c)}.`; } };
-/* take a reward from anywhere (the quest's card, a test); through the inbox's own atomic resolver */
-DQ.questPay = (id, opt) => { if (!DQ.questPayPending(id)) return false; const q = D.QM[id]; if (!inbox().some(e => e && e.id === rowId(id))) inbox().push(row(q)); return !!DQ.resolveEvent(rowId(id), opt); };
-/* saves: a twist record is a time and a pick; a waiting row belongs to a finished quest that is still owed, and an
-   owed quest always has its row */
+  if (DQ.save && DQ.save() === false) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('That couldn’t be saved, so the reward is still waiting. Please try again.', true); return false; }
+  DQ.log && DQ.log(`${q.giver} hands it over: ${what(c)}.`, 'good'); DQ.sfx && DQ.sfx('coin'); DQ.achDirty = true; DQ.emit && DQ.emit('quests'); return true; };
+/* saves: a twist record is a time and a pick; a reward is only owed on a finished quest that hasn't been paid */
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { if (!st || !st.q || typeof st.q !== 'object') return;
   for (const [id, r] of Object.entries(st.q)) { if (!r || typeof r !== 'object') continue;
     if (r.tw !== undefined) { const t = r.tw; if (!TW[id] || !t || typeof t !== 'object') delete r.tw; else r.tw = { at: typeof t.at === 'number' && isFinite(t.at) ? t.at : 0, pick: t.pick === 'a' || t.pick === 'b' ? t.pick : null }; }
     if (r.pick !== undefined && !(PAY[id] && (r.pick === 'a' || r.pick === 'b'))) delete r.pick;
-    if (r.owed !== undefined && !(PAY[id] && r.s === 'done' && !r.pick)) delete r.owed; else if (r.owed !== undefined) r.owed = true; }
-  if (Array.isArray(st.inbox)) st.inbox = st.inbox.filter(e => !e || e.type !== 'questpay' || (PAY[e.q] && st.q[e.q] && st.q[e.q].owed && e.id === rowId(e.q) && Array.isArray(e.opts)));
-  for (const id of Object.keys(PAY)) { const r = st.q[id]; if (r && r.owed && D.QM[id]) { st.inbox = Array.isArray(st.inbox) ? st.inbox : []; if (!st.inbox.some(e => e && e.id === rowId(id))) { const keep = DQ.S; try { DQ.S = st; st.inbox.push(row(D.QM[id])); } finally { DQ.S = keep; } } } } });
+    if (r.owed !== undefined && !(PAY[id] && r.s === 'done' && !r.pick)) delete r.owed; else if (r.owed !== undefined) r.owed = true; } });
 
 /* ---------- declared reward types (js/quest_tiers.js checks them) ---------- */
 for (const id of Object.keys(PAY)) D.QM[id].rtype = 'choice';

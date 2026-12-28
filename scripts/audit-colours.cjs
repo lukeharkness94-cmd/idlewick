@@ -22,7 +22,7 @@ const SCAN = root => { const out = [];
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }), errors = [], found = new Map(), N = +(process.env.JOBS || 4);
   const SRC = '(' + SCAN + ')', add = (page, L) => { for (const x of L) { const k = [x.el, x.how, x.col, x.on].join('|'); if (!found.has(k)) found.set(k, { ...x, pages: new Set() }); found.get(k).pages.add(page); } };
   const only = process.env.PAGES && process.env.PAGES.split(','); let pages = [];
-  const POPS = { welcome: "DQ.emit('welcome', DQ.simulate(36e5, 36e5, { report: true }), 36e5)", sellspare: "DQ.give('bronze_sword', 3); DQ.go('character'); DQ.ui.DO.sellspare()", selljunk: "DQ.go('character'); DQ.ui.DO.sellall()", bell: 'DQ.openBell()', loadsave: 'DQ.loadSaveDialog()', forecast: "DQ.go('combat'); DQ.ui.DO.combatgear()", offer: "DQ.keptAsk && DQ.keptAsk('forkgift'); DQ.go('activity'); DQ.ui.DO.openevent('forkgift')" };
+  const POPS = { welcome: "DQ.emit('welcome', DQ.simulate(36e5, 36e5, { report: true }), 36e5)", sellspare: "DQ.give('bronze_sword', 3); DQ.go('character'); DQ.ui.DO.sellspare()", selljunk: "DQ.go('character'); DQ.ui.DO.sellall()", bell: 'DQ.openBell()', loadsave: 'DQ.loadSaveDialog()', forecast: "DQ.go('combat'); DQ.ui.DO.combatgear()" };
   /* the pages are shared out between a few windows, each with its own copy of the hero */
   await Promise.all(Array.from({ length: N }, async (_, w) => {
     const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' })).newPage(); p.on('pageerror', e => errors.push(e.message));

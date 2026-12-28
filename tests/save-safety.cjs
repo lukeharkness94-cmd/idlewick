@@ -17,7 +17,7 @@ for (const { name, save } of SAMPLES) {
   /* the second load only fills in empty records the first one left out; after that nothing moves, and what counts is
      checked on the last of three loads, so a conversion that ran twice would show */
   const first = copy(Q.validateSave(copy(save))), second = copy(Q.validateSave(copy(first))), a = copy(Q.validateSave(copy(second)));
-  assert.deepEqual(a, second, name + ': loading again changes nothing'); const back = save.sailCrew ? 100 : 0; /* the hired lookout's wages, given back once (25 Dec 2026) */ assert.equal(first.coins, save.coins + back);
+  assert.deepEqual(a, second, name + ': loading again changes nothing'); const back = (save.sailCrew ? 100 : 0) + (save.worldKept && save.worldKept.stalls.willowbrook ? 250 : 0); /* the hired lookout's wages (25 Dec 2026) and what the world events left (28 Dec), given back once */ assert.equal(first.coins, save.coins + back);
   assert.equal(a.rev, Q.SAVE_REV, name + ': carries the revision'); assert.equal(a.coins, save.coins + back, name + ': coins');
   for (const [k, n] of Object.entries(save.xp)) assert.ok(a.xp[k] >= n, `${name}: ${k} XP`);
   const held = s => counts([s.inv, s.bank, Object.fromEntries(Object.values(s.equip || {}).filter(Boolean).map(id => [id, 1]))].reduce((t, bag) => { for (const [k, n] of Object.entries(bag || {})) t[k] = (t[k] || 0) + n; return t; }, {}));

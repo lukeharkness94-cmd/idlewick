@@ -80,7 +80,7 @@ const sparkOver = (sp, img, x, y) => { const nw = natW(img), K = Math.max(1, Mat
 const mapArt = () => A() && A().HANDMADE && A().HANDMADE.MAP, CHIMNEYS = [[-9, -31], [9, -29]]; /* from a town's centre, in map units, above its roof */
 const chimneysOf = id => (mapArt() && mapArt().chimneys[id]) || CHIMNEYS;
 const towns = () => (D.TOWNS || []).map(t => { const P = Object.entries(D.PROJECTS || {}).filter(([, p]) => p.town === t.id), st = S();
-  return { id: t.id, x: t.x, y: t.y, open: !!(DQ.townUnlocked && DQ.townUnlocked(t.id)), done: P.filter(([id]) => st.projects && st.projects[id] && !(st.damaged || {})[id]).length, total: P.length }; });
+  return { id: t.id, x: t.x, y: t.y, open: !!(DQ.townUnlocked && DQ.townUnlocked(t.id)), done: P.filter(([id]) => st.projects && st.projects[id]).length, total: P.length }; });
 const ownedBoats = () => (D.BOATS || []).filter(b => DQ.have && DQ.have(b[0]) > 0).map(b => b[2]);
 const mapPics = new Map();
 const mapPic = (key, draw) => { if (mapPics.has(key)) return mapPics.get(key); const M = mapArt(); if (!M || !UI.mapPicture) return null; const a = UI.mapPicture(draw(M)), c = document.createElement('canvas'); c.width = a.width * 2; c.height = a.height * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, c.width, c.height); mapPics.set(key, c); return c; };

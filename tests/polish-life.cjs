@@ -150,7 +150,7 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
       return { n: m.length, pe: getComputedStyle(m[0]).pointerEvents, off: Math.max(Math.abs(a.left - x0), Math.abs(a.top - y0), Math.abs(a.width - w), Math.abs(a.height - h)) }; });
     assert.equal(mp.n, 1); assert.equal(mp.pe, 'none', 'the life layer takes no clicks'); assert.ok(mp.off < 1.5, 'laid exactly over the map ' + mp.off);
     const sums = await sample(p, canvasSum); assert.ok(new Set(sums).size >= 5, 'clouds, smoke and glints move ' + sums.join(','));
-    const honest = await p.evaluate(() => { const D = DQ.data, S = DQ.S, done = t => Object.entries(D.PROJECTS).some(([id, x]) => x.town === t && S.projects[id] && !(S.damaged || {})[id]); return { smoke: DQ.life.debug().map.smoke, restored: D.TOWNS.filter(t => DQ.townUnlocked(t.id) && done(t.id)).map(t => t.id), boats: DQ.life.debug().map.boats }; });
+    const honest = await p.evaluate(() => { const D = DQ.data, S = DQ.S, done = t => Object.entries(D.PROJECTS).some(([id, x]) => x.town === t && S.projects[id]); return { smoke: DQ.life.debug().map.smoke, restored: D.TOWNS.filter(t => DQ.townUnlocked(t.id) && done(t.id)).map(t => t.id), boats: DQ.life.debug().map.boats }; });
     assert.deepEqual(honest.smoke.sort(), honest.restored.sort(), 'smoke rises only from restored towns'); assert.deepEqual(honest.smoke, ['willowbrook']); assert.equal(honest.boats, 2, 'the boats you own');
     /* the hero's marker blinks */
     const pins = await sample(p, () => document.querySelector('#hero-pin image').getAttribute('href').length, Array.from({ length: 40 }, (_, i) => i * .37 + .05));

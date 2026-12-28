@@ -43,7 +43,7 @@ UI.farmYards = () => { const F = S().farm, L = Q.penLayout(), n = L.length, sel 
   return `${UI.yardStrip ? '' : tabs}<div class="pens farm-pens" style="--k:${UI.yardK || 3}">${yards}</div>${plan?`<div class="pen-expansion"><button type="button" class="btn sm td-more" data-do="penexpand" aria-expanded="${!!UI.tab.penexpand}">Build the ${next.name.toLowerCase()}, holds ${cap(nk)} animals<span class="td-caret" aria-hidden="true">${UI.tab.penexpand ? '▴' : '▾'}</span></button><div class="pen-plan"${UI.tab.penexpand ? '' : ' hidden'}>${plan}</div></div>`:''}`; };
 /* the next pen's plan folds behind a plain toggle (no <details>), open or shut kept in memory; it spends nothing */
 UI.DO.penexpand = (a, b, el) => { UI.tab.penexpand = !UI.tab.penexpand; const open = UI.tab.penexpand, box = el && el.closest('.pen-expansion'); if (!box) return;
-  const plan = box.querySelector('.pen-plan'); if (plan) plan.hidden = !open; el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; };
+  const plan = box.querySelector('.pen-plan'); if (plan) plan.hidden = !open; el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; fit(); if (open) box.scrollIntoView({ block: 'nearest' }); };
 /* the selected animal, on the right beside the market */
 UI.farmSelHtml = () => { const i = selected(); if (i == null) return ''; const a = S().farm.animals[i], AN = D.ANIMAL[a.id], pr = D.ITEMS[AN.prod];
   return `<div class="farm-sel" data-i="${i}" data-b="pen:${i}"><span class="fs-art">${Q.animalSprite(Q.coatId ? { ...AN, id: Q.coatId(a) } : AN, 64)}</span><div class="fs-t"><b>${esc(a.name)}</b><small>${AN.name}, ${(D.PEN_KIND[Q.penLayout().findIndex(l => l.includes(i))] || {}).name || ''}, ${pr.name} every ${left(Q.animalPeriod(a))}</small><span class="bar pbar"><i></i></span><small>Ready <span class="pst mono"></span><span class="tag hungrytag">Hungry</span><span class="tag happytag">Happy</span></small></div>
@@ -83,7 +83,9 @@ const fit = () => { const host = document.querySelector('#view .farm-pens'); if 
   if (+host.style.getPropertyValue('--k') !== 3) host.style.setProperty('--k', 3);
   const hr = host.getBoundingClientRect(), zoom = hr.width / (avail || 1) || 1;
   const zone = host.closest('.estate-zones') || host.closest('.estate-land') || host.parentElement, padB = parseFloat(getComputedStyle(host.parentElement).paddingBottom) || 0;
-  const availH = zone ? (zone.getBoundingClientRect().bottom - hr.top) / zoom - padB : 1e9;
+  /* the yard gives way to the next pen's plan below it, so its own foot (and Buy an animal) is never under the plan (owner, 28 Dec 2026) */
+  const exp = host.parentElement.querySelector('.pen-expansion'), under = exp ? exp.getBoundingClientRect().height / zoom + 12 : 0;
+  const availH = zone ? (zone.getBoundingClientRect().bottom - hr.top) / zoom - padB - under : 1e9;
   const used = pens.length ? (Math.max(...pens.map(e => e.getBoundingClientRect().bottom)) - hr.top) / zoom : 0;
   const active=pens.find(e=>!e.classList.contains('yard-next')), yw=active?+active.style.getPropertyValue('--yw'):96;
   const K = Math.max(2,Math.min(8,Math.floor((avail-30)/yw),Math.floor((availH-110)/60)));

@@ -191,10 +191,10 @@ DQ.NOTE_TIERS = [
      only"); the bell shows what is in it until it is opened (js/bell_tag.js) */
   T_(LOG, /^(discovery:|research:|beast:|mast:)/),
   T_(TOAST, /^(chart:|safebp:|depthrare:|dpcross:|recipe:|tech:|egg:|folk:|letter:|relics:)/),
-  T_(TOAST, /^(world:|depthevent$)/),
+  T_(TOAST, /^depthevent$/),
   /* log: the bell keeps them */
   T_(LOG, /^lvlq:/),
-  T_(LOG, /^(parcel:|worldaway:|worker-done:|w:|furn:|museum$|rumour:|restock$|lure:|read:|dpbait:|dpline:|herd$|flaskout:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
+  T_(LOG, /^(parcel:|keptoffer:|worker-done:|w:|furn:|museum$|rumour:|restock$|lure:|read:|dpbait:|dpline:|herd$|flaskout:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
 ];
 const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
 /* a level that opens a skill's own Stage 2 system is that system's big moment (one treatment, not a level note too) */
@@ -242,7 +242,8 @@ DQ.notificationPage = o => {
 DQ.actionTargets = page => {
   const s = DQ.S, D = DQ.data;
   // Home and Activity are summaries/history, not duplicate quest-action menus.
-  if(page==='quests')return D.QUESTS.filter(q=>['new','ready'].includes(DQ.questState(q))).sort((a,b)=>(DQ.questState(b)==='ready')-(DQ.questState(a)==='ready')).map(q=>({page,id:q.id,kind:DQ.questState(q)==='ready'?'quest-ready':'quest-new'}));
+  const owed=q=>!!(DQ.questPayPending&&DQ.questPayPending(q.id)),rank=q=>owed(q)?2:DQ.questState(q)==='ready'?1:0;
+  if(page==='quests')return D.QUESTS.filter(q=>['new','ready'].includes(DQ.questState(q))||owed(q)).sort((a,b)=>rank(b)-rank(a)).map(q=>({page,id:q.id,kind:owed(q)?'quest-pay':DQ.questState(q)==='ready'?'quest-ready':'quest-new'}));
   // Village signals only a project you can finish now, not one you could merely add to (20 Nov, owner).
   if(page==='projects')return Object.entries(D.PROJECTS||{}).filter(([id,p])=>p.town===s.town&&!s.projects[id]&&(DQ.projectReady ? DQ.projectReady(id) : DQ.canAfford(p.cost))).map(([id])=>({page,id}));
   if(page==='farming'&&DQ.skillUnlocked('farming'))return [...s.farm.plots.map((p,i)=>DQ.plotRipe(p)?{page,id:i,kind:'crop'}:null),...s.farm.animals.map((a,i)=>a.stored>0?{page,id:i,kind:'animal'}:null)].filter(Boolean);

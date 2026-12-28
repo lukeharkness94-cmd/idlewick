@@ -208,7 +208,7 @@ for(const [key,sk,ic,label]of D.TOOLS)for(let i=0;i<10;i++){
  const tier=D.TOOL_ORDER[i],id=`tool_${key}_${tier}`,base=D.ITEMS[`tool_${key}_${Math.ceil(tier)}`];
  if(!D.ITEMS[id]){D.ITEMS[id]={...base,id,tier,buy:prices[i],val:Math.round(prices[i]/3),artBase:base.id,workmanship:i};for(const stock of Object.values(D.SHOPS))if(stock.includes(base.id))stock.push(id);}
  const it=D.ITEMS[id];it.purpose=D.TOOL_PURPOSE[key];it.name=grades[i]+' '+label.toLowerCase();it.col=toolCols[i];D.TOOL_SPEED[tier]=speeds[i];D.TOOL_PRICE[tier]=prices[i];
- const inputs=matIn[i](counts[i]),wood=D.TOOL_MAKE.logs[Math.ceil(tier)-1];
+ const inputs=matIn[i](counts[i]),wood=tier===2?'log_ash':D.TOOL_MAKE.logs[Math.ceil(tier)-1];/* silver tools take ash, between iron's oak and steel's willow (owner, 28 Dec 2026) */
  if(key==='gloves'){inputs[D.TOOL_MAKE.hides[Math.ceil(tier)-1]]=2;inputs.string=2;}else{inputs[wood]=2;if(key==='rod')inputs.string=2;}
  D.TOOL_COSTS[id]=inputs;it.val=Math.max(1,Math.floor(Object.entries(inputs).reduce((n,[k,v])=>n+D.ITEMS[k].val*v,0)*.5*.7));
  const rid='smith_'+id,old=D.RECIPES[rid];if(old){old.name=it.name;old.lvl=levels[i];old.in={...inputs};}else add({id:rid,skill:'smithing',tab:'Tools',name:it.name,lvl:levels[i],xp:Math.round(30*Math.pow(2.1,tier)),t:3000,in:{...inputs},out:{[id]:1},ev:'smith'});
@@ -233,7 +233,7 @@ for(const [family,ids]of Object.entries(families))for(let i=0;i<extra.length;i++
 /* Withy Green's fibre route: gathering precedes the Crafting lesson. */
 (() => {const D=window.DQ.data;
 D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:'#78a58b',val:2,sub:'Spins into string. Hold ten and you can learn Crafting.'};
-const n={id:'flax',kind:'wood',name:'Wild flax',town:'willowbrook',skill:'woodcutting',lvl:2,xp:7,t:3000,item:'flax',col:'#78a58b',ic:'woodcutting'};D.NODES.wood.push(n);D.NODE['wood:flax']=n;
+const n={id:'flax',kind:'wood',name:'Wild flax',town:'willowbrook',skill:'woodcutting',lvl:2,xp:21,t:2225,item:'flax',col:'#78a58b',ic:'woodcutting'};D.NODES.wood.push(n);D.NODE['wood:flax']=n;
 const r={id:'craft_flax_string',name:'Flax string',skill:'crafting',tab:'Leather',lvl:1,xp:6,t:1800,in:{flax:2},out:{string:3},ev:'craft'};D.RECIPES[r.id]=r;D.RLIST.crafting.push(r);
 const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;
 q.blurb='I’ve got twelve coats to mend, dear, and I’ve run out of thread, would you believe. Could you pick me ten good handfuls of flax? It grows along the edge of the wood. Bring five logs while you’re there, and I’ll make you a sewing frame of your own and show you how to use it.';q.spoken=q.blurb;

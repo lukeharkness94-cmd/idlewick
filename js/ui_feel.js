@@ -21,7 +21,7 @@ const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S;
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const quiet = () => calm() || DQ.sim.on || DQ.forecasting || document.hidden;
 /* nothing flies across a pop-up: the backpack and the rail sit behind it */
-const covered = () => !!document.querySelector('.modal, .story-stage, .encounter-moment');
+const covered = () => !!document.querySelector('.modal, .story-stage');
 const page = v => DQ.toPage ? DQ.toPage(v) : v;
 const shown = el => !!el && el.isConnected && el.getClientRects().length > 0 && (() => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; })();
 const feel = DQ.feel = { flights: 0, flows: 0, holds: 0 }; /* counts for tests */
@@ -240,7 +240,7 @@ UI.V.settings = (...a) => {
 matchMedia('(hover: hover) and (pointer: fine)').addEventListener?.('change', () => UI.applyCursor());
 
 /* ================= 15. Hold to confirm big spends ================= */
-const HOLD_MS = 600, SPENDS = new Set(['decide', 'forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup', 'townimp', 'ruinset']);
+const HOLD_MS = 600, SPENDS = new Set(['forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup', 'townimp', 'ruinset']);
 const SPEND_SEL = [...SPENDS].map(k => `button[data-do="${k}"]`).join(',');
 DQ.HOLD_MS = HOLD_MS;
 /* only spends hold: a sale adds coins, and Sell spare shows its total before you confirm */

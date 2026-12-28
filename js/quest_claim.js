@@ -5,10 +5,22 @@
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, fmt, ico } = DQ;
 let reveal = null; UI.questRevealId = null;
+/* a reward still to choose keeps its quest on the Current list until it is taken (js/quest_choices.js) */
+const owed = id => !!(DQ.questPayPending && DQ.questPayPending(id));
+const leaveList = (a, tab) => {
+  const q = D.QM[a], row = document.querySelector('.qrow[data-a="' + a + '"]');
+    if (row && UI.questGroups && !UI.questGroups[tab]?.(q)) { const head = row.previousElementSibling?.matches?.('.journal-section') && !row.nextElementSibling?.matches?.('.qrow') ? row.previousElementSibling : null; row.remove(); head?.remove(); }
+    else if (row && owed(a)) { row.classList.add('ready'); const state = row.querySelector('.state'); if (state) { state.textContent = 'Choose'; state.className = 'state ready'; } }
+    else if (row) { row.classList.remove('ready'); row.classList.add('done'); const state = row.querySelector('.state'); if (state) { state.textContent = '✓ Completed'; state.className = 'state done'; } }
+    for (const sec of document.querySelectorAll('.qlist .journal-section')) { let n = 0; for (let e = sec.nextElementSibling; e && e.matches('.qrow'); e = e.nextElementSibling) n++; const small = sec.querySelector('small'); if (small) small.textContent = n; }
+    if (UI.questGroups) for (const b of document.querySelectorAll('.journal-header .tab[data-a]')) { const g = UI.questGroups[b.dataset.a], c = b.querySelector('b'); if (g && c) c.textContent = D.QUESTS.filter(g).length; }
+};
+/* handed in from another page: the choice of reward is on the quest's own card */
+const openOwed = id => { UI.questTab = 'current'; UI.tab.questSelected = id; if (UI.view === 'quests') UI.render(false); else DQ.go('quests'); };
 const claim0 = UI.DO.qclaim;
 UI.DO.qclaim = (a, choice) => {
   const q = D.QM[a], ready = q && DQ.questState(q) === 'ready';
-  if (!ready || UI.view !== 'quests') return claim0(a, choice);
+  if (!ready || UI.view !== 'quests') { const out = claim0(a, choice); if (ready && owed(a)) openOwed(a); return out; }
   const card = document.querySelector('.qdetail > .quest'), rect = card && card.getBoundingClientRect(), tab = UI.questTab, selected = UI.tab.questSelected;
   const render = UI.render;
   // Claim updates state and HUD, but the surrounding quest list and selected card keep their identity.
@@ -24,17 +36,13 @@ UI.DO.qclaim = (a, choice) => {
     else UI.render(false);
     /* the handed-in quest leaves the Current list now, and the tab counts follow (audit, 5 Dec 2026: Current kept
        counting it until the next full redraw) */
-    const row = document.querySelector('.qrow[data-a="' + a + '"]');
-    if (row && UI.questGroups && !UI.questGroups[tab]?.(q)) { const head = row.previousElementSibling?.matches?.('.journal-section') && !row.nextElementSibling?.matches?.('.qrow') ? row.previousElementSibling : null; row.remove(); head?.remove(); }
-    else if (row) { row.classList.remove('ready'); row.classList.add('done'); const state = row.querySelector('.state'); if (state) { state.textContent = '✓ Completed'; state.className = 'state done'; } }
-    for (const sec of document.querySelectorAll('.qlist .journal-section')) { let n = 0; for (let e = sec.nextElementSibling; e && e.matches('.qrow'); e = e.nextElementSibling) n++; const small = sec.querySelector('small'); if (small) small.textContent = n; }
-    if (UI.questGroups) for (const b of document.querySelectorAll('.journal-header .tab[data-a]')) { const g = UI.questGroups[b.dataset.a], c = b.querySelector('b'); if (g && c) c.textContent = D.QUESTS.filter(g).length; }
+    leaveList(a, tab);
     UI.upd && UI.upd();
     if (UI.renderPageNotice) UI.renderPageNotice(); animate();
   }
 };
 UI.DO.qpay = (id, opt) => { if (!DQ.questPay || !DQ.questPay(id, opt)) return; UI.renderHud && UI.renderHud();
-  const card = document.querySelector('.quest-reveal'); if (reveal && reveal.id === id && card) { const t = document.createElement('template'); t.innerHTML = html(); card.replaceWith(t.content.firstElementChild); animate(); } else UI.render && UI.render(false); };
+  const card = document.querySelector('.quest-reveal'); if (reveal && reveal.id === id && card) { const t = document.createElement('template'); t.innerHTML = html(); card.replaceWith(t.content.firstElementChild); leaveList(id, UI.questTab); animate(); } else UI.render && UI.render(false); };
 UI.DO.qrevealdone = () => { reveal = null; UI.questRevealId = null; UI.render(false); };
 const tiles = q => {
   const r = q.reward || {}, out = [];
@@ -49,12 +57,12 @@ const tiles = q => {
 const html = () => {
   const q = D.QM[reveal.id]; if (!q) return '';
   const list = tiles(q), calm = S().settings.reduceFx;
-  /* a quest with a choice of two rewards (js/quest_choices.js): the two are offered here, and may wait in the inbox */
+  /* a quest with a choice of two rewards (js/quest_choices.js): the two are offered here, and stay here until one is taken */
   const pend = DQ.questPayPending && DQ.questPayPending(q.id), ch = pend && DQ.questChoice(q);
   const offer = ch ? `<div class="qrv-choice"><span class="k">Choose your reward</span>${UI.pickConfirm({ key: 'qpay:' + q.id, act: 'qpay', a: q.id, confirm: 'Take', label: 'Choose your reward', cls: 'qrv-opts', opts: ch.map(c => ({ id: c.id, label: c.label, sub: DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(', ') })) })}</div>` : '';
   return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(DQ.questSaid?DQ.questSaid(q):`${q.giver}: “${q.thanks||'Thank you.'}”`)}</p></div></div>
     ${offer}<div class="qrv-tiles">${ch ? '' : list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '★'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
-    <div class="quest-actions"><button class="btn ${ch ? '' : 'primary'}" data-do="qrevealdone"${ch ? ' data-tip="text:The choice waits under Decisions waiting."' : ''}>${ch ? 'Decide later' : 'Continue'}</button></div></section>`;
+    ${ch ? '' : '<div class="quest-actions"><button class="btn primary" data-do="qrevealdone">Continue</button></div>'}</section>`;
 };
 /* amounts count up after each tile has popped in; driven by elapsed time */
 const animate = () => {
@@ -75,7 +83,10 @@ const view0 = UI.V.quests;
 UI.V.quests = () => {
   /* a different quest or tab chosen since the reveal opened (by any route) ends it */
   if (reveal && reveal.sel !== undefined && (UI.tab.questSelected !== reveal.sel || UI.questTab !== reveal.tab)) { reveal = null; UI.questRevealId = null; }
-  const h = view0(); if (reveal) { reveal.sel = UI.tab.questSelected; reveal.tab = UI.questTab; }
+  let h = view0();
+  /* a finished quest whose reward is still to choose opens on the choice */
+  if (!reveal && owed(UI.tab.questSelected)) { reveal = { id: UI.tab.questSelected, at: 0, height: 0 }; UI.questRevealId = reveal.id; }
+  if (reveal) { reveal.sel = UI.tab.questSelected; reveal.tab = UI.questTab; }
   if (!reveal) return h;
   const box = html(), i = h.indexOf('<div class="qdetail">');
   if (i < 0) return h.replace('</section>', '</section>' + box);

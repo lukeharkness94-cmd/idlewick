@@ -39,9 +39,9 @@ const CRAFT_KINDS = [
 /* each station: its skill, its kinds, the words for its top half, its picture, its button and its sound */
 const STATIONS = {
   smithing: { sk: 'smithing', state: () => UI.forge, kinds: SMITH_KINDS, label: /\s+(longsword|sword|dagger|warhammer|throwing knives)$/i,
-    place: 'The anvil', count: 'metals', top: 'blade', topTab: 'Blade', topWhat: 'metal', go: 'Forge', going: 'Forging…', sound: 'anvil', icon: 'hammer', navName: 'Forge your own' },
+    place: 'The anvil', count: 'metals', top: 'blade', topTab: 'Blade', topWhat: 'metal', go: 'Forge', going: 'Forging…', sound: 'anvil', icon: 'hammer', navName: 'Customise your gear' },
   crafting: { sk: 'crafting', state: () => UI.workbench, kinds: CRAFT_KINDS, label: /\s+(shortbow|fitted bow|crossbow|banded staff|staff|wand)$/i,
-    place: 'The workbench', count: 'open', top: 'body', topTab: 'Body', topWhat: 'make', go: 'Make', going: 'Making…', sound: 'wood', icon: 'bow', navName: 'Make your own at the workbench' } };
+    place: 'The workbench', count: 'open', top: 'body', topTab: 'Body', topWhat: 'make', go: 'Make', going: 'Making…', sound: 'wood', icon: 'bow', navName: 'Customise your weapon' } };
 let ST = STATIONS.smithing, F = UI.forge, KINDS = SMITH_KINDS;
 const use = sk => { ST = STATIONS[sk] || STATIONS.smithing; F = ST.state(); KINDS = ST.kinds; return ST; };
 const skName = () => D.SK[ST.sk].name;
@@ -268,14 +268,11 @@ const bench = () => { const K = kindOf(F.kind), p = plan(), b = F.build;
   const foot = `<div class="forge-foot"><div class="forge-cost">${p.cost && Object.keys(p.cost).length ? tiles(p.cost) : ''}${save}${p.why && (F.metal || p.rework) ? `<p class="forge-why">${esc(p.why)}</p>` : p.rework ? `<p class="forge-keeps">${esc(keeps(p))}</p>` : ''}</div>${go}</div>`;
   return `<section class="panel forge-bench" aria-label="${ST.place}"><div class="phead"><h2>${esc(p.turn ? `${thing} to ${Q.lowItem(D.ITEMS[p.turn].name)}` : thing || K.name)}</h2></div><div class="forge-main">${stageHtml(p)}${pickerHtml(p)}</div>${K.tool ? numbersTool(p) : numbersWeapon(p)}${foot}</section>`; };
 
-const navButton = on => `<button class="lr-cat forge-cat ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="forgeopen" aria-label="${ST.navName}"><span class="lr-c-name"><span class="rc-art">${Q.ico ? Q.ico(ST.icon) : ''}</span><span>Your own</span></span></button>`;
+/* the station is a tab of its skill's page, beside the recipes (js/bench_tabs.js draws the tabs; owner, 28 Dec 2026) */
 const v0 = UI.V.recipes;
-UI.V.recipes = sk => { const h = v0(sk); if (!STATIONS[sk]) return h; use(sk);
-  if (!F.open) return h.replace('<span class="lr-push"', navButton(false) + '<span class="lr-push"');
-  const m = h.match(/<nav class="lr-cats panel"[\s\S]*?<\/nav>/); if (!m) { F.open = false; return h; }
-  const nav = m[0].replace(/class="lr-cat([^"]*?)\bon\b([^"]*)"/g, 'class="lr-cat$1$2"').replace(/aria-selected="true"/g, 'aria-selected="false"').replace('<span class="lr-push"', navButton(true) + '<span class="lr-push"');
-  const ref = h.indexOf('<section data-reference="true"');
-  void ref; return `<div class="activity-workspace task-panel lr-flow lr-recipes forge-flow forge-at-${ST.sk}">${nav}${kindsPanel()}${bench()}</div>`; };
+UI.V.recipes = sk => { if (!STATIONS[sk]) return v0(sk); use(sk); if (!F.open) return v0(sk);
+  return `<div class="activity-workspace task-panel lr-flow lr-recipes forge-flow forge-at-${ST.sk}">${kindsPanel()}${bench()}</div>`; };
+UI.forgeTab = sk => (STATIONS[sk] ? { on: !!STATIONS[sk].state().open, icon: STATIONS[sk].icon, name: STATIONS[sk].navName } : null);
 
 /* ---------- actions ---------- */
 const redraw = () => { UI.render && UI.render(false); };

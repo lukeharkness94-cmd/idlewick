@@ -12,8 +12,8 @@ const Q = window.DQ, D = Q.data, UI = Q.ui || {}, S = () => Q.S, { fmt } = Q;
 D.BUILD = {
   /* the first three plots and the coop come with the farm */
   plot: [null, null, null,
-    { coins: 300, log_normal: 15 },
-    { coins: 1250, log_normal: 25, bar_bronze: 5 },
+    { coins: 300, log_hazel: 15 },
+    { coins: 1250, log_hazel: 25, bar_bronze: 5 },
     { coins: 4500, plank_oak: 20, bar_iron: 10 },
     { coins: 15000, plank_willow: 30, bar_steel: 10 },
     { coins: 45000, plank_maple: 40, bar_mithril: 10 }],
@@ -21,12 +21,12 @@ D.BUILD = {
   pen: [null,
     { coins: 3000, plank_oak: 25, bar_iron: 10 },
     { coins: 25000, plank_yew: 40, bar_adamant: 12 }],
-  house: { coins: 1250, log_normal: 40, bar_bronze: 5 },
+  house: { coins: 1250, log_birch: 40, bar_bronze: 5 },
   room: {
     parlour: {},
     kitchen: { coins: 2000, log_oak: 20, bar_bronze: 10 },
     bedroom: { coins: 3500, log_oak: 30, bar_iron: 8 },
-    garden: { coins: 4500, log_normal: 40, log_oak: 20 },
+    garden: { coins: 4500, log_birch: 40, log_oak: 20 },
     workshop: { coins: 6000, plank_oak: 20, bar_iron: 15 },
     quarters: { coins: 10000, plank_willow: 25, bar_iron: 20 },
     trophy: { coins: 20000, plank_maple: 30, bar_steel: 15 }

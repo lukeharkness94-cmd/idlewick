@@ -109,9 +109,9 @@ ax manual's host could not be fetched from the build machine).
 - **Real:** misdirection: close in at the mark's side in a crowd or with a bump or a question, the hand dips slowly
   into the purse or pocket, lifts, and withdraws while attention is elsewhere. [Pickpocketing](https://en.wikipedia.org/wiki/Pickpocketing); [How pickpockets work](https://people.howstuffworks.com/pickpocket.htm).
 - **Was:** the hero bobbing at 12% with a glove icon reaching into the air.
-- **Now:** the hero sidles up shoulder to shoulder, the right hand slips into the mark's belt purse (placed from the
-  mark's own outline at belt height), lifts (the coin chink, 0.6, replacing the end-of-task chime), and tucks the take
-  into their own belt.
+- **Now:** the mark stands with their back to the hero, who tiptoes up from a few paces behind in two short runs, stops,
+  dips the right hand into the purse at the hip (placed from the mark's own outline), lifts (the coin chink, 0.6, replacing
+  the end-of-task chime) and creeps back out. Under calm the hero stands beside the mark, still.
 
 ### Smithing (forging)
 - **Real:** the anvil face at the standing smith's knuckle height; tongs in the off hand hold the hot work flat on the

@@ -19,7 +19,7 @@ function heroes(Q) {
   /* said No thanks to Peg's axe under the old rule */
   make('combat 12, declined the axe', 12, 2, s => { route(s, 'kitchen'); s.fork = { apron: true, declined: true }; s.coins = 4100; s.inv = { iron_sword: 1, bread: 5 }; });
   /* the old offer still waiting, in its old words */
-  make('combat 14, offer waiting', 14, 2, s => { route(s, 'timber'); s.fork = { axe: true }; s.coins = 6000; s.inbox = [{ id: 'forkgift', type: 'forkgift', at: 1, title: 'Mabel the Cook has something for you', ic: 'quest', col: '#f3d58a', text: 'x', opts: [['buy', 'Buy for 2,500 coins', ''], ['no', 'No thanks', 'The offer ends']] }]; });
+  make('combat 14, offer waiting', 14, 2, s => { route(s, 'timber'); s.fork = { axe: true }; s.coins = 6000; s.inbox = [{ id: 'forkgift', type: 'forkgift', at: 1, title: 'Mabel the Cook has something for you', ic: 'quest', col: '#f3d58a', text: 'x', opts: [['buy', 'Buy for 2,500 coins', ''], ['no', 'No thanks', 'The offer ends']] }]; s.worldKept = { stalls: { willowbrook: 'Perla' }, festivals: {}, fort: {} }; s.damaged = { well: 1 }; });
   make('combat 22, ledger undecided', 22, 3, s => { route(s, 'kitchen'); done(s, 'bl_silence', 'bl_road'); s.q.bl_ledger = { s: 'ready', p: [25, 10] }; s.coins = 9000; });
   make('combat 30, chose Ilsa', 30, 4, s => { route(s, 'kitchen'); done(s, ...BELLS); s.choices.bl_ledger = 'ilsa'; s.equip.head = 'wardens_greathelm'; s.coins = 12000; s.inv = { mithril_sword: 1, salmon: 30 }; s.bank = { log_oak: 240, ore_iron: 90 }; });
   make('combat 30, chose Silt', 30, 4, s => { route(s, 'timber'); done(s, ...BELLS); s.choices.bl_ledger = 'silt'; s.equip.ring = 'smugglers_knot'; s.coins = 12000; s.bank = { plank_oak: 60, ember_core: 2 }; });

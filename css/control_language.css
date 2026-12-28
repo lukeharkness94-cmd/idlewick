@@ -25,6 +25,7 @@
 :root:root #view .farm-estate:has(.farm-pens) .estate-scenery{display:none!important}
 :root:root #view .farm-estate[data-section=fields] .estate-scenery{display:block!important}
 :root:root #view .estate-pasture{display:flex;flex-direction:column;gap:12px;overflow:auto}
+:root:root #view .estate-pasture>*{flex:none!important}
 :root:root #view .estate-pasture>h3{display:none}
 
 :root:root #view .estate-pasture>.farm-pens{display:flex!important;flex-wrap:wrap!important;align-content:flex-start;align-items:flex-start;justify-content:center;gap:12px!important}

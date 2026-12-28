@@ -74,7 +74,7 @@ Q.oilTool = fam => { if (off()) return { ok: false }; if (!FAM[fam]) return { ok
   return { ok: true }; };
 
 /* ---------- a new head ---------- */
-const logs = new Set(D.TOOL_MAKE.logs);
+const logs = new Set([...D.TOOL_MAKE.logs, 'log_ash']);
 /* the head's own metal: the tool's recipe without its logs */
 Q.headMetal = id => { const c = { ...(D.TOOL_COSTS[id] || {}) }; for (const k of Object.keys(c)) if (logs.has(k)) delete c[k]; return c; };
 Q.headSaving = id => Object.fromEntries(Object.entries(D.TOOL_COSTS[id] || {}).filter(([k]) => logs.has(k)));

@@ -394,7 +394,7 @@ test('battle forecasts emit no live UI events, including equipment comparisons',
  q.emit('act');assert.deepEqual(events,['act'],'Live events must resume after the forecast');
 });
 test('regional projects follow the current town and grant their benefit only once',()=>{
- const {q,load}=harness();load('fx');q.S.coins=100000;q.S.inv.log_normal=1000;q.S.inv.flax=50;
+ const {q,load}=harness();load('fx');q.S.coins=100000;q.S.inv.log_birch=1000;q.S.inv.flax=50;
  assert.equal(q.finishProject('market'),false);q.S.town='mossbarrow';assert.equal(q.noticeCount('projects'),1);
  const coins=q.S.coins,regen=q.fx().regen;assert.equal(q.finishProject('market'),true);assert.equal(q.S.coins,coins-100);assert.ok(Math.abs(q.fx().regen-regen-.02)<1e-9);
  assert.equal(q.finishProject('market'),false);assert.equal(q.noticeCount('projects'),0);
@@ -751,7 +751,7 @@ test('restoration: new Withy Green projects, regional materials, villager voices
  const wb=q.projectsForTown('willowbrook').map(([id])=>id);for(const id of ['well','inn','forge','garden','library','watchtower'])assert.ok(wb.includes(id),id);
  for(const [id,p] of Object.entries(D.PROJECTS)){assert.ok(D.PROJECT_VOICES[id],'voice for '+id);for(const item of Object.keys(p.cost))assert.ok(item==='coins'||D.ITEMS[item],id+' cost item '+item);}
  // a skill-specific bonus applies once and never produces NaN
- S.inv.bar_bronze=10;S.inv.log_oak=15;const before=q.fx().speed.smithing||0;assert.equal(q.finishProject('forge'),true);
+ S.inv.bar_bronze=10;S.inv.log_hazel=15;const before=q.fx().speed.smithing||0;assert.equal(q.finishProject('forge'),true);
  assert.ok(Math.abs((q.fx().speed.smithing||0)-before-.05)<1e-9);assert.ok(Object.values(q.fx()).every(v=>typeof v==='object'||Number.isFinite(v)));
  // a save that finished a regional project before this update keeps +2% regen and gains the new reward
  const regen0=q.fx().regen,coin0=q.fx().coin;S.projects.jetty=true;q.fxDirty();
@@ -794,7 +794,7 @@ test('an adventure chains quests across skills and ends in a village relic proje
  const {q,load}=harness();load('routes');load('adventures');const S=q.S,D=q.data;S.coins=10000;
  // This is a granted adventure-chain fixture, with the activities its chapters actually require.
  S.xp.woodcutting=D.XPF[D.NODE['wood:oak'].lvl];S.unlocked.woodcutting=S.unlocked.smithing=S.unlocked.farming=true;
- q.makeDiscovery('weathered_map');q.startQuest('am_map');S.inv.shrimp=8;q.qev('chop','oak',15);
+ q.makeDiscovery('weathered_map');q.startQuest('am_map');S.inv.shrimp=8;q.qev('chop','birch',15);
  assert.equal(q.questState(D.QM.am_map),'ready');q.claimQuest('am_map');assert.equal(q.questState(D.QM.am_map),'done');
  assert.equal(q.questState(D.QM.am_mill),'locked','needs Mossbarrow');S.towns.mossbarrow={visited:true,boss:false};assert.equal(q.questState(D.QM.am_mill),'new');
  q.startQuest('am_mill');q.qev('guide','scarecrow');q.qev('kill','scarecrow',8);q.claimQuest('am_mill');
@@ -1114,10 +1114,10 @@ test('eggs: a beast arrives as an egg, hatches once its time has passed, and sav
   assert.equal(q.awardPet('biscuit',{hatched:true}),true);assert.ok(q.S.pets.owned.biscuit,'fixtures can skip the egg');
   const old=JSON.parse(JSON.stringify(q.S));delete old.pets.eggs;assert.ok(q.validateSave(old),'saves from before eggs load');q.S=old;assert.equal(q.eggs().length,0);
 });
-/* ---------- World Life (Dec 2026): museum, hidden recipes, towers, events, audio. Spec T1 to T8. ---------- */
-const world=()=>{const h=harness();for(const n of ['secret_recipes','lore','hunting','minibosses','towers','museum','journal','rare_weapons','world_events'])h.load(n);h.q.S=h.q.newState();h.q.fxDirty();h.q.worldReset();return h;};
+/* ---------- World Life (Dec 2026): museum, hidden recipes, towers, stray finds, audio. Spec T1 to T8. ---------- */
+const world=()=>{const h=harness();for(const n of ['secret_recipes','lore','hunting','minibosses','towers','museum','journal','rare_weapons','stray_finds'])h.load(n);h.q.S=h.q.newState();h.q.fxDirty();return h;};
 test('T1 pre-update saves load cleanly: nothing free, additive defaults',()=>{
-  const {q}=world();const S=q.S,D=q.data;const old=JSON.parse(JSON.stringify(S));for(const k of ['museum','recipes','towers','damaged'])delete old[k];
+  const {q}=world();const S=q.S,D=q.data;const old=JSON.parse(JSON.stringify(S));for(const k of ['museum','recipes','towers'])delete old[k];
   assert.ok(q.validateSave(old),'a save without the new fields is valid');q.S=old;q.fxDirty();
   assert.equal(D.SECRET_RECIPES.some(r=>q.recipeKnown(r.id)||q.recipeHeard(r.id)),false,'no recipes known or heard');
   assert.equal(Object.values(D.TOWERS).some(T=>q.towerFloor(T.town)>0),false,'no tower progress');
@@ -1125,98 +1125,33 @@ test('T1 pre-update saves load cleanly: nothing free, additive defaults',()=>{
   assert.equal(Object.values(D.TOWERS).some(T=>q.have(T.prize)>0),false,'no tower prizes');
   const snap=q.exportSave();assert.ok(q.importSave(snap),'and it round-trips with the new fields');
 });
-test('T2 event timing: the first after an hour of play, then every 3 to 4 hours, one waiting; the next settles the last with its free default (owner, 11 Dec 2026)',()=>{
-  const {q}=world();const W=q.worldState,S=q.S,MIN=60000;const play=min=>{for(let i=0;i<min*60/5;i++)q.worldTick(5000);};const wait=()=>(S.inbox||[]).filter(e=>e.type==='world');
-  assert.ok(W.next>=60*MIN,'first event no sooner than an hour');play(59.9);assert.equal(W.fired,0,'nothing in the first hour');
-  /* a closed game adds no time to the play clock: one enormous gap counts as at most five seconds */
-  const before=W.played;q.worldTick(8*3600*1000);assert.ok(W.played-before<=5000,'time away is not counted as play');
-  q.sim.on=true;const p0=W.played;q.worldTick(5000);q.sim.on=false;assert.equal(W.played,p0,'offline catch-up never advances the play clock');
-  let guard=0;while(!wait().length&&guard++<60)play(1);assert.equal(W.fired,1,'one event after the window');assert.equal(wait().length,1,'it waits in the inbox');assert.ok(W.played>=60*MIN&&W.played<=91*MIN,'the first comes between 60 and 90 minutes of play');
-  const e=wait()[0];assert.ok(e.data&&e.title&&e.opts.length>=2&&q.data.WORLD_EVENT[e.ev],'the waiting event keeps its data and choices');
-  const at=W.played,gap=W.next-at;assert.ok(gap>=180*MIN-1&&gap<=240*MIN+1,'the next is 3 to 4 hours on');
-  const f=W.fired;play(gap/MIN-1);assert.equal(W.fired,f,'not before its time');assert.equal(wait()[0].id,e.id,'a waiting event never expires');
-  play(2);assert.equal(W.fired,f+1,'and then it comes');assert.equal(wait().length,q.WORLD_CAP,'one waits at most');assert.equal(q.WORLD_CAP,1);
-  assert.notEqual(wait()[0].id,e.id,'the old one made room');assert.ok((S.journal||[]).some(j=>j.text.startsWith(e.title+':')),'settled with its default, in the journal');
-  assert.equal(q.data.WORLD_EVENTS.length,6,'six events');
-  for(const def of q.data.WORLD_EVENTS){assert.ok(def.title&&def.choices&&def.ok&&def.make&&def.auto,'event '+def.id+' is complete data');}
+test('T2 what the world events gave now turns up at work: by chance or by the count, never in a forecast (owner, 28 Dec 2026)',()=>{
+  const {q}=world(),S=q.S,D=q.data;if(!D.SK.exploration)D.SK.exploration={id:'exploration',name:'Exploration'};/* its own file isn't loaded here */q.data.chance0=q.chance;q.chance=()=>false;for(const k of ['mining','exploration','thieving','crafting']){S.unlocked[k]=true;S.xp[k]=D.XPF[30];}
+  const mini=D.MONLIST.find(m=>m.mini).id,DO={star:['mine','iron'],traveller:['walk','willowbrook'],bandits:['kill','bandit'],raid:['kill',mini],merchant:['thieve','villager'],festival:['craft','x']};
+  assert.deepEqual(Object.keys(D.STRAY_FINDS).sort(),Object.keys(DO).sort());assert.equal(D.CURIOS.length,7);
+  q.forecasting=true;q.qev('mine','iron',50);q.forecasting=false;assert.equal((S.museum||{}).tries,undefined,'a forecast counts nothing');
+  S.xp.mining=D.XPF[29];q.qev('mine','iron',50);assert.equal(q.strayInfo('star').tries,0,'no shards before Mining 30');S.xp.mining=D.XPF[30];
+  q.qev('kill','chicken',50);assert.equal(q.strayInfo('bandits').tries,0,'only the work it belongs to counts');
+  for(const [id,[ev,key]] of Object.entries(DO)){const f=D.STRAY_FINDS[id];assert.ok(f.pity<=1500);for(let i=0;i<f.pity-1;i++)q.qev(ev,key,1);assert.equal(q.strayInfo(id).tries,f.pity-1,id);assert.equal(!!(S.museum.curios||{})[id],false,id+' not yet');q.qev(ev,key,1);assert.ok(S.museum.curios[id],id+' is certain by its count');assert.equal(q.strayInfo(id).found,true);}
+  assert.equal(q.have('star_shard'),1,'the first shard');assert.ok(q.recipeKnown('stargazer_hood'),'and the hood\'s pattern');assert.ok(S.museum.curios.recipes,'a first hidden recipe is its own curio');
+  q.chance=()=>true;q.qev('mine','iron',2);assert.equal(q.have('star_shard'),3,'shards keep turning up');q.chance=q.data.chance0;delete q.data.chance0;
+  /* the two recipes the events taught come from a hunt and from baking */
+  assert.ok(D.SECRET.hunters_feast.drop&&D.SECRET.lantern_tea.study&&!D.SECRET_RECIPES.some(r=>r.event));q.recipeOnStudy('recipe','cook_bread',2);assert.ok(q.recipeKnown('lantern_tea'));
 });
-test('T3 ignoring an event is harmless: every one waits, costs nothing and has a free default; a raid damages buildings only in a lost defence, never destroys them',()=>{
-  const {q}=world();const S=q.S,D=q.data;S.coins=5000;for(const k of ['mining'])S.unlocked[k]=true;
-  for(const [id,p] of Object.entries(D.PROJECTS))if(p.town===S.town)S.projects[id]=true;q.fxDirty();const fx0=JSON.stringify(q.fx().speed),coins=S.coins;
-  for(const def of D.WORLD_EVENTS){S.inbox=[];if(!def.ok())continue;assert.ok(q.worldFire(def.id),def.id);for(let i=0;i<13*12;i++)q.worldTick(5000);
-    const e=S.inbox.find(x=>x.ev===def.id);assert.ok(e,def.id+' still waiting after 13 minutes');assert.equal(S.coins,coins,def.id+' cost nothing');assert.equal(Object.keys(S.damaged||{}).length,0,def.id+' damaged nothing');
-    const ctx=Object.assign({},e.data,{town:e.town}),a=typeof def.auto==='function'?def.auto(ctx):def.auto,c=q.worldChoicesFor(e.id).find(x=>x.id===a);assert.ok(c&&c.ok&&!c.fight&&!c.doing&&!/coins/.test(c.sub||''),def.id+' defaults to a free choice ('+a+')');}
-  S.inbox=[];assert.ok(q.worldFire('raid'));assert.ok(q.worldChoose('watch'));assert.equal(Object.keys(S.damaged||{}).length,0,'the watch sees it off');assert.equal(S.inbox.length,0,'the choice settles the event');
-  const hit=q.damageBuildings(2,S.town);assert.equal(hit.length,2);for(const id of hit)assert.equal(S.projects[id],true,'still built, only damaged');q.fxDirty();
-  for(const id of hit){const c=q.repairCost(id);assert.ok(c>0&&c<=Math.max(20,(D.PROJECTS[id].cost.coins||100)*.15)+1,'repair is modest');assert.ok(q.repair(id));}
-  assert.equal(Object.keys(S.damaged).length,0);q.fxDirty();assert.equal(JSON.stringify(q.fx().speed),fx0,'bonuses are back in full');
-  assert.ok((S.journal||[]).some(e=>/Something is coming/.test(e.text)),'the outcome is in the journal');
+test('T3 a save from before the events went is paid back and keeps what it had (owner, 28 Dec 2026)',()=>{
+  const {q}=world(),D=q.data;q.S.coins=100;const st=JSON.parse(JSON.stringify(q.S));st.rev=8;
+  Object.assign(st,{worldKept:{stalls:{willowbrook:'Perla'},festivals:{mossbarrow:3},fort:{well:'willowbrook',no_such:'nowhere'},quietUntil:5},worldDoing:{ev:'star',count:900},damaged:{inn:1},inbox:[{id:'x',type:'chest'},{id:'y',type:'world',ev:'raid'}],act:{kind:'fight',id:'ev_captain'},queue:[{kind:'fight',id:'ev_lookout'},{kind:'fish',id:'shrimp'}]});
+  st.projects={inn:true};st.museum={curios:{raid:5},wings:{}};st.recipes={known:{lantern_tea:1},heard:{}};
+  const v=q.validateSave(st);assert.equal(v.coins,100+250+Math.round(400*Math.pow(2,1.5))+250,'the festival, the stall and the reinforced building');
+  assert.equal(v.inv.star_shard,3);assert.ok(v.recipes.known.stargazer_hood&&v.recipes.known.lantern_tea);assert.ok(v.museum.curios.star&&v.museum.curios.raid&&v.museum.curios.recipes);
+  for(const k of ['worldKept','worldDoing','damaged','inbox'])assert.equal(v[k],undefined,k+' is gone');assert.ok(v.projects.inn,'the damaged building stands');assert.equal(v.act,null);assert.equal(v.queue.length,1);
+  const again=q.validateSave(JSON.parse(JSON.stringify(v)));assert.equal(again.coins,v.coins,'and only once');assert.equal(again.inv.star_shard,3);
 });
-
-test('T9 time away rolls world events at the play rate: none in the first hour of play, at most one per absence, never in forecasts',()=>{
-  const {q}=world();const S=q.S,MIN=60000;const wait=()=>(S.inbox||[]).filter(e=>e.type==='world');
-  S.playtime=50*MIN;q.worldReset();S.inbox=[];q.makeAwayEvents({},8*60*MIN);assert.equal(wait().length,0,'a hero with under an hour of play comes back to no events');
-  S.playtime=2*60*MIN;
-  q.worldReset();S.inbox=[];q.worldAway(170*MIN);assert.equal(wait().length,0,'under three hours away brings nothing');
-  q.worldReset();S.inbox=[];q.worldAway(250*MIN);assert.equal(wait().length,1,'four hours away always brings one');
-  q.worldReset();S.inbox=[];assert.equal(q.worldAway(48*60*MIN),1,'two days away bring one, not twelve');
-  q.worldReset();S.inbox=[];q.forecasting=true;q.worldAway(8*60*MIN);q.forecasting=false;assert.equal(wait().length,0,'forecasts roll nothing');
-  q.worldReset();S.inbox=[];q.makeAwayEvents({},8*60*MIN);assert.equal(wait().length,1,'eight hours away: one');assert.ok(wait().every(e=>e.how==='away'),'marked as from time away');
-  const away=S.inbox.filter(e=>e.type!=='world').length;assert.ok(away>=1,'the ordinary away encounters still come');
-  const first=wait()[0].id;q.worldReset();q.makeAwayEvents({},8*60*MIN);assert.equal(wait().length,1,'still one');assert.notEqual(wait()[0].id,first,'the old one was settled to make room');
-});
-test('T10 a waiting event survives save and reload, the bandits are three fights in a row, unaffordable choices say why, failed saves roll back',()=>{
-  const {q,deny}=world();const S=q.S,D=q.data;for(const k of ['melee','defence','hitpoints'])S.xp[k]=D.XPF[30];S.hp=q.maxHp();S.inv.shrimp=20;S.tut.prepareCombat=false;S.coins=0;
-  assert.ok(q.worldFire('bandits'));const band=S.inbox.find(e=>e.ev==='bandits');const foes=band.data.foes;assert.ok(foes&&foes.length===3&&foes.every(f=>f.cl>1),'the three creatures are saved with the event');
-  assert.ok(foes[2].cl>foes[0].cl,'the captain is the strongest');
-  const snap=q.exportSave();for(const id of band.data.chain)D.MON[id]={id,name:'Something',town:'willowbrook',cl:1,hp:5,max:1,att:1,def:1,coins:[0,0],col:'#888',drops:[],event:true};assert.ok(q.importSave(snap),'the save loads');
-  const S2=q.S;assert.equal(S2.inbox.filter(e=>e.type==='world').length,1,'it still waits after reload');
-  const toll=q.worldChoicesFor(band.id).find(c=>c.id==='toll');assert.equal(toll.ok,false);assert.match(toll.why,/Need \d+ coins/);const before=JSON.stringify(S2);assert.equal(q.resolveEvent(band.id,'toll'),false);assert.equal(JSON.stringify(S2),before,'nothing changed');
-  const away=D.TOWNS[1].id;S2.town=away;assert.match(q.worldChoicesFor(band.id).find(c=>c.id==='hunt').why,/Back in Withy Green/);S2.town='willowbrook';
-  deny(true);assert.equal(q.resolveEvent(band.id,'no'),false);deny(false);assert.ok(q.S.inbox.some(e=>e.id===band.id),'still waiting after a failed save');
-  const hunt=q.worldChoicesFor(band.id).find(c=>c.id==='hunt');assert.ok(hunt.ok,hunt.why);
-  assert.equal(q.resolveEvent(band.id,'hunt'),true);assert.ok(q.act&&q.act.kind==='fight'&&q.act.id==='ev_lookout','the first fight starts');assert.equal(D.MON.ev_lookout.hp,foes[0].hp,'with the saved creature');
-  assert.equal(q.S.worldDoing.ev,'bandits');const snap2=q.exportSave();q.worldReset();for(const id of band.data.chain)D.MON[id]={id,name:'Something',town:'willowbrook',cl:1,hp:5,max:1,att:1,def:1,coins:[0,0],col:'#888',drops:[],event:true};
-  assert.ok(q.importSave(snap2));assert.equal(D.MON.ev_captain.hp,foes[2].hp,'the saved creatures are back');assert.equal(q.S.act&&q.S.act.id,'ev_lookout','the fight is still the task');
-  /* the chain: each fall brings the next, the captain's fall ends it with a named weapon */
-  const has0=D.RARE_WEAPONS.filter(id=>q.have(id)>0).length;
-  for(const [i,id] of band.data.chain.entries()){assert.equal(q.worldActive().doing.fight,id,'fight '+(i+1));for(const h of q.killHooks)h(D.MON[id]);if(i<2){assert.equal(q.S.worldDoing.stage,i+1,'the next steps up');assert.ok(q.worldChainNext(),'and is fought');assert.equal(q.act.id,band.data.chain[i+1]);}}
-  assert.equal(q.worldActive(),null,'the gang is done');assert.equal(D.RARE_WEAPONS.filter(id=>q.have(id)>0).length,has0+1,'the captain left a named weapon');
-  {const st=JSON.parse(JSON.stringify(q.S));delete st.worldDoing;st.act={kind:'fight',id:'ev_captain'};assert.equal(q.validateSave(st).act,null,'a fight with an event creature and no event is not resumed');}
-  const raw=JSON.parse(JSON.stringify(q.S));raw.inbox.push({id:'x',type:'world',ev:'no_such_event',title:'?',data:{}},{id:'y',type:'world',ev:'merchant',title:'A travelling merchant'},{id:'z',type:'world',ev:'bard',title:'A wandering bard',data:{}});const v=q.validateSave(raw);
-  assert.equal(v.inbox.some(e=>e.id==='x'||e.id==='y'||e.id==='z'),false,'malformed and retired rows are dropped');
-  const old=JSON.parse(JSON.stringify(q.S));delete old.inbox;assert.ok(q.validateSave(old),'a save without an inbox loads');
-});
-test('T11 events leave something for good: a stall lowers a town\'s prices, a free worker, a reinforced building, a weekly festival, quiet roads (owner, 11 Dec 2026)',()=>{
-  const {q}=world();const S=q.S,D=q.data;S.coins=100000;for(const [id,p] of Object.entries(D.PROJECTS))if(p.town===S.town&&!p.relic)S.projects[id]=true;q.fxDirty();
-  /* the traveller's stall */
-  const item=(D.SHOPS[S.town]||[]).find(id=>D.ITEMS[id]&&D.ITEMS[id].buy>=40),p0=q.buyPrice(item);
-  assert.ok(q.worldFire('traveller'));let e=S.inbox.find(x=>x.ev==='traveller');assert.ok(q.resolveEvent(e.id,'stall'));assert.ok(S.worldKept.stalls[S.town],'the stall is kept');assert.ok(q.buyPrice(item)<p0,'prices in that town are lower');
-  assert.ok(q.worldFire('traveller'));e=S.inbox.find(x=>x.ev==='traveller');assert.equal(q.worldChoicesFor(e.id).find(c=>c.id==='stall').ok,false,'one stall a town');
-  /* or a worker who asks no wage, when there is a bed */
-  const beds=q.workerSlots();if(beds>S.workers.length){assert.ok(q.resolveEvent(e.id,'worker'));const w=S.workers[S.workers.length-1];assert.equal(w.wage,0,'no wage');assert.ok(w.settler);}
-  else{assert.equal(q.worldChoicesFor(e.id).find(c=>c.id==='worker').why,'No free worker bed');q.resolveEvent(e.id,'point');}
-  /* a held raid reinforces one building for good: half its bonus again, and it cannot be damaged */
-  assert.ok(q.worldFire('raid'));e=S.inbox.find(x=>x.ev==='raid');const site=e.data.site;assert.ok(site&&D.PROJECTS[site],'a building is named');
-  q.worldState.active=null;const fight=q.worldChoicesFor(e.id).find(c=>c.id==='fight');const run=q.data.WORLD_EVENT.raid.choices(Object.assign({},e.data,{town:e.town})).find(c=>c.id==='fight').run(Object.assign({},e.data,{town:e.town}));
-  q.fxDirty();const fx0=JSON.stringify(q.fx());run.won();q.fxDirty();assert.ok(q.fortified(site),'reinforced');if(D.PROJECTS[site].fx)assert.notEqual(JSON.stringify(q.fx()),fx0,'its bonus grows');
-  for(let i=0;i<20;i++){const h=q.damageBuildings(9,S.town);assert.equal(h.includes(site),false,'never damaged');for(const id of h)delete S.damaged[id];}
-  /* a funded festival comes back every week on the day it was funded */
-  S.inbox=[];assert.ok(q.worldFire('festival'));e=S.inbox.find(x=>x.ev==='festival');const xp0=q.extraXp('mining');assert.ok(q.resolveEvent(e.id,'fund'));assert.equal(S.worldKept.festivals[S.town],new Date().getDay());
-  assert.ok(q.festivalToday(S.town),'today is the festival');assert.ok(Math.abs(q.extraXp('mining')-xp0-.1)<1e-9,'XP +10% in that town');assert.equal(D.WORLD_EVENT.festival.ok(),false,'a town funds its festival once');
-  /* paying the bandits' toll keeps the road quiet for a day */
-  assert.ok(q.worldFire('bandits'));e=S.inbox.find(x=>x.ev==='bandits');assert.ok(q.resolveEvent(e.id,'toll'));assert.equal(D.WORLD_EVENT.bandits.ok(),false,'no bandits for a day');assert.equal(D.WORLD_EVENT.raid.ok(),false,'and no raid');
-  /* save checks keep good lasting rows and drop the rest */
-  const raw=JSON.parse(JSON.stringify(S));raw.worldKept.stalls.nowhere='X';raw.worldKept.festivals.willowbrook2=3;raw.worldKept.fort.no_such='willowbrook';const v=q.validateSave(raw);
-  assert.equal(v.worldKept.stalls.nowhere,undefined);assert.equal(v.worldKept.fort.no_such,undefined);assert.ok(v.worldKept.stalls[S.town]&&v.worldKept.fort[site],'good rows stay');
-});
-
 test('T4 audio state machine: village and tier decide the layers; a fight ducks and hands back; four volumes',()=>{
   const {q}=world();const S=q.S,D=q.data;S.settings.music=true;S.settings.sfx=true;
   for(const t of D.TOWNS)assert.ok(D.AMBIENCE[t.id]&&['ruined','mending','restored'].every(k=>D.AMBIENCE[t.id].tiers[k].length),'ambience data for '+t.id);
   assert.equal(q.restorationTier('willowbrook'),'ruined');const a=q.audioState();assert.equal(a.mode,'village');assert.equal(a.town,'willowbrook');assert.equal(a.tier,'ruined');assert.ok(a.layers.some(l=>l[0]==='wind')&&!a.layers.some(l=>l[0]==='children'),'a broken village is sparse');
   for(const [id,p] of Object.entries(D.PROJECTS))if(p.town==='willowbrook')S.projects[id]=true;const b=q.audioState();assert.equal(b.tier,'restored');assert.ok(b.layers.some(l=>l[0]==='chatter')&&b.layers.some(l=>l[0]==='children'),'a restored village is full');assert.notEqual(a.key,b.key,'a new tier is a new set of layers');
-  S.damaged={well:1,inn:1,forge:1,garden:1,library:1};assert.notEqual(q.restorationTier('willowbrook'),'restored','damage is heard');S.damaged={};
   assert.notEqual(JSON.stringify(q.ambiencePlan('saltmere','restored').layers),JSON.stringify(q.ambiencePlan('ironpeak','restored').layers),'each village has its own layers');
   assert.ok(q.startAct('fight','chicken',{quiet:true}));const c=q.audioState();assert.equal(c.mode,'combat');assert.equal(c.music,'combat');assert.equal(c.layers.length,0,'village details stop');assert.ok(c.volumes.ambience<b.volumes.ambience,'ambience ducks');assert.equal(c.key,b.key,'the bed is kept, so nothing restarts or stacks');
   q.stopAct(true);const d=q.audioState();assert.equal(d.mode,'village');assert.equal(JSON.stringify(d.layers),JSON.stringify(b.layers),'and hands back');
@@ -1248,7 +1183,7 @@ test('T6 hidden recipes: invisible until heard, learned for good, costs taken at
   assert.equal(q.buffMult('guard'),1);q.drink('stonebread');assert.ok(Math.abs(q.buffMult('guard')-.85)<1e-9,'its bonus applies');
   /* a studied seam teaches it; a rare drop teaches another */
   const {q:q2}=world();q2.S.mast={'mine:iron':300};q2.recipeOnStudy('mine','iron',3);assert.ok(q2.recipeKnown('stonebread'));
-  for(const x of D.SECRET_RECIPES)assert.ok(x.rumour&&x.found&&(x.drop||x.tower||x.event||x.study||x.quest),x.id+' has a source and a rumour');
+  for(const x of D.SECRET_RECIPES)assert.ok(x.rumour&&x.found&&(x.drop||x.tower||x.star||x.study||x.quest),x.id+' has a source and a rumour');
 });
 test('T7 towers: floors in order, progress saved, losing costs nothing, the prize exactly once, never required',()=>{
   const {q}=world();const S=q.S,D=q.data,T=D.TOWERS.willowbrook;for(const k of ['melee','attack','defence','hitpoints'])S.xp[k]=D.XPF[70];S.hp=q.maxHp();S.inv.shrimp=50;

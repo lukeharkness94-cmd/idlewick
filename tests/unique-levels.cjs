@@ -14,8 +14,11 @@ const { chromium } = require('playwright');
       const fam = r => { const o = Object.keys(r.out || {})[0] || ''; const m = /^tool_([a-z]+)_/.exec(o); return m ? 'tool:' + m[1] : null; };
       for (const [sk, list] of Object.entries(D.RLIST)) { const g = {}; for (const r of list) { if (r.secret || r.made /* the three designs of one made-to-order piece open together; 25 Dec 2026 */ || r.cross && r.lead) continue; const k = fam(r) || (DQ.recipeGroup(r).g + '|' + (DQ.recipeGroup(r).s || '')); (g[k] = g[k] || []).push(r); } for (const [k, rs] of Object.entries(g)) check(sk + ' ' + k, rs); }
       const unlAt = (sk, name) => Object.entries(D.UNL[sk] || {}).filter(([, ns]) => ns.includes(name)).map(([l]) => +l);
-      return { dup, kept: D.LEVEL_SPREAD.kept, tin: D.NODE['mine:tin'].lvl, copper: D.NODE['mine:copper'].lvl, flax: D.RECIPES.craft_flax_string.lvl, trap: D.RECIPES.craft_trap.lvl, tinUnl: unlAt('mining', D.NODE['mine:tin'].name) }; });
+      /* a tree never pays less than one that opens before it (owner, 28 Dec 2026: "tree shouldn't give more XP than Flax as it is a lower level") */
+      const trees = Object.values(D.NODE).filter(n => n.skill === 'woodcutting').sort((a, b) => a.lvl - b.lvl), worse = trees.slice(1).filter((n, i) => n.xp <= trees[i].xp || n.xp / n.t <= trees[i].xp / trees[i].t).map(n => n.name);
+      return { worse, dup, kept: D.LEVEL_SPREAD.kept, tin: D.NODE['mine:tin'].lvl, copper: D.NODE['mine:copper'].lvl, flax: D.RECIPES.craft_flax_string.lvl, trap: D.RECIPES.craft_trap.lvl, tinUnl: unlAt('mining', D.NODE['mine:tin'].name) }; });
     assert.deepEqual(r.dup, [], r.dup.join('\n'));
+    assert.deepEqual(r.worse, [], 'each tree pays more than the one before it, a log and an hour');
     assert.deepEqual(r.kept, []);
     assert.equal(r.copper, 1); assert.equal(r.tin, 2); assert.equal(r.flax, 1); assert.equal(r.trap, 2);
     assert.deepEqual(r.tinUnl, [2], 'tin is announced at Mining 2');

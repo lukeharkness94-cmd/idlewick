@@ -62,11 +62,11 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 8. offline catch-up and the same time in small steps do the same work */
     /* the live world-event clock runs on real time between steps and draws from the same random stream, so a busy machine
        shifted the stepped run's luck (26 Nov); it isn't what this compares, so it is held still here */
-    const r8 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, snap = JSON.stringify(S), rnd = Math.random, W = DQ.worldState, next0 = W && W.next; if (W) W.next = Infinity;
+    const r8 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, snap = JSON.stringify(S), rnd = Math.random;
       const seeded = () => { let s = 12345; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
       const run = chunks => { DQ.S = JSON.parse(snap); DQ.fxDirty(); DQ.S.inv.wooden_trap = 40; DQ.S.inv.seed_cake = 400; DQ.S.xp.beastmastery = D.XPF[14]; Math.random = seeded(); DQ.startAct('capture', 'tideglass', { quiet: true });
         for (let i = 0; i < chunks; i++) DQ.simulate(600000 / chunks); const out = { tries: DQ.S.pets.capture.tries.tideglass || 0, owned: !!DQ.S.pets.owned.wild_tideglass, xp: Math.round(DQ.S.xp.beastmastery), traps: DQ.S.inv.wooden_trap, bait: DQ.S.inv.seed_cake }; DQ.stopAct(); return out; };
-      try { const one = run(1), many = run(60); const flip = DQ.captureXpShown('tideglass', true) - DQ.captureXpShown('tideglass', false); return { one, many, flip }; } finally { Math.random = rnd; DQ.S = JSON.parse(snap); DQ.fxDirty(); if (W) W.next = next0; } });
+      try { const one = run(1), many = run(60); const flip = DQ.captureXpShown('tideglass', true) - DQ.captureXpShown('tideglass', false); return { one, many, flip }; } finally { Math.random = rnd; DQ.S = JSON.parse(snap); DQ.fxDirty(); } });
     assert.ok(r8.one.tries > 20, 'ten minutes of captures: ' + JSON.stringify(r8)); assert.ok(Math.abs(r8.one.tries - r8.many.tries) <= 1, JSON.stringify(r8)); assert.equal(r8.one.owned, true); assert.equal(r8.many.owned, true);
     /* the same work either way (tries above, within one); the luck can differ (see engine.js act.t0); a real double-count
        or lost step would be far outside 10% */
@@ -135,11 +135,11 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.deepEqual(r15.map(r => r.c), [.55, .8, .9]);
     /* 16. time away uses the standing instruction: with rolls fixed between the two odds, the right instruction captures
        every second try and a wrong one never does, and either way every try spends one bait and the beast stays */
-    const r16 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, snap = JSON.stringify(S), rnd = Math.random, W = DQ.worldState, next0 = W && W.next; if (W) W.next = Infinity; const id = 'tideglass', m = D.MYTH[id];
+    const r16 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, snap = JSON.stringify(S), rnd = Math.random; const id = 'tideglass', m = D.MYTH[id];
       const run = right => { DQ.S = JSON.parse(snap); DQ.fxDirty(); const T = DQ.S; T.xp.beastmastery = D.XPF[m.bl]; T.inv[DQ.captureKit(id).tool] = 5; T.inv[DQ.captureKit(id).bait] = 400; T.pets.owned['wild_' + id] = { bondXp: 0, trainingUntil: 0 }; delete T.pets.capture.trust[id];
         for (const st of [0, 1]) DQ.setCapturePlan(id, st, right ? m.reads[st] : D.READS.find(r => r.id !== m.reads[st]).id); const b0 = T.inv[DQ.captureKit(id).bait]; Math.random = () => .6; DQ.startAct('capture', id, { quiet: true }); DQ.simulate(600000);
         const out = { tries: T.pets.capture.tries[id] || 0, released: T.pets.capture.released || 0, bait: b0 - T.inv[DQ.captureKit(id).bait], trust: DQ.captureTrust(id), act: !!DQ.act && DQ.act.id === id }; DQ.stopAct(); return out; };
-      try { const a = run(true), b = run(false); return { a, b, base: JSON.parse(snap).pets.capture.released || 0, tries0: JSON.parse(snap).pets.capture.tries.tideglass || 0 }; } finally { Math.random = rnd; DQ.S = JSON.parse(snap); DQ.fxDirty(); if (W) W.next = next0; } });
+      try { const a = run(true), b = run(false); return { a, b, base: JSON.parse(snap).pets.capture.released || 0, tries0: JSON.parse(snap).pets.capture.tries.tideglass || 0 }; } finally { Math.random = rnd; DQ.S = JSON.parse(snap); DQ.fxDirty(); } });
     { const ta = r16.a.tries - r16.tries0, tb = r16.b.tries - r16.tries0; assert.ok(ta > 20 && tb > 20, JSON.stringify(r16)); assert.equal(r16.a.bait, ta); assert.equal(r16.b.bait, tb);
       assert.equal(r16.a.released - r16.base, ta - 1, 'the right instruction: Wary to Curious, then a capture on every later try: ' + JSON.stringify(r16));
       assert.equal(r16.b.released - r16.base, 0, 'a wrong instruction at these rolls never gets there: ' + JSON.stringify(r16)); assert.deepEqual([r16.a.trust, r16.b.trust, r16.a.act, r16.b.act], [1, 0, true, true]); }

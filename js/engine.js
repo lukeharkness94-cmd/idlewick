@@ -16,8 +16,7 @@ DQ.recordKill = (m, drops) => {
   const b = S().beast, before = DQ.beastStars(m.id); b.kills[m.id] = (b.kills[m.id] || 0) + 1;
   drops.forEach(id => b.drops[m.id + ':' + id] = 1);
   const after = DQ.beastStars(m.id);
-  /* a world event's foe is not a creature you can look up: no field-guide notes for it */
-  if (after > before && !m.event) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to this creature now.`, sound: 'perk' });
+  if (after > before) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to this creature now.`, sound: 'perk' });
 };
 const itemName = id => D.ITEMS[id].name;
 
@@ -365,7 +364,7 @@ DQ.startAct = (kind, id, o = {}) => {
   const sk = DQ.actSkill(DQ.act); DQ.act.lvlTarget = sk ? Math.min(99, DQ.lvl(sk) + 1) : 0;
   const supplies = { preferredAmmo: kind === 'fight' ? S().ammo.id : null };
   Object.assign(DQ.act, supplies);
-  S().act = { kind, id, pace, rule, count: 0, elapsed: 0, lvlTarget: DQ.act.lvlTarget, limit: o.limit || 0, ...supplies }; S().lastPace = pace;
+  S().act = { kind, id, pace, rule, count: 0, elapsed: 0, lvlTarget: DQ.act.lvlTarget, limit: o.limit || 0, ...supplies };
   if (!DQ.forecasting) delete S().lastPlannedStop;
   if (!DQ.forecasting) { S().seen.firstTask = true; DQ.sfx('start'); DQ.log(DQ.actLabel() + '.'); DQ.emit('act'); } return true;
 };
@@ -963,7 +962,7 @@ function kill(m) {
   if (!DQ.sim.on) { DQ.log(`You defeat ${m.boss ? '' : 'the '}${m.name}.${loot.length ? ' ' + loot.join(', ') : ''}`, 'good'); if (loot.length) DQ.floatAt(document.getElementById('av-foe'), loot.slice(0, 2).join(', '), '#f3d58a'); /* no loot: the stage's own caption names the fall */ DQ.emit('slain'); }
   else DQ.sim.kills++;
   DQ.qev('kill', m.id); DQ.recordKill(m, got);
-  /* World Life hooks (hidden recipes, towers, the museum, events): never in forecasts */
+  /* World Life hooks (hidden recipes, towers, the museum): never in forecasts */
   if (!DQ.forecasting) { for (const h of DQ.killHooks || []) h(m); if (DQ.recipeOnKill) DQ.recipeOnKill(m); if (DQ.museumScan && (m.boss || m.mini || (S().beast.kills[m.id] || 0) <= 1)) DQ.museumScan(); }
   if (m.boss) {
     DQ.qev('boss', m.id); DQ.petRoll('boss', m.id);
@@ -983,7 +982,10 @@ function kill(m) {
     S().minis = S().minis || {}; S().minis[m.id] = true;
     if (!DQ.sim.on && !DQ.forecasting) { DQ.sfx('boss'); DQ.notify({ kind: 'boss', key: 'mini:' + m.id, icon: 'skull', col: '#f3d58a', title: `${m.mini.short.charAt(0).toUpperCase() + m.mini.short.slice(1)} is defeated`, text: m.mini.won || `${D.TOWN[m.town].name} breathes a little easier.`, burst: true }); DQ.log(`${m.name} falls.`, 'quest'); }
     DQ.achDirty = true;
-    if (!DQ.forecasting) { if (DQ.creatureGainXp) DQ.creatureGainXp(m); if (DQ.holdForBoss) DQ.holdForBoss(m.id); DQ.stopAct(true, `Defeated ${m.name}.`, true); return; }
+    if (!DQ.forecasting) { if (DQ.creatureGainXp) DQ.creatureGainXp(m); if (DQ.holdForBoss) DQ.holdForBoss(m.id); DQ.stopAct(true, `Defeated ${m.name}.`, true);
+      /* its win is a note, with no pop-up to close: the stage and the queue wait only for the fall (28 Dec 2026) */
+      if (DQ.releaseBossHold && !DQ.sim.on && typeof document !== 'undefined') setTimeout(DQ.releaseBossHold, Math.max(0, ((DQ.ui && DQ.ui.stageOutroUntil) || 0) - performance.now()) + 60);
+      return; }
   }
   if (DQ.creatureGainXp) DQ.creatureGainXp(m);
   const next = DQ.nextEncounter && DQ.nextEncounter(m);
@@ -1048,13 +1050,11 @@ DQ.skillTeacher = sk => { const s = D.SK[sk]; if (!s) return ''; const q = s.que
 /* Thieving's purpose (Nov 2026). A trained thief haggles, picks locks and knows where the good stuff is:
    - Silver tongue: every shop sells to you 0.15% cheaper and buys from you 0.2% dearer per Thieving level
      (about 15% off and 20% more at 99);
-   - Lockpicking: treasure chests from creatures hold 1% more coins per Thieving level, with a second gem from 30,
-     and locked chests found while away can be picked safely (DQ.pickChance);
+   - Lockpicking: treasure chests from creatures hold 1% more coins per Thieving level, with a second gem from 30;
    - Signature hauls: each target's special item turns up more often the further your level is above the target. */
 DQ.thiefLvl = () => DQ.skillUnlocked && DQ.skillUnlocked('thieving') ? DQ.lvl('thieving') : 0;
 DQ.buyPrice = id => { const it = D.ITEMS[id]; if (!it) return 0; const base = ((D.TOWN_PRICE || {})[S().town] || {})[id] || it.buy; return Math.max(1, Math.round(base * (1 - .0015 * DQ.thiefLvl()))); };
 DQ.sellPrice = id => { const it = D.ITEMS[id]; return it ? Math.round((it.val || 0) * (1 + .002 * DQ.thiefLvl())) : 0; };
-DQ.pickChance = () => clamp(.45 + DQ.thiefLvl() * .01, .45, .97);
 DQ.buy = (id, qty = 1) => {
   const it = D.ITEMS[id]; let price = DQ.buyPrice(id) * qty;
   const lock = DQ.lockedSkillFor(id); if (lock) return DQ.toast(`Learn ${D.SK[lock].name} first. ${DQ.skillTeacher(lock)}.`, true);
@@ -1272,7 +1272,7 @@ DQ.tick = () => {
     /* the game was open but hidden (another Space, a minimised window, a sleeping laptop): the time is caught up by the
        same rules as time away, but only a closed game says Welcome Back (owner, 7 Dec 2026: "it should only do that
        when the game is closed"; the closed case is boot.js) */
-    const sum = DQ.simulateAway(gap, { report: false }); DQ.makeAwayEvents(sum, gap); return;
+    const sum = DQ.simulateAway(gap, { report: false }); return;
   }
   S().playtime += gap; DQ.sessMs = (DQ.sessMs || 0) + gap;
   try { DQ.advanceTime(gap, gap, DQ.act ? DQ.act.progress || 0 : 0); errRun = 0; }

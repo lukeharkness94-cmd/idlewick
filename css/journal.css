@@ -251,12 +251,6 @@
 /* ---- the big moment: the thing's own drawing at 2x; Later is a cream choice button, readable on the dark screen ---- */
 :root .unlock-moment .um-art{width:128px!important;height:128px!important}
 :root .unlock-moment .um-later{background:#f6f6f3!important;color:#22262b!important;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b!important}
-/* ---- a waiting world event: a brass medallion over its town's square (js/world_ui.js marks) ---- */
-:root .world-mark{position:absolute!important;z-index:3!important;width:48px!important;height:48px!important;translate:-50% -50%!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#f6f6f3!important;box-shadow:0 0 0 2px #22262b,0 0 0 5px var(--c,#a9c8e2),0 0 0 7px #22262b,0 0 18px 8px color-mix(in srgb,var(--c,#a9c8e2) 55%,transparent)!important;padding:0!important;cursor:var(--cur-hand,pointer)!important}
-:root .world-mark .ic,:root .world-mark img,:root .world-mark svg{width:32px!important;height:32px!important}
-:root:not(.calm) .world-mark{animation:worldmark 2.4s ease-in-out infinite}
-@keyframes worldmark{50%{translate:-50% calc(-50% - 4px)}}
-@media (prefers-reduced-motion:reduce){:root .world-mark{animation:none!important}}
 /* No square corners in the interface (owner, 7 Dec 2026: "I don't want 90 degree corners on ANYTHING in this game";
    chosen: the interface only, sprites stay as drawn). Every filled or framed box is rounded: 4px at least on small
    pieces (count plates, chips, bars, pips), 8px on tabs, places and pictures of scenes; tests/shape-rule.cjs S4. */
@@ -797,7 +791,7 @@ html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb 
    off to a dark sliver in each corner (27 Dec 2026) */
 /* where the halves meet the seam is a straight line: a rounded inner corner bent the list's divider at its ends (owner, 27 Dec 2026) */
 :root:root:root #view .quest-journal-layout>.qlist{border-radius:11px 0 0 11px!important}
-:root:root:root #view .quest-journal-layout>.qdetail>.quest-journal{border-radius:0 11px 11px 0!important;box-shadow:none!important}
+:root:root:root #view .quest-journal-layout>.qdetail>:is(.quest-journal,.quest-reveal){border-radius:0 11px 11px 0!important;box-shadow:none!important}
 /* a site's sign is as wide as its picture and its word together: Safari left the picture out of the sum, so "Give" hung outside
    its blue (27 Dec 2026) */
 :root:root:root .village-scene .site-spot .site-mark{width:max-content!important;max-width:none!important}

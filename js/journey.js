@@ -11,10 +11,10 @@ DQ.questImpact = id => id === 'first_steps'
 D.PROJECTS = {
   well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'The winch turns and the new bucket doesn’t leak. There was a queue by seven.', fx: { regen: .1 } },
   inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.', fx: { heal: .05 } },
-  forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_oak: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'The forge has been lit every day this week. Brannoc has moved his stool closer to it.', fx: { speed_smithing: .05 } },
+  forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_hazel: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'The forge has been lit every day this week. Brannoc has moved his stool closer to it.', fx: { speed_smithing: .05 } },
   garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Potatoes and onions on the old common, and sweet peas on the fence because Hettie asked.', fx: { grow: .05 } },
-  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_oak: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
-  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_oak: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'You can see the hill fort from the top. Orrin has drawn up a rota with one name on it.', fx: { dr: .02 } }
+  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_birch: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
+  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_birch: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'You can see the hill fort from the top. Orrin has drawn up a rota with one name on it.', fx: { dr: .02 } }
 };
 /* A villager's reaction when a project is finished. Short, warm and in their own voice. */
 /* what each site looks like before anyone has mended it: the line on an unfinished restoration's card (its story is the
@@ -90,8 +90,8 @@ D.PROJECT_VOICES = {
 /* Regional projects use that region's own materials and give a distinct benefit. Every regional project also keeps the
    original +2% resting recovery, so players who finished one before this change keep exactly what they had. */
 const regionalProjects = [
- ['mossbarrow','market','Repair the market shelter','There’s a roof on it now, and forty stalls. The cheese man has the driest corner.',{coins:100,log_normal:12,flax:6},{coin:.03},'Coins you win or find +3%, and you heal 2% faster outside fights.'],
- ['saltmere','jetty','Rebuild the fishing jetty','Boats unload at the steps again. The fish used to come up in a bucket on a rope.',{coins:200,log_normal:16,raw_sardine:12},{speed_fishing:.05},'Fishing is 5% faster, and you heal 2% faster outside fights.'],
+ ['mossbarrow','market','Repair the market shelter','There’s a roof on it now, and forty stalls. The cheese man has the driest corner.',{coins:100,log_birch:12,flax:6},{coin:.03},'Coins you win or find +3%, and you heal 2% faster outside fights.'],
+ ['saltmere','jetty','Rebuild the fishing jetty','Boats unload at the steps again. The fish used to come up in a bucket on a rope.',{coins:200,log_palm:16,raw_sardine:12},{speed_fishing:.05},'Fishing is 5% faster, and you heal 2% faster outside fights.'],
  ['ironpeak','hearth','Relight the communal hearth','It’s lit day and night. Boots go on the left, socks on the rail.',{coins:1200,log_willow:30,ore_coal:25},{speed_mining:.05},'Mining is 5% faster, and you heal 2% faster outside fights.'],
  ['gloomfen','lanterns','Restore the marsh lanterns','Sixty lanterns from the ferry to the gate, and somebody goes round with a can at dusk.',{coins:2500,log_maple:30,bar_iron:15},{dr:.03},'Creatures deal 3% less damage, and you heal 2% faster outside fights.'],
  ['emberfall','cistern','Repair the cooling cistern','The water’s back in all three courtyards, and there are ducks in one already.',{coins:5000,log_yew:30,bar_steel:15},{heal:.05},'Food restores 5% more health, and you heal 2% faster outside fights.'],

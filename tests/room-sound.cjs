@@ -40,7 +40,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
 
     /* the murmur follows the restoration tier: ruined quiet, restored lively */
     const tiers = await p.evaluate(() => { const S = DQ.S, D = DQ.data, ids = Object.keys(D.PROJECTS).filter(k => D.PROJECTS[k].town === 'willowbrook'), out = {};
-      const set = n => { S.projects = {}; S.damaged = {}; ids.slice(0, n).forEach(k => S.projects[k] = true); DQ.roomRefresh(); const L = DQ.roomState().layers.chatter; return { tier: DQ.restorationTier('willowbrook'), target: L.target, layerTier: L.tier }; };
+      const set = n => { S.projects = {}; ids.slice(0, n).forEach(k => S.projects[k] = true); DQ.roomRefresh(); const L = DQ.roomState().layers.chatter; return { tier: DQ.restorationTier('willowbrook'), target: L.target, layerTier: L.tier }; };
       out.ruined = set(0); out.mending = set(Math.ceil(ids.length / 2)); out.restored = set(ids.length); return out; });
     assert.deepEqual([tiers.ruined.tier, tiers.mending.tier, tiers.restored.tier], ['ruined', 'mending', 'restored'], JSON.stringify(tiers));
     assert.ok(tiers.ruined.target < tiers.mending.target && tiers.mending.target < tiers.restored.target, 'chatter rises with the tier: ' + JSON.stringify(tiers));

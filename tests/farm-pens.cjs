@@ -33,6 +33,15 @@ const { chromium } = require('playwright');
     assert.deepEqual(r.c2, { coins: 25000, plank_yew: 40, bar_adamant: 12 }, 'the barnyard costs more, in yew and adamant');
     assert.ok(r.built1 && r.cowPen === 1 && r.pens === 3 && r.slots === 12 && r.last === null, 'the build spends its needs, new animals go where there is room, and the barnyard is the last: ' + JSON.stringify(r));
 
+    /* (2b) with the next pen's plan open or shut, buying an animal is always in reach (owner, 28 Dec 2026, on a MacBook Air: the plan lay over the yard's foot) */
+    for (const [w, h] of [[1470, 840], [1440, 900], [1920, 1080]]) { const q = await b.newPage({ viewport: { width: w, height: h } }); await q.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await q.locator('#t-new').click(); await q.locator('#cr-go').click(); await q.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
+      await q.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S, D = DQ.data; S.settings.notify = false; S.tut.hidden = true; S.unlocked.farming = true; S.xp.farming = D.XPF[22]; S.towns.mossbarrow = { visited: true, boss: false }; S.coins = 20000; DQ.buyAnimal('hen'); DQ.go('farming'); DQ.ui.DO.estatesection('pens'); });
+      for (const open of [false, true]) { if (open) await q.locator('[data-do="penexpand"]').click(); await q.waitForFunction(() => { for (let i = 0; i < 9; i++) DQ.closeModal(); const e = document.querySelector('.estate-supplies [data-do="farmmarket"]'), r = e && e.getBoundingClientRect(), t = r && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!t && (t === e || e.contains(t)); }, null, { timeout: 6000 }); /* the page settles after a section is picked */
+        const hits = await q.evaluate(() => { for (let i = 0; i < 9; i++) DQ.closeModal(); /* any 'new' moment the granted levels raised */ const top = e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!t && (t === e || e.contains(t)); }, box = s => document.querySelector(s).getBoundingClientRect();
+          const buy = document.querySelector('.yard:not([hidden]) [data-do="yardbuy"]'), plan = box('.pen-expansion'); return { over: box('.farm-pens .yard:not([hidden])').bottom <= plan.top + 1, side: top(document.querySelector('.estate-supplies [data-do="farmmarket"]')), buy: top(buy) || (buy.scrollIntoView({ block: 'nearest' }), top(buy)) }; });
+        assert.deepEqual(hits, { over: true, side: true, buy: true }, `an animal can be bought at ${w} x ${h} with the plan ${open ? 'open' : 'shut'}`); }
+      await q.close(); }
+
     /* (3) an older save */
     r = await p.evaluate(() => { const D = DQ.data, out = {};
       for (const [n, had] of [[1, 2], [2, 2], [3, 4], [6, 6], [0, 5]]) { const st = JSON.parse(JSON.stringify(DQ.S)); delete st.farm.penV; st.farm.pensBought = had;

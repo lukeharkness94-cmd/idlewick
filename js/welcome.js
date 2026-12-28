@@ -109,7 +109,6 @@
     const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)}: ${esc(stop.label)}. ${esc(stop.reason)}</p>`);
     const purchases = Q.tripLines(sum.trip).map(line => `<p class="wb-status">${esc(line)}</p>`);
     const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat, no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
-    const pending = (Q.S.inbox || []).length;
     const lead = UI.returnNews(), project = lead?.kind === 'project' ? null : Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
     /* the button already says it */
     const next = quest && quest.state !== 'new' && !(lead?.kind === 'quest' && quest.name === D.QM[lead.id].name) ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)}: <b>${quest.have} / ${quest.need}</b></p></section>` : '';
@@ -122,7 +121,6 @@
       ${updates.join('')}${purchases.join('')}${recovery}${next}
       <div class="wb-activities">${activities.map(activityCard).join('')}</div>
       ${project ? `<p class="wb-restoration">${esc(project.title)}: ${esc(project.text)}</p>` : ''}
-      ${pending ? `<button class="btn sm wb-encounter-count" data-do="returnpick" data-a="go" data-b="activity">${pending} decision${pending === 1 ? '' : 's'} waiting. View</button>` : ''}
       ${cookNext(sum)}
       ${Q.doorNote ? Q.doorNote(gap) : ''}
     </div>`;

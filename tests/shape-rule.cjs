@@ -63,7 +63,6 @@ const MODALS = {
   item: () => DQ.ui.DO.showitem('bread'),
   help: () => { DQ.go('mining'); DQ.ui.render(true); DQ.ui.DO.pagehelp(); },
   bell: () => DQ.openBell(),
-  event: () => { DQ.worldInput && DQ.worldInput(); DQ.worldFire(null); },
   story: () => DQ.openStory('story_willowbrook'),
   welcome: () => { const Q = DQ; Q.startAct('fish', 'shrimp', { quiet: true }); const sum = Q.simulate(3600e3, 3600e3, { report: true }); Q.emit('welcome', sum, 3600e3); },
 };
@@ -116,7 +115,7 @@ const MODALS = {
             const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => parseFloat(cs[`border${k}Radius`]) || 0);
             const clip = /round [1-9]/.test(cs.clipPath);
             /* the two halves of one framed page meet on a straight seam: only the frame's outer corners are corners (owner, 27 Dec 2026: Quests) */
-            const seam = e.matches('.quest-journal-layout>.qlist') ? [1, 2] : e.matches('.quest-journal-layout>.qdetail>.quest-journal') ? [0, 3] : [];
+            const seam = e.matches('.quest-journal-layout>.qlist') ? [1, 2] : e.matches('.quest-journal-layout>.qdetail>:is(.quest-journal,.quest-reveal)') ? [0, 3] : [];
             seam.forEach(i => { rad[i] = need; });
             if (rad.some(v => v < need) && !clip) r.square.push(sig(e) + ' < ' + where(e) + ' radius=' + rad.join('/'));
           }
@@ -166,7 +165,7 @@ const MODALS = {
       const pages = process.env.PAGES ? process.env.PAGES.split(',') : await p.evaluate(() => Object.keys(DQ.ui.V));
       for (const pg of pages) {
         await p.evaluate(v => { for (let i = 0; i < 6; i++) DQ.closeModal(); DQ.go(v); DQ.ui.render(true); }, pg); await p.waitForTimeout(250);
-        await p.evaluate(() => { for (let i = 0; i < 6; i++) if (document.querySelector('.modal')) DQ.closeModal(); document.querySelectorAll('#worldcard').forEach(e => e.remove()); });
+        await p.evaluate(() => { for (let i = 0; i < 6; i++) if (document.querySelector('.modal')) DQ.closeModal(); });
         await check(pg);
       }
       if (!process.env.PAGES) {

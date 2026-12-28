@@ -69,7 +69,7 @@ const inSlot = (seed, t, slot, dur) => { if (!(slot > 0) || !(dur > 0) || !(t >=
 const slotIndex = (t, slot) => Math.floor(Math.max(0, t) / slot);
 
 /* ---------- the map ---------- */
-/* what the map may show, from what the player knows: towns: [{ id, open, done, total }] (finished, undamaged
+/* what the map may show, from what the player knows: towns: [{ id, open, done, total }] (finished
    restorations of the town and how many it has), boats: tiers of the boats owned, here: the town the hero is in.
    Smoke rises only from towns you have restored something in: one chimney while mending, two once restored. A locked
    town is under fog and shows nothing. */

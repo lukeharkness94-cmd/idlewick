@@ -4,7 +4,7 @@
    planks of the town's wood once; after that it is yours to put up or take down again for nothing, one at a time. You see
    it standing beside the building in the town. Data and levels in js/joinery_data.js, drawings in js/hand_joinery_1.js.
    Saved in S.joinery = { projectId: { up: kind | null, made: [kinds] } }; the planks and the save go together or not at
-   all. DQ.projectFx(id) is what a building does now: js/systems.js, js/world_events.js and the cards all ask it. Nothing
+   all. DQ.projectFx(id) is what a building does now: js/systems.js and the cards all ask it. Nothing
    here runs in a forecast. Also here: furniture made at the bench goes into the cottage's decor. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, A = Q.pixelArt, { esc, ico, fmt } = Q, K = D.JOINERY_KINDS; if (!K || !D.JOINERY) return;
@@ -34,7 +34,7 @@ Q.joineryCost = (id, k) => ({ ['plank_' + woodOf(id, k)]: T[townOf(id)].n });
 /* half of what sawing its planks taught you, the first time you make that piece for that building */
 Q.joineryXp = (id, k) => { const saw = D.RECIPES['saw_' + woodOf(id, k)]; return saw ? Math.round(saw.xp * T[townOf(id)].n / 2) : 0; };
 /* '' when it can be done now, else why not: 'locked', 'level', 'broken', 'up', 'short' */
-Q.joineryWhy = (id, k) => { if (Q.forecasting || !kindsOf(id).includes(k) || !Q.skillUnlocked('carpentry')) return 'locked'; if (!S().projects[id]) return 'locked'; if ((S().damaged || {})[id]) return 'broken'; if (Q.joineryUp(id) === k) return 'up';
+Q.joineryWhy = (id, k) => { if (Q.forecasting || !kindsOf(id).includes(k) || !Q.skillUnlocked('carpentry')) return 'locked'; if (!S().projects[id]) return 'locked'; if (Q.joineryUp(id) === k) return 'up';
   if (Q.joineryMade(id, k)) return ''; if (L() < T[townOf(id)].lvl) return 'level'; return Object.entries(Q.joineryCost(id, k)).every(([i, n]) => Q.have(i) >= n) ? '' : 'short'; };
 Q.fitJoinery = (id, k) => { if (Q.joineryWhy(id, k)) return false; const made = Q.joineryMade(id, k), cost = Q.joineryCost(id, k), before = JSON.stringify(S().joinery || {});
   if (!made) for (const [i, n] of Object.entries(cost)) Q.take(i, n);
@@ -46,8 +46,8 @@ Q.joineryDown = id => { const r = rec(id); if (Q.forecasting || !r || !r.up) ret
 /* a save's own record: known buildings, that building's own three pieces, one of them up at most */
 (Q.saveChecks = Q.saveChecks || []).push(st => { if (st.joinery === undefined) return; const o = {}, z = st.joinery; if (z && typeof z === 'object' && !Array.isArray(z)) for (const [id, r] of Object.entries(z)) { const ks = kindsOf(id); if (!ks.length || !r || typeof r !== 'object') continue;
   const made = [...new Set(Array.isArray(r.made) ? r.made : [])].filter(k => ks.includes(k)); if (made.length) o[id] = { up: made.includes(r.up) ? r.up : null, made }; } st.joinery = o; });
-/* what stands in a town's scene (js/pixel_runtime.js): not beside a building that is damaged */
-Q.joineryShown = town => { const out = {}; if (!S() || !S().joinery) return out; for (const id of Object.keys(S().joinery)) { const k = Q.joineryUp(id); if (k && D.PROJECTS[id] && townOf(id) === town && S().projects[id] && !(S().damaged || {})[id]) out[id] = k; } return out; };
+/* what stands in a town's scene (js/pixel_runtime.js) */
+Q.joineryShown = town => { const out = {}; if (!S() || !S().joinery) return out; for (const id of Object.keys(S().joinery)) { const k = Q.joineryUp(id); if (k && D.PROJECTS[id] && townOf(id) === town && S().projects[id]) out[id] = k; } return out; };
 
 /* ---------- the drawings ---------- */
 /* where a piece stands against the 32 x 32 of its building, in town pixels: at the foot of its left or right side, a step in

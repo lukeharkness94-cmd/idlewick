@@ -48,7 +48,7 @@ const Z = () => { const s = S(); if (!s.signs || typeof s.signs !== 'object' || 
 DQ.signOf = id => (S() && Z()[id]) || null;
 /* buildings that can carry a sign: restored, not a hidden relic's plot */
 DQ.signSites = () => Object.keys(D.PROJECTS || {}).filter(id => S().projects[id]);
-DQ.signsShown = town => { const out = {}; if (!S()) return out; const z = Z(); for (const id of Object.keys(z)) if (D.PROJECTS[id] && D.PROJECTS[id].town === town && S().projects[id] && !(S().damaged || {})[id]) out[id] = z[id]; return out; };
+DQ.signsShown = town => { const out = {}; if (!S()) return out; const z = Z(); for (const id of Object.keys(z)) if (D.PROJECTS[id] && D.PROJECTS[id].town === town && S().projects[id]) out[id] = z[id]; return out; };
 const placeName = id => { const p = D.PROJECTS[id]; return (p.place || p.name || id).replace(/^(Restore|Reopen|Rekindle|Plant|Raise|Repair|Rebuild|Relight|Mend|Clear|Light|Rake|Fire|Stock|Rehang|Lay|Restock|Hang|Replant|Pitch|Dig out|Tend) /, '').replace(/^the /, '').replace(/^./, c => c.toUpperCase()); };
 DQ.signPlace = placeName;
 DQ.signWhy = (id, m) => { if (DQ.forecasting) return 'Not in a forecast.'; if (!DQ.skillUnlocked || !DQ.skillUnlocked('carpentry')) return 'Learn Carpentry first.';

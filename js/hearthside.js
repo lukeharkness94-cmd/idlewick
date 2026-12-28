@@ -87,11 +87,8 @@ const homeGlance = () => {
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
    : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.action === 'qclaim' ? 'Claim reward' : next.label && next.label !== next.title ? next.label : project ? next.title : actLabel(next))}</button>`;
- const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
- /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
- const flag = count ? Q.homeDecisionsHtml() :
-   S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
+ const flag = S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
    local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ', ready' : ''}</button>` : '';
  /* kept short (owner, 6 Dec 2026): coins sit in the top bar, an idle hero's "Nothing running" on the rail and Activity in
     the page tabs, so Home says none of them again; the running task is the rail's Now card alone (22 Dec 2026). The scene is the
@@ -113,12 +110,6 @@ const homeGlance = () => {
   ${flag ? `<div class="home-tray"><div data-home-unit="flag">${flag}</div></div>` : ''}</div>`;
 };
 U.V.overview = homeGlance;
-/* decisions waiting show on Home as one sign (check-in plan, 7 Dec 2026, replacing the 29 Nov card per decision): how many
-   wait and the first one's name; it opens that decision, and its scene leads on to the next or back here
-   (js/player_feedback.js) */
-Q.homeDecisionsHtml = () => { const dec = (Q.S && Q.S.inbox) || [], n = dec.length; if (!n) return ''; const e = dec[0];
-  return `<section class="panel home-decisions"><button class="hd-card hd-sign" data-do="openevent" data-a="${Q.esc(e.id)}" style="--c:${Q.esc(e.col || 'var(--brass)')}">${Q.ico(e.ic || 'scroll')}<span><b>${n} ${n === 1 ? 'decision' : 'decisions'} waiting</b><small>${Q.esc(e.title)}${n > 1 ? ' first' : ''}</small></span></button></section>`; };
-Q.on && Q.on('inbox', () => { const box = document.querySelector('#view .home-glance [data-home-unit="flag"]'); if (box && box.querySelector('.home-decisions')) { const h = Q.homeDecisionsHtml(); if (h) box.innerHTML = h; } });
 
 let lastHomeHtml = '', lastHomeCheck = 0;
 Q.on('ui', () => {

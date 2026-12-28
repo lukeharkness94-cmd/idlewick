@@ -18,12 +18,11 @@ DQ.fx = () => {
       if (k.startsWith('xp_')) f.xp[k.slice(3)] = (f.xp[k.slice(3)] || 0) + v; else if (k.startsWith('speed_')) f.speed[k.slice(6)] = (f.speed[k.slice(6)] || 0) + v; else f[k] += v; });
   });
   if (DQ.techFx) DQ.techFx(f);
-  /* a damaged building (js/world_events.js) gives nothing until it is repaired */
   /* what a building does now: its own bonus, or the one its joinery makes of it (DQ.projectFx, js/joinery.js) */
-  for(const [id,p] of Object.entries(D.PROJECTS||{}))if(S().projects[id]&&(!DQ.projectBenefitActive||DQ.projectBenefitActive(id))&&p.fx&&!(S().damaged||{})[id])for(const [key,value] of Object.entries(DQ.projectFx(id)||{})){
+  for(const [id,p] of Object.entries(D.PROJECTS||{}))if(S().projects[id]&&(!DQ.projectBenefitActive||DQ.projectBenefitActive(id))&&p.fx)for(const [key,value] of Object.entries(DQ.projectFx(id)||{})){
     if(key.startsWith('speed_'))f.speed[key.slice(6)]=(f.speed[key.slice(6)]||0)+value; else if(key.startsWith('xp_'))f.xp[key.slice(3)]=(f.xp[key.slice(3)]||0)+value; else f[key]=(f[key]||0)+value;
   }
-  /* a fully restored town's own reward (local_standing.js D.TOWN_RESTORED); paused while any of its buildings is damaged */
+  /* a fully restored town's own reward (local_standing.js D.TOWN_RESTORED) */
   for (const [town, r] of Object.entries(D.TOWN_RESTORED || {})) if (DQ.townRewardActive && DQ.townRewardActive(town)) for (const [key, value] of Object.entries(r.fx)) {
     if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + value; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + value; else f[key] = (f[key] || 0) + value;
   }
@@ -228,7 +227,7 @@ DQ.finishWorkerJob = w => {if(!w.job||w.job.done<w.job.target)return;w.jobComple
  if(!DQ.sim.on)DQ.notify({kind:'info',key:'worker-done:'+w.id,icon:'users',title:`${w.name}: job complete`,text:`${fmt(w.jobComplete.done)} ${D.ITEMS[w.jobComplete.item].name} in the bank. Wages stopped.`,sound:false});}
 };
 DQ.workerDur = w => {
-  const tr = DQ.traitOf(w), sp = clamp(1 - DQ.fx().wspeed - (tr[1] === 'wspeed' ? tr[2] : 0) - (w.boost || 0), .4, 1) * (w.sulk > GT() ? 1.25 : 1);
+  const tr = DQ.traitOf(w), sp = clamp(1 - DQ.fx().wspeed - (tr[1] === 'wspeed' ? tr[2] : 0) - (w.boost || 0), .4, 1);
   if (w.skill === 'farming') return 8000 * sp;
   const n = D.NODE[w.task]; return n ? n.t * 3 * sp : 0;
 };

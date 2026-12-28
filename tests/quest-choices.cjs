@@ -2,8 +2,8 @@
    js/quest_choices.js): sixteen quests have a twist whose second way is real (a tree, rock, fish or creature
    that exists); the 26 'who' twists, never asked since 18 Dec 2026, are gone and nobody has a second ending (24 Dec 2026); an unanswered twist picks itself after 60 seconds of game time and never the way the hero cannot do;
    answering swaps the objective and starts it from nothing; the 20
-   mid-tier quests pay one of two rewards, the quest is done before the choice is made, the choice waits in the inbox
-   and pays once through its atomic resolver; a quest finished before this change is not paid twice; nothing happens
+   mid-tier quests pay one of two rewards, the quest is done before the choice is made, the choice waits on the quest's card
+   and pays once, or not at all when the save fails; a quest finished before this change is not paid twice; nothing happens
    in a forecast.
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/quest-choices.cjs */
 const { chromium } = require('playwright');
@@ -40,23 +40,25 @@ const assert = require('node:assert/strict');
       const k = D.QM.king_of_the_wood; S.q.king_of_the_wood = { s: 'ready', p: k.obj.map(() => 0) }; DQ.questTwistSettle(); out.noTwist = !DQ.questTwistPending('king_of_the_wood') && !S.q.king_of_the_wood.tw && DQ.questTwistChoose('king_of_the_wood', 'b') === false;
       out.thanks = DQ.questThanks(k) === k.thanks && k.thanks.endsWith(DQ.questClue(k)) && k.thanks.length > DQ.questClue(k).length + 20; /* the giver's words, then the main line's bell clue (13 Dec 2026) */
       S.q.king_of_the_wood.tw = { at: 0, pick: 'b' }; out.oldPick = DQ.questThanks(k) === k.thanks; delete S.q.king_of_the_wood.tw;
-      /* the reward: done first, owed, in the inbox, paid once */
+      /* the reward: done first, owed, on the Current list, paid once */
       const ch = DQ.questChoice(k); out.choice = ch.map(c => [c.id, !!c.coins, Object.keys(c.xp || {}).length, Object.keys(c.items)]);
       out.before = DQ.rewardText(DQ.questReward(k), k);
       const coins = S.coins, xp = S.xp.melee || 0, save0 = DQ.save; DQ.save = () => true;
       DQ.claimQuest('king_of_the_wood'); out.done = S.q.king_of_the_wood.s; out.owed = DQ.questPayPending('king_of_the_wood'); out.unpaid = S.coins === coins && (S.xp.melee || 0) === xp;
-      out.row = (S.inbox || []).filter(e => e.type === 'questpay').map(e => [e.id, e.q, e.opts.length]);
+      out.row = [DQ.ui.questGroups.current(k), DQ.ui.questGroups.done(k), DQ.actionTargets('quests').filter(t => t.id === k.id).map(t => t.kind).join()];
       const mat = D.QUEST_TOWN_MAT[k.town], had = DQ.have(mat[0]);
       out.paid = DQ.questPay('king_of_the_wood', 'b'); out.gotXp = (S.xp.melee || 0) > xp; out.gotMat = DQ.have(mat[0]) - had; out.noCoins = S.coins === coins;
-      out.rowGone = !(S.inbox || []).some(e => e.type === 'questpay'); out.again = DQ.questPay('king_of_the_wood', 'a'); out.pickKept = S.q.king_of_the_wood.pick;
+      out.rowGone = !DQ.ui.questGroups.current(k) && DQ.ui.questGroups.done(k); out.again = DQ.questPay('king_of_the_wood', 'a'); out.pickKept = S.q.king_of_the_wood.pick;
       /* the other reward: coins and the item */
       S.q.trollbane = { s: 'ready', p: [12], tw: { at: 0, pick: 'a' } }; const c2 = S.coins, it = PAY.trollbane, h2 = DQ.have(it[0]); DQ.claimQuest('trollbane'); DQ.questPay('trollbane', 'a');
       out.coinsWay = S.coins > c2 && DQ.have(it[0]) - h2 === it[1];
       /* a quest finished before this change: nothing owed, shown as it paid */
       S.q.captains_bane = { s: 'done', p: [1] }; out.oldDone = !DQ.questPayPending('captains_bane') && !DQ.questReward(D.QM.captains_bane).choice;
-      /* saves: an owed quest gets its row back; a stray row is dropped */
-      S.q.frostmaw_hunt = { s: 'done', p: [1], owed: true }; S.inbox.push({ id: 'qp_nothing', type: 'questpay', q: 'nothing', opts: [] });
-      for (const f of DQ.saveChecks) f(S); out.mended = S.inbox.filter(e => e.type === 'questpay').map(e => e.q);
+      /* saves: an owed quest stays owed; one already paid does not */
+      S.q.frostmaw_hunt = { s: 'done', p: [1], owed: true }; S.q.trollbane.owed = true;
+      for (const f of DQ.saveChecks) f(S); out.mended = [DQ.questPayPending('frostmaw_hunt'), DQ.questPayPending('trollbane')];
+      /* a failed save pays nothing and leaves the reward owed (last: it puts a copy of the save back) */
+      const c3 = S.coins; DQ.save = () => false; out.failed = [DQ.questPay('frostmaw_hunt', 'a'), DQ.questPayPending('frostmaw_hunt'), DQ.S.coins === c3];
       DQ.save = save0; return out; });
     assert.equal(r.working, 28, '28 Working quests'); assert.equal(r.twists, 16, 'sixteen quests have a twist'); assert.ok(r.onlyWays, 'every twist is a second way to do the job, on a Working quest');
     assert.equal(r.pays, 20, 'twenty quests offer two rewards'); assert.ok(r.payWorking, 'and they are Working quests that declare a choice');
@@ -72,11 +74,11 @@ const assert = require('node:assert/strict');
     assert.deepEqual(r.choice.map(c => c.slice(0, 3)), [['a', true, 0], ['b', false, 2]], 'coins with an item, or XP with a material');
     assert.match(r.before[0], /^Your choice: /, 'the card says a choice is coming');
     assert.equal(r.done, 'done', 'handing in finishes the quest at once'); assert.ok(r.owed && r.unpaid, 'the reward is owed, not yet paid');
-    assert.deepEqual(r.row, [['qp_king_of_the_wood', 'king_of_the_wood', 2]], 'and waits in the inbox');
+    assert.deepEqual(r.row, [true, false, 'quest-pay'], 'and waits on the Current list, with the menu saying so'); assert.deepEqual(r.failed, [false, true, true], 'a failed save pays nothing and leaves it owed');
     assert.ok(r.paid && r.gotXp && r.noCoins && r.gotMat > 0, 'the XP reward pays XP and the town material, no coins');
-    assert.ok(r.rowGone && r.again === false && r.pickKept === 'b', 'paid once; the row goes');
+    assert.ok(r.rowGone && r.again === false && r.pickKept === 'b', 'paid once; the quest is completed');
     assert.ok(r.coinsWay, 'the coins reward pays coins and the item'); assert.ok(r.oldDone, 'a quest finished before is not paid again');
-    assert.deepEqual(r.mended, ['frostmaw_hunt'], 'a save mends its waiting rows');
+    assert.deepEqual(r.mended, [true, false], 'a save keeps what is owed');
     /* the quest's own card: the twist's two buttons, then the reward's two */
     const ui = await p.evaluate(async () => { const S = DQ.S, D = DQ.data, out = {}; DQ.save = () => true; S.q.gf_lanterns = { s: 'active', p: [0, 0, 0] }; DQ.questTwistSettle();
       DQ.ui.questTab = 'current'; DQ.ui.tab.questSelected = 'gf_lanterns'; DQ.go('quests'); await new Promise(r => setTimeout(r, 300));
@@ -87,13 +89,13 @@ const assert = require('node:assert/strict');
       out.chosen = (document.querySelector('.quest-twist') || {}).textContent || ''; out.label = [...document.querySelectorAll('#q-gf_lanterns .obj')].map(e => e.textContent).join('|');
       S.q.gf_lanterns.p = [15, 10, 24]; S.q.gf_lanterns.s = 'ready'; DQ.ui.render(false); await new Promise(r => setTimeout(r, 200));
       document.querySelector('[data-do="qclaim"][data-a="gf_lanterns"]').click(); await new Promise(r => setTimeout(r, 400));
-      out.offer = document.querySelectorAll('.quest-reveal .pc-opt').length; out.later = (document.querySelector('.quest-reveal [data-do="qrevealdone"]') || {}).textContent;
+      out.offer = document.querySelectorAll('.quest-reveal .pc-opt').length; out.later = (document.querySelector('.quest-reveal [data-do="qrevealdone"]') || {}).textContent || '';
       document.querySelector('.quest-reveal .pc-opt[data-pick="a"]').click(); document.querySelector('.quest-reveal .pc-go').click(); await new Promise(r => setTimeout(r, 400));
       out.tiles = document.querySelectorAll('.quest-reveal .qrv-tile').length; out.cont = (document.querySelector('.quest-reveal [data-do="qrevealdone"]') || {}).textContent; out.pick = S.q.gf_lanterns.pick;
       return out; });
     assert.equal(ui.twistBtns, 2, 'the card offers the twist’s two ways'); assert.ok(ui.hlOnly, 'a click only highlights'); assert.match(ui.chosen, /Mangrove/, 'and shows the one chosen');
     assert.match(ui.label, /24 mangrove/, 'the objective reads the second way');
-    assert.equal(ui.offer, 2, 'the hand-in card offers two rewards'); assert.equal(ui.later, 'Decide later');
+    assert.equal(ui.offer, 2, 'the hand-in card offers two rewards'); assert.equal(ui.later, '', 'the reward waits by itself, with no button to put it off');
     assert.ok(ui.tiles >= 2 && ui.cont === 'Continue' && ui.pick === 'a', 'choosing shows what was paid');
     assert.deepEqual(errors, [], 'no page errors');
     console.log('PASS quest-choices');

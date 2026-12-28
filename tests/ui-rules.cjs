@@ -52,7 +52,7 @@ const SETUP = {
       const ok = await p.evaluate(v => { try { DQ.go(v); return true; } catch (e) { return String(e); } }, pg);
       if (ok !== true) { bad('ERR', tag, ok); continue; }
       await p.waitForTimeout(250);
-      await p.evaluate(() => { for (let i = 0; i < 6; i++) if (document.querySelector('.modal')) DQ.closeModal(); document.querySelectorAll('#notes > *, #worldcard').forEach(e => e.remove()); });
+      await p.evaluate(() => { for (let i = 0; i < 6; i++) if (document.querySelector('.modal')) DQ.closeModal(); document.querySelectorAll('#notes > *').forEach(e => e.remove()); });
       /* the pixel snapper settles sprites to whole scales on the next frame after a change; let it run before measuring
          (27 Nov 2026: R6 flaked on a route icon measured mid-snap on a busy machine) */
       await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));

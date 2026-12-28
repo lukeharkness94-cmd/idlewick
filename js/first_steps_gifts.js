@@ -2,7 +2,7 @@
    teach two different jobs; each now ends with something kept. Mabel's kitchen route: her apron (Cooking XP +5%) and
    her fish stew (a hidden recipe: three cooked shrimp in one bowl). Peg's timber route: her hand axe (Woodcutting 5%
    faster). Both are shown in full on the choice. They are things kept (S.fork), not pack items, so they cannot be sold
-   or lost. From Mossbarrow the one you did not choose is offered in Decisions waiting for 2,500 coins; Not now leaves it on
+   or lost. From Mossbarrow the one you did not choose is for sale for 2,500 coins on
    Mossbarrow's Rare wares shelf until you buy it (owner, 22 Dec 2026; js/kept_offers.js), and a hero who once said No
    thanks is asked again. A hero who finished First Steps before this rule gets their route's gift on load. Nothing here
    runs in a forecast. */
@@ -30,7 +30,7 @@ const routeOf = st => { const r = st.q && st.q.first_steps; return r && r.s === 
     if (id === 'first_steps' && was === 'ready' && S().q[id] && S().q[id].s === 'done' && !Q.forecasting) { const g = G[routeOf(S())];
       if (g && !Q.forkHas(g.id)) { grant(g); Q.log && Q.log(`${g.giver} gives you ${g.name}: ${g.text}${g.also ? ', and ' + g.also : ''}.`, 'good'); Q.save && Q.save(); } }
     return out; }; }
-/* the other one, from the second town: asked in Decisions waiting, then kept on Mossbarrow's shelf (js/kept_offers.js) */
+/* the other one, from the second town: for sale on Mossbarrow's shelf (js/kept_offers.js) */
 const other = st => { const mine = G[routeOf(st)]; const g = mine && Object.values(G).find(x => x !== mine); return g && !(st.fork && st.fork[g.id]) ? g : null; };
 const does = g => `${g.text}${g.also ? ', and ' + g.also : ''}`;
 Q.keptOffer({ key: 'forkgift', town: D.FORK_TOWN, price: D.FORK_PRICE,

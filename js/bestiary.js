@@ -36,7 +36,7 @@ DQ.recordKill = (m, drops) => {
   for (let r = before + 1; r <= after; r++) {
     const coins = r >= 2 ? Math.round(40 * Math.pow(D.TOWN[m.town].idx + 1, 1.35) * r) : 0;
     if (coins) DQ.addCoins(coins, { noStat: true });
-    if (!DQ.sim.on && !DQ.forecasting && !m.event) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
+    if (!DQ.sim.on && !DQ.forecasting) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
   }
 };
 
@@ -63,7 +63,6 @@ const nextLine = (m, r) => r.next == null ? 'All entries filled' : `${RANKS[r.ra
 const nextTip = (m, r) => r.next == null ? '' : ` data-tip="text:${more(m, r.need)}"`;
 
 /* ---------- one monster's entry ---------- */
-const RAR_COL = { common: '#c9c3b3', uncommon: '#5cc08a', rare: '#5f9bff', epic: '#c07aff' };
 UI.openGuide = id => {
   const m = D.MON[id]; if (!m) return; const r = DQ.research(m), seen = r.rank >= 1, B = S().beast, T = r.T, lore = D.LORE[id] || {};
   const lock = i => `<div class="gsec locked"><div class="gh">${ico('lock')}<b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div><p class="dim">${m.hl ? 'Catch' : 'Defeat'} it ${T[i] - r.kills} more time${T[i] - r.kills > 1 ? 's' : ''} to learn this.</p></div>`;
@@ -71,7 +70,7 @@ UI.openGuide = id => {
   const drops = (() => {
     const all = DQ.knows(m, 'drops'); const rows = m.drops.slice().sort((a, b) => b[2] - a[2]).map(([item, , p]) => {
       const found = !!B.drops[id + ':' + item], rar = D.rarityOf(p), it = D.ITEMS[item];
-      if (!all && !found) return ''; return `<div class="gdrop ${found ? 'got' : ''}"><span class="itm sm" style="--c:${it.col}">${ico(it.ic)}</span><b style="color:${RAR_COL[rar[0]]}">${esc(it.name)}</b>${it.unique ? ` <span class="tag" data-tip="text:${esc(it.unique.name + ': ' + it.unique.text)}">Unique</span>` : ''}<small>${it.unique && !m.boss && !(S().uniqFound || {})[item] ? `first copy guaranteed within ${Math.ceil(2.5 / p)} defeats (${Math.min((S().upity || {})[item] || 0, Math.ceil(2.5 / p))} so far), ` : ''}${rar[1]}${DQ.knows(m, 'legend') ? `, about ${DQ.chancePct(p)} a defeat` : ''}</small><span class="gmark">${found ? 'Found' : 'Not found yet'}</span></div>`;
+      if (!all && !found) return ''; return `<div class="gdrop ${found ? 'got' : ''}"><span class="gdrop-pic">${DQ.itemIco(it)}</span><b>${esc(it.name)}</b>${it.unique ? ` <span class="tag" data-tip="text:${esc(it.unique.name + ': ' + it.unique.text)}">Unique</span>` : ''}<small>${it.unique && !m.boss && !(S().uniqFound || {})[item] ? `first copy guaranteed within ${Math.ceil(2.5 / p)} defeats (${Math.min((S().upity || {})[item] || 0, Math.ceil(2.5 / p))} so far), ` : ''}${rar[1]}${DQ.knows(m, 'legend') ? `, about ${DQ.chancePct(p)} a defeat` : ''}</small><span class="gmark">${found ? 'Found' : 'Not found yet'}</span></div>`;
     }).join('');
     const hidden = all ? 0 : m.drops.filter(d => !B.drops[id + ':' + d[0]]).length;
     return `${rows}${hidden ? `<p class="dim" style="margin:6px 0 0">${hidden} more item${hidden > 1 ? 's' : ''} you have not found yet. Reach the <b>Drop table</b> entry${r.rank <= 3 ? ` (${more(m, T[3] - r.kills)})` : ''} to see them all.</p>` : ''}`;

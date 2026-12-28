@@ -128,8 +128,18 @@ const paint = (T, c, k) => { if (T.key === k) return; T.key = k; const el = T.el
 const camTo = (T, sc, S, heroX, now, still) => { const PX = 3, view = sc.clientWidth / PX, w = S.W / S.k; let want = (S.ox / S.k) + heroX; const half = view / 2;
   if (w <= view) want = w / 2; else want = Math.max(half, Math.min(w - half, want));
   T.cam = T.cam == null || still ? want : T.cam + (want - T.cam) * Math.min(1, ((now - (T.camT || now)) / 1000) * 3); T.camT = now; T.el.style.left = `calc(50% - ${Math.round(T.cam * PX)}px)`; return T.cam; };
+/* a pocket: the hero's feet, from a few paces behind up to the mark and back (0 there, 1 beside them). Two tiptoed runs
+   with a freeze between, then still for the dip, then backwards out. Nothing here changes the attempt or its time. */
+const ease = x => x * x * (3 - 2 * x), part = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a))));
+Q.creepAt = t => t < .5 ? .55 * part(t, .02, .2) + .45 * part(t, .27, .44) : 1 - part(t, .74, .97);
+const creepUp = (sc, n, now) => { const rig = Q.workRig && Q.workRig.live && Q.workRig.live.sc === sc ? Q.workRig.live : null, w = rig && rig.worker, far = rig && rig.spec.creep; if (!w || !far) return;
+  const act = Q.act && Q.act.kind === 'thieve' && Q.act.id === n.id ? Q.act : null, still = calm(), t = act && !still && Q.workCycle ? Q.workCycle(act, rig.spec).t : 0, p = still ? 1 : Q.creepAt(t), moving = !still && !!act && Math.abs(Q.creepAt(Math.min(1, t + .01)) - p) > .002;
+  const x = Math.round((p - 1) * far * 3) + 'px 0'; if (w.style.translate !== x) w.style.translate = x; w.dataset.walking = moving ? '1' : '';
+  if (!Q.heroStrideUrl) return;
+  if (moving) { const fr = Math.floor(p * 8) % 4, u = Q.heroStrideUrl(Q.S.look, fr); if (rig.body.getAttribute('src') !== u) rig.body.setAttribute('src', u); rig.crept = true; }
+  else if (rig.crept) { rig.crept = false; rig.posture = null; rig.frame = -1; } };
 const loop = now => {
-  const sc = findScene(); if (!sc || document.hidden || !sc.clientHeight) return; const n = D.NODE['thieve:' + sc.dataset.task]; if (!n || (n.job !== 'burgle' && n.job !== 'heist')) return;
+  const sc = findScene(); if (!sc || document.hidden || !sc.clientHeight) return; const n = D.NODE['thieve:' + sc.dataset.task]; if (!n) return; if (n.job !== 'burgle' && n.job !== 'heist') return creepUp(sc, n, now);
   if (sc.querySelector('.blackout') && !sc.closest('.working')) return; /* a locked target stays a silhouette on its card */
   const H = Math.max(SCENE_H, Math.ceil(sc.clientHeight / 3)), S = n.job === 'burgle' ? setFor(n.id, H) : lockSetFor(n.id, H); if (!S) return; /* no drawing: the street stays */
   let T = sc._thief; if (!T || T.id !== n.id || !T.el.isConnected) T = mountSet(sc, n);

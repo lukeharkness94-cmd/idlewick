@@ -8,7 +8,7 @@
      festival   one day a week every skill earns 5% more XP, 1% more for an improvement (10%), away or not. Each town
                 has its own weekday (the day its festival was funded on, if it was); where two share a day the better
                 one counts, and a funded festival's own 10% in its town isn't added to.
-   All of it waits while a building there is damaged. The town is dressed for it in its scene (js/town_spec_art.js).
+   The town is dressed for it in its scene (js/town_spec_art.js).
    Saved in S.townSpec { town: { id, at } } (at: the clock when it was chosen); a save whose improvements were giving XP
    starts those towns as festival towns, the one that still does. tests/town-spec.cjs. */
 (() => {
@@ -35,13 +35,12 @@ const Z = () => { const s = S(); if (!s.townSpec || typeof s.townSpec !== 'objec
 
 Q.townSpecOpen = town => T.days[town] !== undefined && Q.townImpOpen(town);
 Q.townSpec = town => (S() && Z()[town] && Q.townSpecOpen(town) ? Z()[town].id : null);
-/* nothing while a building there is damaged, as with the town's own reward */
 Q.townSpecActive = town => { const id = Q.townSpec(town); return id && (!Q.townRewardActive || Q.townRewardActive(town)) ? id : null; };
 /* what the scene is dressed as */
 Q.townSpecShown = town => Q.townSpec(town) || '';
 Q.townSpecRate = (town, id = Q.townSpec(town), n = Q.townImps(town).length) => (T.ids.includes(id) ? T.base[id] + T.each * n : 0);
 const towns = id => D.TOWNS.map(t => t.id).filter(t => Q.townSpecActive(t) === id);
-Q.townSpecDay = town => { const d = ((S().worldKept || {}).festivals || {})[town]; return Number.isInteger(d) ? d : T.days[town]; };
+Q.townSpecDay = town => T.days[town];
 Q.townSpecHeld = town => { const x = S() && Z()[town]; return x ? Math.max(0, T.hold - (now() - x.at)) : 0; };
 Q.townSpecWhy = (town, id) => { if (off()) return 'Not in a forecast.'; if (!T.ids.includes(id) || T.days[town] === undefined) return 'There’s nothing like that.'; if (!Q.townSpecOpen(town)) return `Restore every building in ${name(town)} first.`;
   if (Q.townSpec(town) === id) return 'Chosen.'; const h = Q.townSpecHeld(town); return h > 0 ? `You can change what the town is known for in ${h > 3600000 ? Math.ceil(h / 3600000) + ' hours' : Math.ceil(h / 60000) + ' min'}.` : ''; };
@@ -58,7 +57,7 @@ Q.orderCoins = o => Math.round(((o && o.coins) || 0) * (1 + Q.specCraft()));
 /* festival: the best of the towns whose day it is */
 const today = () => new Date(Q.specNow || Date.now()).getDay();
 Q.specFestival = () => { if (!S()) return null; let best = null; for (const t of towns('festival')) if (Q.townSpecDay(t) === today()) { const r = Q.townSpecRate(t); if (!best || r > best.rate) best = { town: t, rate: r }; } return best; };
-if (Q.extraXp) { const xp0 = Q.extraXp; Q.extraXp = sk => { const x = xp0(sk), f = S() && Q.specFestival(); if (!f) return x; const own = !(Q.sim && Q.sim.on) && Q.festivalToday && Q.festivalToday(S().town) ? .1 : 0; return x + Math.max(0, f.rate - own); }; }
+if (Q.extraXp) { const xp0 = Q.extraXp; Q.extraXp = sk => { const x = xp0(sk), f = S() && Q.specFestival(); return f ? x + f.rate : x; }; }
 
 /* ---------- in words ---------- */
 Q.townSpecSays = (town, id, n = Q.townImps(town).length) => { const r = pct(Q.townSpecRate(town, id, n)); return id === 'market' ? `Every day in ${name(town)}’s shop, prices are ${r} lower and it pays ${r} more for what you sell.` : id === 'craft' ? `Every order on the Notice board pays ${r} more coins.` : `On ${DAYS[Q.townSpecDay(town)]}s, every skill earns ${r} more XP, wherever you are.`; };
@@ -75,9 +74,9 @@ const askCard = town => `<section class="panel project-card town-imp-card town-s
     <div class="project-detail"><p class="proj-story">Choosing is free, and you can choose again after a day.</p><div class="ts-asks">${T.ids.map(id => `<button class="ts-ask" data-do="townspecpick" data-a="${id}">${ico(T.icons[id])}<span><b>${T.names[id]}</b><small>${esc(Q.townSpecSays(town, id))}</small></span></button>`).join('')}</div></div></section>`;
 /* the note as a town's last building goes up (js/journey.js) */
 Q.townSpecAsk = town => (Q.townSpecOpen(town) && !Q.townSpec(town) ? ` That’s every building in ${name(town)}, so you can choose what the town is known for.` : '');
-UI.townSpecCard = town => { const id = UI.tab.townSpec; if (!T.ids.includes(id)) return !UI.tab.townImp && UI.tab.sitePicked !== town && Q.townSpecOpen(town) && !Q.townSpec(town) ? askCard(town) : ''; const cur = Q.townSpec(town) === id, why = cur ? '' : Q.townSpecWhy(town, id), n = Q.townImps(town).length, all = D.TOWN_IMPROVE.kinds.length, hurt = cur && !Q.townSpecActive(town);
+UI.townSpecCard = town => { const id = UI.tab.townSpec; if (!T.ids.includes(id)) return !UI.tab.townImp && UI.tab.sitePicked !== town && Q.townSpecOpen(town) && !Q.townSpec(town) ? askCard(town) : ''; const cur = Q.townSpec(town) === id, why = cur ? '' : Q.townSpecWhy(town, id), n = Q.townImps(town).length, all = D.TOWN_IMPROVE.kinds.length;
   const best = id === 'festival' && Q.specFestival(), also = id === 'craft' ? D.TOWNS.map(t => t.id).filter(t => t !== town && Q.townSpec(t) === 'craft').length : 0, share = id === 'festival' ? D.TOWNS.map(t => t.id).filter(t => t !== town && Q.townSpec(t) === 'festival' && Q.townSpecDay(t) === Q.townSpecDay(town)) : [];
-  const notes = [n < all ? `Each improvement you build here adds 1%, up to ${pct(Q.townSpecRate(town, id, all))}.` : '', also ? `This adds to your ${also === 1 ? 'other craft town' : `${also} other craft towns`}.` : '', share.length ? `${esc(name(share[0]).replace(/^the /, 'The '))} keeps the same day, and only the better of the two counts.` : '', hurt ? 'The bonus has stopped until the damaged building is mended.' : ''].filter(Boolean);
+  const notes = [n < all ? `Each improvement you build here adds 1%, up to ${pct(Q.townSpecRate(town, id, all))}.` : '', also ? `This adds to your ${also === 1 ? 'other craft town' : `${also} other craft towns`}.` : '', share.length ? `${esc(name(share[0]).replace(/^the /, 'The '))} keeps the same day, and only the better of the two counts.` : ''].filter(Boolean);
   return `<section class="panel project-card town-imp-card town-spec-card ${cur ? 'done' : ''}"><div class="phead"><div><small class="site-now ps-${cur ? 'done' : 'needs'}">${esc(D.TOWN[town].name)}, ${cur ? 'known for this' : 'speciality'}</small><h2>${T.names[id]}</h2></div></div>
     <div class="project-detail"><p class="proj-story">${esc(T.lines[id])}</p><p class="proj-benefit">${ico(cur ? 'check' : 'star')}${esc(Q.townSpecSays(town, id))}</p>${notes.map(x => `<p class="ts-note">${x}</p>`).join('')}</div>
     ${cur ? '' : `<div class="btnrow project-actions"><button class="btn primary" data-do="townspec" data-a="${town}|${id}" ${why ? 'disabled' : ''}>Become a ${T.names[id].toLowerCase()}</button><small class="hc-why">${esc(why || 'Free. You can choose again after a day.')}</small></div>`}</section>`; };
@@ -85,7 +84,7 @@ UI.DO = UI.DO || {};
 UI.DO.townspecpick = id => { if (!T.ids.includes(id)) return; UI.tab.townSpec = id; UI.tab.townImp = null; if (Q.sfx) Q.sfx('page'); UI.render(false); };
 UI.DO.townspec = a => { const [t, id] = String(a).split('|'), why = Q.townSpecWhy(t, id); if (why) { if (Q.toast) Q.toast(why, true); return; } if (Q.townSpecSet(t, id)) { if (UI.renderHud) UI.renderHud(); UI.render(false); } };
 for (const k of ['townimppick', 'projectpick', 'openproject']) { const p0 = UI.DO[k]; if (p0) UI.DO[k] = (a, ...z) => { UI.tab.townSpec = null; if (k !== 'townimppick') UI.tab.sitePicked = (D.PROJECTS[a] || {}).town; return p0(a, ...z); }; }
-/* the day itself: a tag where a funded festival's goes; Home says so from any town (far) */
-if (UI.festivalTag) { const t0 = UI.festivalTag; UI.festivalTag = far => t0() || (() => { const f = S() && Q.specFestival(); if (!f) return ''; const here = S().town === f.town; if (!here && !far) return ''; return `<span class="market-tag festival-tag ${here ? '' : 'far'}" data-tip="text:${esc(`${name(f.town).replace(/^the /, 'The ')} keeps every ${DAYS[today()]} as a festival: all your skills earn ${pct(f.rate)} more XP today, wherever you are.`)}">${ico('star')}${here ? 'Festival today' : `Festival in ${esc(name(f.town))}`}</span>`; })(); }
-if (Q.worldFestival) { const w0 = Q.worldFestival; Q.worldFestival = () => { const f = !w0() && S() && Q.specFestival(); return f ? f.town === S().town : w0(); }; }
+/* the day itself: a tag in the town that holds it; Home says so from any town (far) */
+UI.festivalTag = far => { const f = S() && Q.specFestival(); if (!f) return ''; const here = S().town === f.town; if (!here && !far) return ''; return `<span class="market-tag festival-tag ${here ? '' : 'far'}" data-tip="text:${esc(`${name(f.town).replace(/^the /, 'The ')} keeps every ${DAYS[today()]} as a festival: all your skills earn ${pct(f.rate)} more XP today, wherever you are.`)}">${ico('star')}${here ? 'Festival today' : `Festival in ${esc(name(f.town))}`}</span>`; };
+Q.festivalHere = () => { const f = S() && Q.specFestival(); return !!f && f.town === S().town; };
 })();

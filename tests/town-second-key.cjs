@@ -1,4 +1,4 @@
-/* Every town gate has a second key (owner, 4 Dec 2026; js/town_second_key.js): a fully restored, undamaged town can
+/* Every town gate has a second key (owner, 4 Dec 2026; js/town_second_key.js): a fully restored town can
    hold a grand opening (15,000 coins and materials) that opens the next road without beating the boss; the spend is
    atomic and puts everything back on a failed save; the boss stays unbeaten; the map shows both routes as bars.
    First-armour protection: a hero who has never worn armour gets away from a knock-out on 1 health, once they have
@@ -23,8 +23,6 @@ const assert = require('node:assert/strict');
       out.early = Q.grandOpeningWhy('willowbrook'); out.earlyTry = Q.grandOpening('willowbrook'); out.earlyCoins = S.coins;
       for (const id of sites.slice(0, -1)) S.projects[id] = true; out.oneShort = Q.grandOpeningWhy('willowbrook'); out.notReady = Q.gateState('willowbrook').ready;
       S.projects[sites[sites.length - 1]] = true; out.ready = Q.gateState('willowbrook').ready; out.readyWhy = Q.grandOpeningWhy('willowbrook');
-      /* a damaged building blocks it */
-      S.damaged = { [sites[0]]: 1 }; out.damagedWhy = Q.grandOpeningWhy('willowbrook'); out.damagedTry = Q.grandOpening('willowbrook'); out.damagedLocked = !Q.townUnlocked('mossbarrow'); S.damaged = {};
       /* short of materials: one plain sentence, nothing spent */
       const mat = Object.keys(cost).find(k => k !== 'coins'), all = Q.have(mat); Q.take(mat, all); out.shortWhy = Q.grandOpeningWhy('willowbrook'); out.shortTry = Q.grandOpening('willowbrook'); Q.give(mat, all);
       /* never in a forecast */
@@ -71,7 +69,7 @@ const assert = require('node:assert/strict');
     assert.match(r.blockerWords, /Reach Mossbarrow \(beat .+ or finish restoring Withy Green\)/);
     assert.match(r.early, /Finish restoring Withy Green first/); assert.equal(r.earlyTry, false); assert.equal(r.earlyCoins, 20000);
     assert.match(r.oneShort, /Finish restoring/); assert.equal(r.notReady, false); assert.equal(r.ready, true); assert.equal(r.readyWhy, '');
-    assert.match(r.damagedWhy, /Repair the damaged building/); assert.equal(r.damagedTry, false); assert.ok(r.damagedLocked);
+   
     assert.match(r.shortWhy, /^You need \d+ more /); assert.equal(r.shortTry, false); assert.equal(r.inForecast, false);
     assert.equal(r.bars, 2, 'two bars'); assert.match(r.gateText, /Beat .+0 \/ 1/); assert.match(r.gateText, /Finish restoring Withy Green/); assert.match(r.gateText, /6 of 6 restored|\d+ of \d+ restored/);
     assert.ok(r.button, 'the grand opening button is live'); assert.equal(r.buttonCoins, 15000); assert.ok(r.hold, 'a big spend holds to confirm'); assert.ok(r.tiles >= 2, 'materials as tiles');

@@ -1,5 +1,5 @@
 /* Hidden recipes (Dec 2026, World Life). Armour and food that no shop sells and no ordinary loot table holds. A recipe
-   is found (a rare drop, an event, a tower floor, a villager, a seam of ore) and then known for good: S.recipes.known.
+   is found (a rare drop, a tower floor, a villager, a seam of ore) and then known for good: S.recipes.known.
    Before that it is invisible, unless you have heard of it (S.recipes.heard): then the crafting menu shows "???" and
    the rumour. Everything is data: add a row to D.SECRET_RECIPES and, if it should be findable, a source. */
 (() => {
@@ -17,10 +17,10 @@ D.ITEMS.star_shard = { id: 'star_shard', name: 'Star shard', ic: 'gem', col: '#c
 D.SECRET_RECIPES = [
   { id: 'thornweave_vest', skill: 'crafting', tab: 'Armour', lvl: 28, xp: 180, in: { cowhide: 6, log_oak: 4, wolf_pelt: 2 }, found: 'A scrap of pattern, dropped by a thimblefox', rumour: 'The foxes at Mossbarrow have been in somebody’s sewing box.', drop: ['thimblefox', 1 / 60] },
   { id: 'tidewalker_greaves', skill: 'smithing', tab: 'Armour', lvl: 34, xp: 260, in: { bar_steel: 4, cowhide: 3 }, found: 'Chalked on a wall, three floors up the Saltmere tower', rumour: 'Somebody went up the Saltmere tower in the rain and came down dry.', tower: ['saltmere', 3] },
-  { id: 'stargazer_hood', skill: 'crafting', tab: 'Armour', lvl: 45, xp: 420, in: { cloth: 4, star_shard: 3, gem_sapphire: 1 }, found: 'Worked out on the spot, while the star was still warm', rumour: 'They say you can sew with starlight if you’re there when it lands.', event: 'star' },
-  { id: 'hunters_feast', skill: 'cooking', tab: 'Farmhouse', lvl: 30, xp: 150, in: { salmon: 2, crop_onion: 2, crop_potato: 2 }, found: 'A traveller’s thanks, written on the back of a map', rumour: 'A hunter’s supper that helps with the bigger animals.', event: 'traveller' },
+  { id: 'stargazer_hood', skill: 'crafting', tab: 'Armour', lvl: 45, xp: 420, in: { cloth: 4, star_shard: 3, gem_sapphire: 1 }, found: 'Worked out from the first star shard you dug up', rumour: 'They say you can sew with starlight, if you ever dig any up.', star: 1 },
+  { id: 'hunters_feast', skill: 'cooking', tab: 'Farmhouse', lvl: 30, xp: 150, in: { salmon: 2, crop_onion: 2, crop_potato: 2 }, found: 'Scratched on the wall of a hunters’ hide, on a roe deer’s trail', rumour: 'A hunter’s supper that helps with the bigger animals.', drop: ['roe_deer', 1 / 40], ashore: 1 },
   { id: 'stonebread', skill: 'cooking', tab: 'Farmhouse', lvl: 22, xp: 110, in: { bread: 2, ore_coal: 1 }, found: 'A miner’s note, wedged in an iron seam', rumour: 'The miners at Cold Edge bake something you could build a wall with.', study: ['mine', 'iron', 3] },
-  { id: 'lantern_tea', skill: 'cooking', tab: 'Farmhouse', lvl: 12, xp: 60, in: { crop_cabbage: 2, feather: 1 }, found: 'Traded for a story with a travelling merchant', rumour: 'The merchants drink something so they can walk all night.', event: 'merchant' },
+  { id: 'lantern_tea', skill: 'cooking', tab: 'Farmhouse', lvl: 12, xp: 60, in: { crop_cabbage: 2, feather: 1 }, found: 'On the back of a flour bill, in a carter’s handwriting', rumour: 'The flour carters drink something so they can drive all night.', study: ['recipe', 'cook_bread', 2], ashore: 1 },
   { id:'shore_broth', output:'potion_heal', qty:1, skill:'cooking',tab:'Farmhouse',lvl:12,xp:55,in:{shrimp:4,crop_onion:1},found:'A fisher’s lunch notes, copied beside the shrimp entry',rumour:'The fishers make a broth out of yesterday’s shrimp.',study:['fish','shrimp',2] },
   { id:'charcoal_burn', output:'ore_coal',qty:3,skill:'crafting',tab:'Materials',lvl:10,xp:35,in:{log_normal:4},found:'A charcoal burner’s sketch in your tree notes',rumour:'The charcoal burners stack the wood tight, cover it over and leave it to smoulder.',study:['wood','normal',3] },
   /* Mabel's thanks for First Steps (js/first_steps_gifts.js): three cooked shrimp in one bowl; learned with her apron */
@@ -57,11 +57,10 @@ DQ.hearRecipe = id => { const r = D.SECRET[id]; if (!r || DQ.recipeHeard(id) || 
 DQ.learnRecipe = (id, quiet) => { const r = D.SECRET[id]; if (!r || DQ.recipeKnown(id) || DQ.forecasting) return false; book().known[id] = Date.now(); book().heard[id] = book().heard[id] || Date.now();
   const it = D.ITEMS[r.output||id];
   if (!quiet && !(DQ.sim && DQ.sim.on)) DQ.notify({ kind: 'unlock', key: 'recipe:' + id, icon: 'book', col: it.col, title: `Recipe found: ${D.RECIPES[r.rec]?.name||it.name}`, text: `${r.found}. Make it in ${D.SK[r.skill].name} at level ${r.lvl}.`, page:D.SK[r.skill].page, action:{label:'Open recipe',fn:()=>DQ.ui.focusTask(D.SK[r.skill].page,r.rec,D.RECIPES[r.rec].tab,r.skill)}, sound: 'gem', burst: true, ttl: 12000 });
-  if (DQ.journal) DQ.journal('recipe', `Recipe found: ${D.RECIPES[r.rec]?.name||it.name}. ${r.found}.`, 'book'); DQ.emit && DQ.emit('recipes'); return true; };
+  if (DQ.journal) DQ.journal('recipe', `Recipe found: ${D.RECIPES[r.rec]?.name||it.name}. ${r.found}.`, 'book'); DQ.emit && DQ.emit('recipes'); if (DQ.museumCurio) DQ.museumCurio('recipes'); return true; };
 /* the sources that are plain rules: a creature's rare drop (with a rumour after ten defeats), and a studied seam */
 DQ.recipeOnKill = m => { for (const r of D.SECRET_RECIPES) { if (!r.drop || r.drop[0] !== m.id || DQ.recipeKnown(r.id)) continue; if ((S().beast.kills[m.id] || 0) >= 10) DQ.hearRecipe(r.id); if (DQ.chance(r.drop[1])) DQ.learnRecipe(r.id); } };
 DQ.recipeOnStudy = (kind, id, stars) => { for (const r of D.SECRET_RECIPES) { if (!r.study || r.study[0] !== kind || r.study[1] !== id) continue; if (stars >= 1) DQ.hearRecipe(r.id); if (stars >= r.study[2]) DQ.learnRecipe(r.id); } };
 DQ.studyDiscovery = (kind,id) => { const r=D.SECRET_RECIPES.find(r=>r.study&&r.study[0]===kind&&r.study[1]===id&&!DQ.recipeKnown(r.id));if(!r)return null;const at=D.MASTERY_STEPS[r.study[2]-1],n=DQ.mastCount(kind,id);return {id:r.id,at,left:Math.max(0,at-n),text:DQ.recipeHeard(r.id)?r.rumour:'There’s a recipe in these notes.'}; };
 DQ.migrateDiscoveries = st => {for(const r of D.SECRET_RECIPES){if(!r.study)continue;const n=(st.mast||{})[r.study[0]+':'+r.study[1]]||0;if(n<25)continue;st.recipes=st.recipes||{known:{},heard:{}};st.recipes.known=st.recipes.known||{};st.recipes.heard=st.recipes.heard||{};st.recipes.heard[r.id]=st.recipes.heard[r.id]||Date.now();if(n>=D.MASTERY_STEPS[r.study[2]-1])st.recipes.known[r.id]=st.recipes.known[r.id]||Date.now();}};
-DQ.recipeFromEvent = key => { const r = D.SECRET_RECIPES.find(x => x.event === key && !DQ.recipeKnown(x.id)); return r ? r.id : null; };
 })();

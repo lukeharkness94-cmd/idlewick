@@ -63,8 +63,8 @@ const { chromium } = require('playwright');
     assert.notEqual(result.supplies.action, 'journeysupply');
     assert.deepEqual(result.quests.boar_hunt.p, [7, 3, 0, 0]);
     assert.deepEqual(result.quests.crab_cull.p, [10, 8]);
-    assert.deepEqual(result.given, { market: { flax: 4 }, jetty: { log_normal: 8 } });
-    assert.deepEqual(result.levels, { log_normal: true, flax: true });
+    assert.deepEqual(result.given, { market: { flax: 4 }, jetty: { log_palm: 8 } });
+    assert.deepEqual(result.levels, { log_birch: true, flax: true });
     /* 11 Dec 2026: the boss card is one row per check. 25 Dec 2026: a boss not beaten yet counts the meals packed, 15 at most; one already beaten has no limit and says what the food heals */
     assert.ok(result.checks.some(c => c.beaten) && result.checks.some(c => !c.beaten), 'both kinds of boss are looked at');
     for (const c of result.checks) assert.match(c.html, c.beaten ? /Weapon.*Armour.*Food.*healing packed/ : /Weapon.*Armour.*Food.*of the 15 meals you can eat/);

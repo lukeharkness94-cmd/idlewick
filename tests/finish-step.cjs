@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const r = await p.evaluate(async () => { const Q = DQ, UI = Q.ui, S = Q.S, out = {}, wait = ms => new Promise(f => setTimeout(f, ms)); Q.paused = true; S.tut.hidden = true; S.settings.notify = false; for (let i = 0; i < 12; i++) Q.closeModal();
       S.unlocked.smithing = true; Q.addXp('smithing', 5000); Q.give('bar_bronze', 5); Q.give('plank_oak', 4);
-      Q.go('smithing'); await wait(200); document.querySelector('.forge-cat').click(); await wait(200);
+      Q.go('smithing'); await wait(200); document.querySelector('#pagebar [data-b="forge"]').click(); await wait(200);
       UI.DO.forgekind('sword'); await wait(80);
       const tabs = () => [...document.querySelectorAll('.forge-tab')].map(t => t.textContent.trim());
       out.tabs = tabs().join(',');

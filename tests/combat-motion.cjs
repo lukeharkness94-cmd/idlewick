@@ -19,7 +19,7 @@ const { harness } = require('./engine-harness.cjs');
 /* ---------------- Node ---------------- */
 {
   const h = harness();
-  for (const f of ['creatures_expanded', 'creature_roster', 'hunt_tiers_data', 'minibosses', 'towers', 'world_events', 'boss_checklist']) { try { h.load(f); } catch (e) { /* a module that needs the page: its creatures are checked in the browser part */ } }
+  for (const f of ['creatures_expanded', 'creature_roster', 'hunt_tiers_data', 'minibosses', 'towers', 'boss_checklist']) { try { h.load(f); } catch (e) { /* a module that needs the page: its creatures are checked in the browser part */ } }
   h.load('combat_motion_rules'); h.load('real_size');
   const Q = h.q, D = Q.data, CM = Q.COMBAT_MOTION, mons = Object.values(D.MON);
   assert.ok(mons.length >= 170, 'the full roster is loaded: ' + mons.length);

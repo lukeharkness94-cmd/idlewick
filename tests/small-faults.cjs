@@ -1,6 +1,6 @@
 /* The smaller faults of the 22 Dec 2026 programme, step 2, each checked once:
    1 the Field guide's region chips are real choices: the chosen one is blue and they stand as tall as the search beside them;
-   2 layers: a world event's pill sits under the notes and every pop-up; a tooltip sits over pop-ups and under the big
+   2 layers: notes sit under every pop-up; a tooltip sits over pop-ups and under the big
      moments, which put it away as they open;
    3 a toast never covers a gold button (the shop's Buy at the bottom right);
    4 the desktop window cannot be made smaller than the layout holds: at that size nothing in the top bar, the page tabs
@@ -29,8 +29,8 @@ const over = (a, b) => a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > 
     assert.ok(off.every(c => c.bg !== on[0].bg), 'and no other is'); assert.ok(chips.chips.every(c => c.h >= 36 && c.h <= chips.search + 2), 'chips stand as tall as the search: ' + JSON.stringify(chips));
     /* 2 */
     const z = await p.evaluate(() => { const of = (sel, cls) => { let e = document.querySelector(sel), made; if (!e) { e = made = document.createElement('div'); if (sel[0] === '#') e.id = sel.slice(1); e.className = cls || ''; document.body.append(e); } const v = +getComputedStyle(e).zIndex; made && made.remove(); return v; };
-      return { world: of('#worldcard'), notes: of('#notes'), pop: of('.none', 'modal'), tip: of('#tip'), chest: of('.none', 'modal chest-moment'), unlock: of('.none', 'modal unlock-moment') }; });
-    assert.ok(z.world < z.notes && z.notes < z.pop && z.pop < z.tip && z.tip < z.chest && z.tip < z.unlock, 'layers in order: ' + JSON.stringify(z));
+      return { notes: of('#notes'), pop: of('.none', 'modal'), tip: of('#tip'), chest: of('.none', 'modal chest-moment'), unlock: of('.none', 'modal unlock-moment') }; });
+    assert.ok(z.notes < z.pop && z.pop < z.tip && z.tip < z.chest && z.tip < z.unlock, 'layers in order: ' + JSON.stringify(z));
     /* 3: a toast over the shop's Buy */
     await p.evaluate(() => { DQ.S.coins = 1e6; DQ.S.settings.notify = true; DQ.holdNotes = false; DQ.go('shop'); DQ.ui.render(true); }); await p.waitForTimeout(250);
     const toast = await p.evaluate(async () => {

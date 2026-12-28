@@ -1,6 +1,6 @@
 /* Idlewick: every town gate has a second key (owner, 4 Dec 2026; the reviewer's numbers).
    1. A town's next road opens by beating its boss, as before, or by a slow, peaceful route: once every (non-relic)
-      restoration in the town is finished and undamaged, a last stage, the grand opening, costs 15,000 coins and
+      restoration in the town is finished, a last stage, the grand opening, costs 15,000 coins and
       ordinary materials the town's own projects use (D.GRAND_OPENING). Paying it opens the next town exactly as the
       boss win does for travel (S.towns[next] exists), and nothing else: no trophy, no kill, the boss's quests stay
       undone and the boss is still there to fight. The last town has no next road and no grand opening.
@@ -13,7 +13,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || {}, S = () => Q.S, { esc, fmt, ico } = Q;
 D.GRAND_OPENING = {
-  willowbrook: { coins: 15000, log_oak: 40, bar_bronze: 10 },
+  willowbrook: { coins: 15000, log_birch: 40, bar_bronze: 10 },
   mossbarrow: { coins: 15000, log_oak: 30, log_birch: 30, bar_bronze: 20 },
   saltmere: { coins: 15000, plank_oak: 30, plank_willow: 30, bar_iron: 20 },
   ironpeak: { coins: 15000, plank_willow: 40, bar_iron: 20, bar_steel: 20 },
@@ -25,16 +25,15 @@ const nextOf = town => { const t = D.TOWN[town]; return t ? D.TOWNS[t.idx + 1] |
 const bossName = town => { const m = D.MON[D.TOWN[town].boss]; return (m.boss && m.boss.short) || m.name; };
 /* where a town's gate stands: both routes, read from the save */
 Q.gateState = town => { const t = D.TOWN[town], next = nextOf(town); if (!t || !next) return null;
-  const sites = Q.townSites(town), done = sites.filter(id => S().projects[id]).length, damaged = sites.filter(id => (S().damaged || {})[id]).length;
+  const sites = Q.townSites(town), done = sites.filter(id => S().projects[id]).length;
   const boss = !!(S().towns[town] && S().towns[town].boss), open = Q.townUnlocked(next.id), cost = D.GRAND_OPENING[town] || null;
   const restored = sites.length > 0 && done === sites.length;
-  return { town, next: next.id, boss, open, sites: sites.length, done, damaged, restored, cost, held: !!(S().grandOpened || {})[town],
-    ready: !open && restored && !damaged && !!cost && !!Q.townUnlocked(town) }; };
+  return { town, next: next.id, boss, open, sites: sites.length, done, restored, cost, held: !!(S().grandOpened || {})[town],
+    ready: !open && restored && !!cost && !!Q.townUnlocked(town) }; };
 Q.grandOpeningWhy = town => { const g = Q.gateState(town); if (!g || !g.cost) return 'There is no road beyond this town.';
   if (!Q.townUnlocked(town)) return 'You have not reached that town yet.';
   if (g.open) return `The road to ${D.TOWN[g.next].name} is already open.`;
   if (!g.restored) return `Finish restoring ${D.TOWN[town].name} first (${g.done} of ${g.sites}).`;
-  if (g.damaged) return 'Repair the damaged building first.';
   return Q.buildReason(g.cost); };
 Q.grandOpening = town => {
   if (Q.forecasting || (Q.sim && Q.sim.on)) return false;
@@ -59,7 +58,7 @@ UI.gateRoutes = town => { const g = Q.gateState(town); if (!g || g.open || !Q.to
   const restore = `<div class="gate-route ${g.restored ? 'ok' : ''}"><b>Finish restoring ${esc(t.name)}</b><span class="bar"><i style="width:${(g.done / steps * 100).toFixed(1)}%"></i></span><small>${g.done} of ${g.sites} restored, then the grand opening</small></div>`;
   const fight = `<div class="gate-route"><b>Beat ${esc(bossName(town))}</b><span class="bar"><i style="width:0%"></i></span><small>0 / 1. ${lvl >= m.boss.req ? `You can challenge ${esc(bossName(town))} now` : `Combat level ${m.boss.req} to challenge (you: ${lvl})`}</small></div>`;
   const why = g.restored ? Q.grandOpeningWhy(town) : '', mats = Object.fromEntries(Object.entries(g.cost || {}).filter(([k]) => k !== 'coins'));
-  const grand = !g.restored || !g.cost ? '' : `<div class="gate-grand"><span class="k">Grand opening, the last stage</span><p class="sm">${g.damaged ? 'A building here is damaged. Mend it and the town can open properly.' : `A proper opening day for ${esc(t.name)}. The road opens without a fight; ${esc(bossName(town))} stays put.`}</p>
+  const grand = !g.restored || !g.cost ? '' : `<div class="gate-grand"><span class="k">Grand opening, the last stage</span><p class="sm">A proper opening day for ${esc(t.name)}. The road opens without a fight; ${esc(bossName(town))} stays put.</p>
     <div class="gate-cost">${UI.needTiles ? UI.needTiles(mats, { live: true }) : ''}<button class="btn primary" data-do="grandopen" data-a="${town}" ${why ? 'disabled' : ''}>Hold the grand opening ${UI.money(g.cost.coins)}</button></div>${why ? `<small class="warn">${esc(why)}</small>` : ''}</div>`;
   return `<div class="gate-routes" role="group" aria-label="Two ways to open the road to ${esc(next.name)}"><span class="k">Two ways to open this road</span>${grand}${fight}${restore}</div>`; };
 UI.DO = UI.DO || {};
@@ -77,7 +76,7 @@ if (UI.V && UI.V.map) { const v0 = UI.V.map; UI.V.map = (...a) => { let h = v0(.
 /* the Village header: one chip for the road onward, which opens the gate on the map */
 if (UI.render) { const render0 = UI.render; UI.render = (...a) => { const r = render0(...a);
   if (UI.view === 'projects') { const wrap = document.querySelector('#view .village-map>.phead'), g = Q.gateState(S().town);
-    if (wrap && g && !g.open && !wrap.querySelector('.gate-chip')) wrap.insertAdjacentHTML('beforeend', `<button class="btn sm gate-chip ${g.ready ? 'primary' : ''}" data-do="gateview" data-a="${g.town}" data-tip="text:The road to ${esc(D.TOWN[g.next].name)} opens when you beat ${esc(bossName(g.town))}, or when ${esc(D.TOWN[g.town].name)} is fully restored and holds its grand opening.">${ico('map')}${g.restored ? (g.damaged ? 'Grand opening, repair first' : 'Grand opening') : 'Road onward'}</button>`); }
+    if (wrap && g && !g.open && !wrap.querySelector('.gate-chip')) wrap.insertAdjacentHTML('beforeend', `<button class="btn sm gate-chip ${g.ready ? 'primary' : ''}" data-do="gateview" data-a="${g.town}" data-tip="text:The road to ${esc(D.TOWN[g.next].name)} opens when you beat ${esc(bossName(g.town))}, or when ${esc(D.TOWN[g.town].name)} is fully restored and holds its grand opening.">${ico('map')}${g.restored ? 'Grand opening' : 'Road onward'}</button>`); }
   return r; }; }
 
 /* ---------- first-armour protection ---------- */

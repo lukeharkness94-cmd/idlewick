@@ -147,10 +147,12 @@ SPEC.fish = { lean: 'cast', mode: 'action', ground: 27, beats: [{ at: .25, sfx: 
       g.front.fline(tip, fl, '#f4f0e0'); if (lift) g.front.fix(fl, '#d84838');
     } else g.front.fline(tip, [tip[0] - 2, tip[1] + 6], '#e8f0f0');
     return fl; } };
-/* Thieving: sidle up close at the mark's side, the right hand slips slowly into their purse at the belt, lifts, and
-   tucks the take into your own belt as you ease away. One cycle per attempt; the chink is the lift. */
-SPEC.thieve = { lean: 'sidle', mode: 'action', beats: [{ at: .6, sfx: 'thieve', fx: 'glint', replaces: 'thieve' }], wipe: null, contact: 'edge', rest: .05,
-  keys: [K(0, { hx: 13, hy: 22, ox: 13, oy: 23 }), K(.3, { hx: 16, hy: 21, ox: 13, oy: 23 }, 'io'), K(.55, { hx: 19, hy: 21, ox: 13, oy: 23 }, 'io'), K(.6, { hx: 19, hy: 21, ox: 13, oy: 23 }, 'hold'), K(.68, { hx: 18, hy: 19, ox: 13, oy: 23 }, 'out'), K(.88, { hx: 13, hy: 20, ox: 13, oy: 23 }, 'io'), K(1, { hx: 13, hy: 22, ox: 13, oy: 23 }, 'io')],
+/* Thieving (owner, 28 Dec 2026: "maybe the animation has me creeping up on them instead of sort of just rubbing them"):
+   the mark stands with their back to the hero (js/hand_pockets_1.js). The hero starts a few paces behind (`creep`, hero
+   px), tiptoes up with both hands held up, stops dead, dips the right hand into the purse at the hip, lifts the take
+   and creeps back out with it. js/thieving_scene.js moves the feet; these keys are the hands. The chink is the dip. */
+SPEC.thieve = { lean: 'none', mode: 'action', creep: 26, beats: [{ at: .6, sfx: 'thieve', fx: 'glint', replaces: 'thieve' }], wipe: null, contact: 'edge', rest: .05,
+  keys: [K(0, { hx: 17, hy: 17, ox: 15, oy: 18 }), K(.44, { hx: 17, hy: 17, ox: 15, oy: 18 }, 'hold'), K(.57, { hx: 19, hy: 21, ox: 14, oy: 18 }, 'io'), K(.63, { hx: 20, hy: 22, ox: 14, oy: 18 }, 'io'), K(.71, { hx: 17, hy: 18, ox: 14, oy: 19 }, 'out'), K(.9, { hx: 15, hy: 19, ox: 14, oy: 19 }, 'io'), K(1, { hx: 17, hy: 17, ox: 15, oy: 18 }, 'io')],
   draw(p, g, c) { const H = arm(g.back, 'far', [p.hx, p.hy], c.look, 0); if (!c.wipe) arm(g.front, 'near', [p.ox, p.oy], c.look, 0); if (p.hy < 20.5 && p.hx > 16) held(g.back, 'purse', [H[0] + .6, H[1] - 1.6]); return [p.hx + 1, p.hy]; } };
 /* Burglary (owner, 12 Dec 2026): one room a go. For the first part of the go the hero walks there through the cutaway
    (js/thieving_scene.js moves them and shows the stride; `walk` is that share); then works the room's own furniture at
@@ -477,7 +479,7 @@ const place = rig => {
   rig.bx = bx; rig.ctx.edgeX = edgeX != null ? edgeX - bx : null; /* butts: the arrow flies to the face (body coordinates) */
   if (spec.id === 'butts') { for (const k of [...cache.keys()]) if (k.startsWith(spec.id + '|')) cache.delete(k); rig.frame = -1; }
   rig.ctx.key = rig.ctx.key.replace(/\|bx-?\d+$/, '') + '|bx' + bx;
-  worker.style.left = `calc(50% + ${bx * PX}px)`; sc.style.setProperty('--worker-x', `calc(50% + ${bx * PX}px)`);
+  worker.style.left = `calc(50% + ${bx * PX}px)`; sc.style.setProperty('--worker-x', `calc(50% + ${(bx - (spec.creep || 0)) * PX}px)`); /* a companion waits behind where the creeping starts */
   rig.contactStage = [bx + contact[0], contact[1] - 32];
   if (rig.fx) { rig.fx.style.left = `calc(50% + ${(bx + contact[0]) * PX}px)`; rig.fx.style.bottom = (spec.id === 'fish' ? 23 : (spec.ground || GROUND) + 32 - contact[1]) * PX + 'px'; }
 };

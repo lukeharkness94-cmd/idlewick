@@ -22,10 +22,10 @@ D.WINGS = [
   { id: 'curios', name: 'Curiosities', bonus: { speedAll: .01 }, gives: 'Every task 1% faster',
     entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, art: k => (DQ.curioUrl ? DQ.curioUrl(c.id, k) : ''), have: () => !!((S().museum || {}).curios || {})[c.id] })) },
 ];
-/* things that only an event or a secret can add (js/world_events.js, js/secret_recipes.js) */
+/* odd things that turn up at work (js/stray_finds.js), and the first hidden recipe (js/secret_recipes.js) */
 D.CURIOS = [
   { id: 'star', name: 'A fallen star', ic: 'gem', text: 'Still warm, and a lot heavier than it looks.' },
-  { id: 'traveller', name: 'A stranger’s map', ic: 'map', text: 'Most of the coast is on the wrong side. They’ve signed it, with thanks.' },
+  { id: 'traveller', name: 'A stranger’s map', ic: 'map', text: 'Most of the coast is on the wrong side. They’ve signed it, too.' },
   { id: 'bandits', name: 'The toll board', ic: 'sword', text: 'There’s a different toll on each side.' },
   { id: 'raid', name: 'A bent gate bar', ic: 'attack', text: 'It held. Mostly.' },
   { id: 'merchant', name: 'The mule’s bell', ic: 'shop', text: 'The mule has a new one.' },

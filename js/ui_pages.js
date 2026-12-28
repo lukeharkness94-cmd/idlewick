@@ -153,16 +153,17 @@ UI.questProgress = q => {
 };
 UI.questSummary = q => {
   const p = UI.questProgress(q), o = q.obj[p.index];
-  return p.state === 'ready' ? `Ready to return to ${q.giver}` : p.state === 'done' ? '✓ Story completed' : p.state === 'locked' ? DQ.questBlockers(q).join(', ') : `${o.label}: ${fmt(p.values[p.index])}/${fmt(o.n)}`;
+  return p.state === 'ready' ? `Ready to return to ${q.giver}` : p.state === 'done' ? owedPay(q) ? 'Choose your reward' : '✓ Story completed' : p.state === 'locked' ? DQ.questBlockers(q).join(', ') : `${o.label}: ${fmt(p.values[p.index])}/${fmt(o.n)}`;
 };
 UI.B.qsummary = (e,id) => { const q=D.QM[id]; if(q)e.textContent=UI.questSummary(q); };
 UI.B.qtotal = (e,id) => { const q=D.QM[id]; if(q)e.style.width=UI.questProgress(q).pct+'%'; };
 /* the quest journal's lists; the Quests tab's count is the Current list's, so the two always agree (audit, 5 Dec 2026) */
-UI.questGroups = { current: q => ['active', 'ready', 'new'].includes(DQ.questState(q)), upcoming: q => DQ.questState(q) === 'locked' && !(DQ.questHidden && DQ.questHidden(q)) && (DQ.townUnlocked(q.town) || q.main), done: q => DQ.questState(q) === 'done' };
+const owedPay = q => !!(DQ.questPayPending && DQ.questPayPending(q.id));
+UI.questGroups = { current: q => owedPay(q) || ['active', 'ready', 'new'].includes(DQ.questState(q)), upcoming: q => DQ.questState(q) === 'locked' && !(DQ.questHidden && DQ.questHidden(q)) && (DQ.townUnlocked(q.town) || q.main), done: q => DQ.questState(q) === 'done' && !owedPay(q) };
 UI.V.quests = () => {
   /* one Current list (20 Nov, owner): ready to hand in, then under way, then new offers; "active"/"available" open it */
   const st = q => DQ.questState(q), groups = UI.questGroups;
-  const names = { current: 'Current', done: 'Completed', upcoming: 'Upcoming' }, order = { ready: 0, active: 1, new: 2 };
+  const names = { current: 'Current', done: 'Completed', upcoming: 'Upcoming' }, order = { done: 0, ready: 0, active: 1, new: 2 };
   if (UI.questTab === 'active' || UI.questTab === 'available') UI.questTab = 'current';
   const tab = UI.questTab = groups[UI.questTab] ? UI.questTab : 'current';
   const list = D.QUESTS.filter(groups[tab]).sort((a,b)=>((order[st(a)]??3)-(order[st(b)]??3))||(b.main?1:0)-(a.main?1:0)||(DQ.questRecScore?DQ.questRecScore(a)-DQ.questRecScore(b):0)||a.adv-b.adv);
@@ -170,8 +171,8 @@ UI.V.quests = () => {
   const retained=D.QM[UI.questRevealId];if(retained&&!list.includes(retained))list.push(retained);
   const selected = list.find(q=>q.id===UI.tab.questSelected)||list[0];UI.tab.questSelected=selected?.id;
   const rowOf = q => {
-    const s=st(q),p=UI.questProgress(q),on=q.id===selected?.id;
-    return `<button class="qrow ${s} ${q.main?'main':''} ${on?'on':''}" data-do="qselect" data-a="${q.id}" aria-pressed="${on}"><span class="qr-face">${DQ.folkPortrait?.(q.giver,40)||ico(q.main?'star':'quest')}</span><span class="qr-t"><b>${esc(q.name)}</b><small>${esc(q.giver)}</small><span class="qr-objective" data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</span>${['active','ready'].includes(s)?`<span class="bar"><i data-b="qtotal:${q.id}" style="width:${p.pct}%"></i></span>`:''}</span><span class="state ${s}" data-b="qstate:${q.id}">${{new:'New',locked:'Locked',active:p.pct+'%',ready:'✓ Return',done:'✓ Done'}[s]}</span></button>`;
+    const s=owedPay(q)?'ready':st(q),p=UI.questProgress(q),on=q.id===selected?.id;
+    return `<button class="qrow ${s} ${q.main?'main':''} ${on?'on':''}" data-do="qselect" data-a="${q.id}" aria-pressed="${on}"><span class="qr-face">${DQ.folkPortrait?.(q.giver,40)||ico(q.main?'star':'quest')}</span><span class="qr-t"><b>${esc(q.name)}</b><small>${esc(q.giver)}</small><span class="qr-objective" data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</span>${['active','ready'].includes(s)?`<span class="bar"><i data-b="qtotal:${q.id}" style="width:${p.pct}%"></i></span>`:''}</span><span class="state ${s}" data-b="qstate:${q.id}">${{new:'New',locked:'Locked',active:p.pct+'%',ready:owedPay(q)?'Choose':'✓ Return',done:'✓ Done'}[s]}</span></button>`;
   };
   const cards = selected ? [selected].map(q=>{
     const s=st(q),p=S().q[q.id],progress=UI.questProgress(q),t=D.TOWN[q.town],sk=q.main&&D.SK[q.unlocks];

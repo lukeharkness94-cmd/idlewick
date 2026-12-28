@@ -208,8 +208,17 @@ UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'combat')
 const wrapUpdate = () => { const u0 = UI.updateEncounter; if (!u0 || u0._cw) return; UI.updateEncounter = (...a) => { const r = u0(...a); try { if (UI.view === 'combat') { shape(); if (fightAct() && UI.hudFoe !== UI.shownFoeId()) UI.renderHud(); } } catch (e) {} return r; }; UI.updateEncounter._cw = true; };
 setTimeout(wrapUpdate, 0);
 /* the stage's health bar too: while it still shows a beaten creature it reads 0 rather than the next one's health */
+let beaten = null;
+for (const k of ['act', 'encounter']) DQ.on(k, () => { if (DQ.fight && DQ.fight.hp > 0) beaten = null; });
+/* nothing refreshes the stage once a fight is over, so the bar is emptied from here as the blow lands (2 s at most) */
+DQ.on('slain', () => { beaten = DQ.fight && D.MON[DQ.fight.id] || null; if (!beaten || (DQ.sim && DQ.sim.on) || DQ.forecasting) return; const end = performance.now() + 2000;
+  const empty = () => { if (DQ.fight || !beaten || UI.view !== 'combat') return; const now = performance.now(); if (now < end && (now < (UI.impactUntil || 0) || UI.impactFlights?.size)) { setTimeout(empty, 40); return; }
+    const w = document.querySelector('#view .encounter-arena [data-b="fhp"]'), t = document.querySelector('#view .encounter-arena [data-b="fhptxt"]'); if (w) w.style.width = '0%'; if (t) UI.set(t, `0 / ${beaten.hp}`); };
+  setTimeout(empty, 0); });
 setTimeout(() => { for (const key of ['fhp', 'fhptxt']) { const bind = UI.B[key]; if (!bind || bind._cw) continue;
   UI.B[key] = (e, ...a) => { const f = DQ.fight, id = f && UI.shownFoeId(), m = id && id !== f.id && D.MON[id];
+    /* a first win ends the fight before its last blow is seen to land: the bar empties with the blow, not never (28 Dec 2026) */
+    if (!f && beaten) { if (performance.now() < (UI.impactUntil || 0) || UI.impactFlights?.size) return; if (key === 'fhp') e.style.width = '0%'; else UI.set(e, `0 / ${beaten.hp}`); return; }
     if (!m) return bind(e, ...a); if (key === 'fhp') e.style.width = '0%'; else UI.set(e, `0 / ${m.hp}`); };
   UI.B[key]._cw = true; } }, 0);
 DQ.on('act', () => { if (UI.view === 'combat') setTimeout(() => { try { shape(); } catch (e) {} }, 0); });

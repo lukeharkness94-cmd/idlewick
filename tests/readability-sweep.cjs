@@ -37,7 +37,7 @@ const cut = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth
     await p.evaluate(() => { DQ.S.town = 'willowbrook'; DQ.stopAct(true); DQ.startAct('fish', 'shrimp', { quiet: true }); DQ.go('overview'); DQ.ui.render(true); });
     const l2 = await label(); assert.equal(l2.text, 'Fishing shrimp'); assert.equal(l2.cut, false, 'Fishing shrimp in full');
     /* Welcome Back with a fishing summary */
-    const wb = await p.evaluate(() => { const sum = DQ.simulate(20 * 60e3, 20 * 60e3, { report: true }); DQ.makeAwayEvents(sum, 20 * 60e3); DQ.emit('welcome', sum, 20 * 60e3); return true; });
+    const wb = await p.evaluate(() => { const sum = DQ.simulate(20 * 60e3, 20 * 60e3, { report: true }); DQ.emit('welcome', sum, 20 * 60e3); return true; });
     await p.waitForTimeout(500);
     const wbCut = await p.evaluate(`(${cut})('.modal :is(h2,h3,b,span,small,p,.wb-status)')`);
     console.log('B welcome cut', JSON.stringify(wbCut));

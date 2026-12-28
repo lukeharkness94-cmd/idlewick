@@ -24,7 +24,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   pushed without the owner's word.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
-  museum, world events, the ships' fleet, the beasts' homes, the cottage, the barber, tailor and town houses with upgrades, town
+  museum, the ships' fleet, the beasts' homes, the cottage, the barber, tailor and town houses with upgrades, town
   improvements, and the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
 - The programme (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made (writing, names, screens) and the
   redraw of every picture by hand in code (docs/hand-art.md) are finished.
@@ -115,6 +115,27 @@ never in GitHub: move them with Settings → Saves & backups (Save to file, then
 work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 ## Recent sessions
+
+### 28 Dec 2026: pockets from behind, and tabs for the two benches
+
+js/hand_pockets_1.js holds the nine people from the side and js/thieving_scene.js moves the hero's feet (`DQ.creepAt`), while the rig only draws
+the hands. js/bench_tabs.js draws the tabs on the making skills (`ST.cat` with `top`, and `UI.forgeTab`); Your flask stays in Herbalism's first
+column. Laptop faults the owner sent are fixed and checked in `tests/clean-edges.cjs` and `tests/farm-pens.cjs`.
+
+### 28 Dec 2026: Gnarlroot's health bar, flax, and each stage's own wood
+
+A first win over a mini-boss or champion ends the fight at once, and nothing refreshed the stage after it, so the bar kept the health from
+before the last blow and the stage and the queue waited two minutes for a pop-up that never comes. js/combat_window.js empties the bar as the
+blow lands and js/engine.js lets the stage go after the fall (`tests/first-win-stage.cjs`). Wild flax pays more than the tree before it, and early
+building costs take hazel, birch, ash or palm where they asked for oak or regular logs (AGENTS.md section 5).
+
+### 28 Dec 2026: no more decisions
+
+World events and the 21 coming-back encounters are gone, with the town marker, the Decisions waiting list, the full-screen scene and
+building damage (js/world_events.js and js/muse_occasions.js deleted; js/world_ui.js keeps the Museum). A quest's choice of reward waits
+on its own card, and paid offers go straight to their town's shelf. What only the events gave turns up at work (js/stray_finds.js), and older
+saves are paid back (save revision 9). `DQ.playerIdle` (js/muse_idle.js) took over telling whether anyone is there. **Next:** two or three
+drawn concepts for rare events that change a town you can see; build none until the owner picks one.
 
 ### 27 Dec 2026: name the thing
 

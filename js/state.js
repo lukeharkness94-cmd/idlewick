@@ -7,7 +7,7 @@ const RECOVERY_KEY = SAVE_KEY + '-previous';
    system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
    anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 8; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec); 5: daily errands and a skill's own orders become three notes on the board (24 Dec); 6: two ways of working a skill, one lucky extra in place of grades, spot events and own spots (25 Dec); 7: ship fittings, crew and orders refunded, beasts in five homes (25 Dec); 8: one enchantment a weapon, whatever its handle, finish or metal (26 Dec) */
+DQ.SAVE_REV = 9; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec); 5: daily errands and a skill's own orders become three notes on the board (24 Dec); 6: two ways of working a skill, one lucky extra in place of grades, spot events and own spots (25 Dec); 7: ship fittings, crew and orders refunded, beasts in five homes (25 Dec); 8: one enchantment a weapon, whatever its handle, finish or metal (26 Dec); 9: world events and decisions gone, what they left paid back (28 Dec) */
 /* words a save keeps from the game (an order's giver, the bell, the journal) take the new names; nothing a player typed */
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
@@ -135,7 +135,9 @@ function candidateState(o) {
   if (result.pinnedProject !== null && !(typeof result.pinnedProject === 'string' && Object.prototype.hasOwnProperty.call(D.PROJECTS || {}, result.pinnedProject))) result.pinnedProject = null;
   /* partial deliveries to projects: unknown projects or items are dropped, quantities must be whole and non-negative */
   if (!result.projectGiven || typeof result.projectGiven !== 'object' || Array.isArray(result.projectGiven)) result.projectGiven = {};
-  for (const [id, before, after, oldCap, newCap] of [['market', 'crop_potato', 'flax', 15, 6], ['jetty', 'plank_oak', 'log_normal', 40, 16], ['jetty', 'log_oak', 'log_normal', 40, 16]]) {
+  for (const [id, before, after, oldCap, newCap] of [['market', 'crop_potato', 'flax', 15, 6], ['jetty', 'plank_oak', 'log_normal', 40, 16], ['jetty', 'log_oak', 'log_normal', 40, 16],
+    /* each stage's own wood (28 Dec 2026): what was handed over counts log for log */
+    ['forge', 'log_oak', 'log_hazel', 15, 15], ['library', 'log_oak', 'log_birch', 25, 25], ['watchtower', 'log_oak', 'log_birch', 40, 40], ['market', 'log_normal', 'log_birch', 12, 12], ['jetty', 'log_normal', 'log_palm', 16, 16]]) {
     const delivery = result.projectGiven[id];
     if (delivery && Number.isFinite(delivery[before]) && delivery[before] > 0) {
       delivery[after] = (Number.isFinite(delivery[after]) ? delivery[after] : 0) +
@@ -153,7 +155,7 @@ function candidateState(o) {
   if (result.workers.some(w => !record(w)) || result.farm.animals.some(a => !record(a) || !D.ANIMAL[a.id])) throw new Error('Invalid worker or animal');
   if (result.farm.plots.some(p => !record(p) || (p.crop && !D.CROP[p.crop]))) throw new Error('Invalid plot');
   if (result.log.some(l => !record(l) || typeof l.m !== 'string')) throw new Error('Invalid log');
-  for (const key of ['queue', 'buffs', 'abilities', 'inbox']) {
+  for (const key of ['queue', 'buffs', 'abilities']) {
     if (result[key] !== undefined && !Array.isArray(result[key])) throw new Error('Invalid save list');
   }
   DQ.validateGearInscriptions?.(result);
@@ -201,7 +203,7 @@ function candidateState(o) {
     }
   }
   DQ.reconcileMainQuests?.(result);
-  /* modules that keep records in shared lists (e.g. waiting world events in inbox) check their own rows */
+  /* modules that keep records in shared lists check their own rows */
   for (const check of DQ.saveChecks || []) check(result);
   if (!(o.rev >= 2)) DQ.renameOld(result);
   result.rev = DQ.SAVE_REV;

@@ -72,11 +72,11 @@ UI.B.notice = (e, page) => {
   e.hidden = !n; UI.set(e, e.closest('#skilldock,#dock') ? '' : n > 9 ? '9+' : n);
   e.setAttribute('aria-label', now ? n + ' waiting for you' : page === 'noticeboard' ? n + ' to take' : quests ? n + ' current quests' : n + ' available actions');
 };
-/* a dot only for something you can do now: a quest to hand in, a site to finish, a crop to pick, a decision waiting;
+/* a dot only for something you can do now: a quest to hand in, a site to finish, a crop to pick, a reward to choose;
    not new quests on offer or things the shop could sell you (owner, 27 Nov 2026) */
-DQ.nowCount = pages => pages.flatMap(p => DQ.actionTargets ? DQ.actionTargets(p) : []).filter(t => t.kind !== 'quest-new' && t.page !== 'shop').length + (pages.includes('activity') ? (S().inbox || []).length : 0);
+DQ.nowCount = pages => pages.flatMap(p => DQ.actionTargets ? DQ.actionTargets(p) : []).filter(t => t.kind !== 'quest-new' && t.page !== 'shop').length;
 /* what a menu's gold dot is about, a line for each page with something waiting: the menu's tooltip */
-const WAITS = { quests: n => `${n} quest${n > 1 ? 's' : ''} ready to hand in`, noticeboard: n => `${n} job${n > 1 ? 's' : ''} ready to hand in on the Notice board`, activity: n => `${n} decision${n > 1 ? 's' : ''} waiting`, projects: n => `${n} building${n > 1 ? 's' : ''} ready to finish` };
+const WAITS = { quests: n => { const pay = DQ.actionTargets('quests').filter(t => t.kind === 'quest-pay').length, hand = n - pay; return [hand ? `${hand} quest${hand > 1 ? 's' : ''} ready to hand in` : '', pay ? `${pay} quest reward${pay > 1 ? 's' : ''} to choose` : ''].filter(Boolean).join('. '); }, noticeboard: n => `${n} job${n > 1 ? 's' : ''} ready to hand in on the Notice board`, projects: n => `${n} building${n > 1 ? 's' : ''} ready to finish` };
 const waits = pages => pages.map(p => { const n = DQ.nowCount([p]); return n ? (WAITS[p] || (k => `${k} waiting in ${TAB[p]?.[0] || DQ.cap(p)}`))(n) : ''; }).filter(Boolean).join('. ');
 UI.B.hubdot = (e, h) => {
   let n = 0, live = false;
@@ -116,7 +116,7 @@ const subnav = () => {
 };
 UI.openMenuAction = target => {
   if(!target)return false;
-  if(target.page==='quests'){UI.questTab=target.kind==='quest-ready'?'active':'available';UI.tab.questSelected=target.id;}
+  if(target.page==='quests'){UI.questTab=target.kind==='quest-new'?'available':'active';UI.tab.questSelected=target.id;}
   if(target.page==='projects')UI.tab.projectChoice=target.id;
   if(target.page==='research')UI.tab.researchChoice=target.id;
   if(target.page==='shop'&&target.kind==='tool'){UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=target.family;UI.shopSelected.buy=target.id;}
@@ -313,9 +313,7 @@ UI.V.overview = () => {
   const welcome = '';
   /* other suggestions wait until the first quest is done, so the opening has one clear action */
   const opening = S().q.first_steps?.s !== 'done';
-  const decisions = (S().inbox || []).length;
   return `${welcome}${UI.homeSections.map(render => render()).join('')}
-    ${decisions ? `<button class="btn sm" data-do="go" data-a="activity">${decisions} decision${decisions === 1 ? '' : 's'} waiting. View activity</button>` : ''}
     ${UI.homeNotices()}
     ${opening ? '' : `<section data-reference="true" class="panel upnext"><h3>Explore other suggestions</h3>
       <div id="goalbox">${UI.homeGoals()}</div>
@@ -336,7 +334,7 @@ UI.V.skillsummary = () => {
     ${locked.length ? `<section class="skill-requirement-group"><h3>What locked skills need</h3><div class="skl">${skillSummaryRows(locked)}</div></section>` : ''}</div></section>`;
 };
 /* skipping the introduction lives in Settings → Gameplay → Story & learning (owner, 12 Dec 2026) */
-UI.V.activity = () => `${UI.inboxPanel() || `<section class="panel inbox-empty">${UI.emptyState('table', 'Nobody needs a decision from you.', 'World events you leave for later wait here.', 'row')}</section>`}<section class="panel"><div class="phead"><h2>Activity</h2><small class="mono" id="xph"></small></div><ul class="log" id="loglist"></ul><div id="chart" aria-label="XP an hour"></div></section>`;
+UI.V.activity = () => `<section class="panel"><div class="phead"><h2>Activity</h2><small class="mono" id="xph"></small></div><ul class="log" id="loglist"></ul><div id="chart" aria-label="XP an hour"></div></section>`;
 let gAcc = 0;
 /* Up next refreshes quietly: if the same goals are showing, only the numbers and bars are updated in place, so nothing flickers or re-animates */
 const syncGoal = (a, b) => {

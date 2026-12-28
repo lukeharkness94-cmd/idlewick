@@ -82,7 +82,7 @@ const assert = require('node:assert/strict');
       /* 7 art and the forge's panel */
       const A = DQ.pixelArt, u = ['iron_sword', 'iron_sword__oak', 'iron_sword__elder', 'iron_sword__mw', 'bow_oak__yew', 'iron_sword__mw2', 'iron_sword__mw3'].map(id => (DQ.ensureBuild(id), A.itemBigUrl(id))), s = ['iron_sword', 'iron_sword__oak', 'iron_sword__mw'].map(A.itemUrl);
       out.art = [u.every(Boolean), new Set(u).size, new Set(s).size, ['blade', 'grip', 'finish'].every(l => !!A.customLayerUrl('iron_sword__oak__mw', l))];
-      DQ.go('smithing'); await wait(200); const fc = document.querySelector('.forge-cat'); if (fc) fc.click(); await wait(250);
+      DQ.go('smithing'); await wait(200); const fc = document.querySelector('#pagebar [data-b="forge"]'); if (fc) fc.click(); await wait(250);
       const kinds = [...document.querySelectorAll('.forge-flow [data-do="forgekind"]')].map(x => x.dataset.a);
       out.panel = [!!fc, kinds.join(','), !!document.querySelector('.forge-stage .forge-anvil'), !!document.querySelector('.forge-piece .fp-sh-top') && !!document.querySelector('.forge-hit-top[data-do="forgepart"]'), !!document.querySelector('.forge-go'), !document.querySelector('.custom-weapon')];
       /* the plain recipe page has no grip picker any more */
@@ -94,7 +94,7 @@ const assert = require('node:assert/strict');
       /* 8 Crafting's workbench: the bows, crossbows, staves and wands, the bench, a bow made with an oak stock */
       DQ.S.unlocked.crafting = true; if (DQ.lvl('crafting') < 5) DQ.addXp('crafting', 2000);
       DQ.give('log_normal', 2); DQ.give('bar_bronze', 1); DQ.give('plank_oak', 2);
-      UI.DO.tab && UI.DO.tab('crafting'); DQ.go('crafting'); await wait(200); const wc = document.querySelector('.forge-cat'); if (wc) wc.click(); await wait(250);
+      UI.DO.tab && UI.DO.tab('crafting'); DQ.go('crafting'); await wait(200); const wc = document.querySelector('#pagebar [data-b="forge"]'); if (wc) wc.click(); await wait(250);
       const wk = [...document.querySelectorAll('.forge-flow [data-do="forgekind"]')].map(x => x.dataset.a);
       out.bench = [!!wc, wk.join(','), !!document.querySelector('.forge-at-crafting .forge-stage .forge-anvil'), UI.forge.open === false || UI.view === 'crafting'];
       const xp0 = JSON.stringify(DQ.S.xp.crafting), have0 = DQ.have('bow_normal__oak'), pl0 = DQ.have('plank_oak');

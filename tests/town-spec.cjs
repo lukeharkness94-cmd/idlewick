@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { compilePage, loadPage } = require('./page-harness.cjs'), { heroes } = require('./heroes-harness.cjs');
 const { ctx, loadErrors } = loadPage(compilePage()); assert.deepEqual(loadErrors, []);
 const Q = ctx.DQ, D = Q.data, copy = o => JSON.parse(JSON.stringify(o)), DAY = 86400000, near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m || ''} ${a} is not ${b}`);
-const late = copy(heroes(Q).find(h => h.name === 'late, books and joinery').save); late.worldKept = { stalls: {}, festivals: {}, fort: {} }; late.townImp = {}; late.damaged = {}; late.townSpec = {};
+const late = copy(heroes(Q).find(h => h.name === 'late, books and joinery').save); late.townImp = {}; late.townSpec = {};
 const open = s => { Q.S = copy(s); for (const f of Q.saveChecks) f(Q.S); Q.act = null; Q.save = () => true; return Q.S; };
 const on = d => { const t = new Date(2026, 11, 20 + d, 12).getTime(); assert.equal(new Date(t).getDay(), d); Q.specNow = t; return t; }; /* 20 December 2026 is a Sunday */
 let S = open(late); on(1);
@@ -26,15 +26,14 @@ S.town = 'mossbarrow'; assert.equal(Q.sellPrice(item), s0, 'and nowhere else'); 
 /* craft: orders pay more coins and the towns add up */
 S = open(late); on(1); const o = { coins: 1000 }; assert.equal(Q.orderCoins(o), 1000); Q.townSpecSet('saltmere', 'craft'); assert.equal(Q.orderCoins(o), 1050); Q.townSpecSet('hollow', 'craft'); S.townImp = { hollow: D.TOWN_IMPROVE.kinds.slice() }; assert.equal(Q.orderCoins(o), 1150);
 
-/* festival: its own day, everywhere, the better of two on the same day, and never on top of a funded one in its town */
+/* festival: its own day, everywhere, the better of two on the same day */
 S = open(late); S.town = 'ironpeak'; const wd = D.TOWN_SPEC.days.saltmere; on(wd); Q.townSpecSet('saltmere', 'festival'); near(Q.extraXp('mining') - base, .05); on((wd + 1) % 7); near(Q.extraXp('mining'), base, 'an ordinary day');
 S.townImp = { saltmere: D.TOWN_IMPROVE.kinds.slice() }; on(wd); near(Q.extraXp('mining') - base, .1, 'all five improvements');
-S.worldKept.festivals.willowbrook = wd; Q.townSpecSet('willowbrook', 'festival'); assert.equal(Q.townSpecDay('willowbrook'), wd, 'a funded festival keeps its day'); near(Q.extraXp('mining') - base, .1, 'two on a day don’t add up'); assert.equal(Q.specFestival().town, 'saltmere');
-{ const today0 = Q.festivalToday; Q.festivalToday = t => t === 'willowbrook'; S.town = 'willowbrook'; const with0 = Q.extraXp('mining'); S.townSpec = {}; near(with0, Q.extraXp('mining'), 'a funded festival’s own 10% isn’t added to'); Q.festivalToday = today0; }
+{ const d0 = D.TOWN_SPEC.days.willowbrook; D.TOWN_SPEC.days.willowbrook = wd; Q.townSpecSet('willowbrook', 'festival'); near(Q.extraXp('mining') - base, .1, 'two on a day don’t add up'); assert.equal(Q.specFestival().town, 'saltmere'); D.TOWN_SPEC.days.willowbrook = d0; }
 
-/* the old bonus for standing in the town is gone, and nothing works while a building there is damaged */
+/* the old bonus for standing in the town is gone */
 S = open(late); on(1); S.townImp = { willowbrook: D.TOWN_IMPROVE.kinds.slice() }; S.town = 'willowbrook'; near(Q.extraXp('mining'), base);
-Q.townSpecSet('willowbrook', 'craft'); assert.equal(Q.orderCoins(o), 1100); S.damaged = { [Object.entries(D.PROJECTS).find(([, p]) => p.town === 'willowbrook' && !p.relic)[0]]: true }; assert.equal(Q.orderCoins(o), 1000);
+Q.townSpecSet('willowbrook', 'craft'); assert.equal(Q.orderCoins(o), 1100);
 
 /* every town has a day, the seven days are all covered, and the words name the day and the number */
 assert.equal(Object.keys(D.TOWN_SPEC.days).length, D.TOWNS.length); assert.equal(new Set(Object.values(D.TOWN_SPEC.days)).size, 7);

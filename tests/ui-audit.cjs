@@ -29,18 +29,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  /* Exercise both explicit Settings choices, independently of the browser automation default. */
  const earn=reveals=>p.evaluate(on=>{DQ.closeModal();DQ.S=DQ.newState('Unlock');DQ.S.settings.muted=true;DQ.S.settings.notify=true;DQ.S.settings.unlockRevealsChosen=true;DQ.S.settings.unlockReveals=on;DQ.S.stats.chop=20;/* 28 Nov 2026: Hunting is learned with three grain mash (a lure), not wooden traps */DQ.S.inv.grain_mash=3;for(const k of ['attack','strength','defence','hitpoints'])DQ.S.xp[k]=DQ.data.XPF[10];DQ.noteLog.length=0;DQ.checkActionUnlocks();return DQ.noteLog.filter(e=>/^unlock:/.test(e.o.key||'')).map(e=>e.o.key);},reveals);
  const quietUnlocks=await earn(false);assert.ok(quietUnlocks.length>0,'the earned unlock is recorded in the bell');assert.equal(await p.locator('.modal, #notes .skill-arrival').count(),0,'turning off reveals keeps unlocks in the bell');
- // Earn the skill away from its own page (owner, 18 Dec 2026: a system unlock waits for its page): the page stays
- // usable, the skill's rail row takes the dot, and the full moment plays when the player next opens Hunting.
- await p.evaluate(()=>DQ.go('overview'));
- await earn(true);await p.waitForTimeout(600);
- assert.ok((await p.evaluate(()=>DQ.waitingUnlocks())).includes('unlock:hunting'),'an off-page skill unlock waits for its page');
- assert.equal(await p.locator('.modal').count(),0,'an off-page unlock leaves the current page usable');
- /* a new hunter opens on the Beginner tier (the progressed pass above left a higher one picked; 21 Dec 2026: arrows never point at a locked tier) */
- await p.evaluate(()=>{DQ.ui.huntTier=undefined;delete DQ.ui.taskChoice.hunting;DQ.go('hunting');});
+ // A new skill's moment plays at once, wherever you are (owner, 27 Dec 2026: "this should pop up straight away"; it
+ // used to wait for the skill's own page).
+ await p.evaluate(()=>{DQ.ui.huntTier=undefined;delete DQ.ui.taskChoice.hunting;DQ.go('overview');});
+ await earn(true);
  await p.locator('.modal.unlock-moment').waitFor({timeout:5000});
  assert.match(await p.locator('.modal.unlock-moment').innerText(),/New skill[\s\S]*Hunting/);
  await p.locator('.modal.unlock-moment').getByText('Later').click();
+ /* this hero learns Athleticism in the same breath, and each new skill has its own moment, one after the other */
+ await p.locator('.modal.unlock-moment',{hasText:'Athleticism'}).waitFor({timeout:8000});await p.locator('.modal.unlock-moment').getByText('Later').click();
  await p.waitForFunction(()=>!document.querySelector('.modal'),null,{timeout:5000});
+ await p.evaluate(()=>DQ.go('hunting'));
  /* the first visit points at the page's controls with arrows once the moment has gone (owner, 19 Dec 2026) */
  await p.locator('.fv-tips .fv-tip').first().waitFor({timeout:5000});
  assert.match(await p.locator('.fv-tips').innerText(),/Pick an animal/);

@@ -45,7 +45,11 @@ const hallOdds = id => { const m = D.MON[id], want = Q.hallDrop ? Q.hallDrop(id)
   if (Q.hallGiven(id)) return `<p class="mu-odds-line">Given: ${esc(D.ITEMS[want.id].name)}</p>`;
   const n = Q.have(want.id), it = D.ITEMS[want.id], verb = m.hl ? 'catch' : 'defeat';
   return `<div class="mu-odds"><span class="k">The hall would like</span>${row(n ? 'got' : '', itemArt(want.id, true), esc(it.name), `${n ? `${fmt(n)} held` : `None held`}`, `<b>${oneIn(want.p)} per ${verb}</b>`)}${n ? `<div class="btnrow"><button class="btn primary" data-do="museumgive" data-a="${esc(id)}">Give ${esc(it.name.toLowerCase())}</button></div>` : ''}</div>`; };
+/* a curio: the work it turns up in, its odds and the count that makes it certain (js/stray_finds.js) */
+const strayOdds = id => { const r = Q.strayInfo && Q.strayInfo(id); if (!r || r.found) return ''; if (!r.chance) return '';
+  return `<div class="mu-odds"><span class="k">Where this turns up</span>${row('', '', esc(r.where), '', `<b>${oneIn(r.chance)} per ${esc(r.per)}, certain by ${fmt(r.pity)}</b><small class="mu-tries">${fmt(r.tries)} of ${fmt(r.pity)} so far</small>${meter(r.tries, 1 / r.pity)}`)}</div>`; };
 UI.museumOdds = (e, w) => { try {
+  if (w.id === 'curios') return strayOdds(e.key.slice(2));
   if (w.id === 'beasts' && e.pet && !e.evolved) return beastOdds(e.pet);
   if (w.id === 'trophies' && e.mon) return trophyOdds(e.mon);
   if (w.id === 'rarefinds' && e.item) return luckyOdds(e.item);

@@ -121,7 +121,7 @@
       const town = D.TOWNS[Math.min(D.TOWNS.length-1, Math.floor(v.lvl/12))];
       const seen = Q.S.beast.shoreSight ||= {};
       const animal = D.HUNT_GROUND.map(id=>D.MON[id]).find(m=>m.town===town.id && !seen[m.id] && Q.research(m).rank===0);
-      const recipe = D.SECRET_RECIPES.find(r=>r.skill==='cooking' && r.event && r.lvl<=Q.lvl('cooking') && !Q.recipeKnown(r.id));
+      const recipe = D.SECRET_RECIPES.find(r=>r.ashore && r.lvl<=Q.lvl('cooking') && !Q.recipeKnown(r.id));
       const notes = Q.S.shoreNotes ||= {};
       const choices = [];
       if (animal) choices.push(()=>{ seen[animal.id]=true; Q.journal('discovery', 'Spotted '+animal.name+' ashore at '+v.name+'. Its sighting is in the field guide.', 'paw'); });
