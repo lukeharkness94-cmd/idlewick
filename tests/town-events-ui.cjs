@@ -1,0 +1,20 @@
+/* The towns' great events on the page (js/town_event_ui.js, owner, 28 Dec 2026): the night plays over the whole picture and a click
+   ends it, each town's card opens from its scene, the giant is fed from his, and the ship is a row on Exploration. */
+const assert = require('assert'), { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); try {
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { localStorage['idlewick.event'] = '1'; });
+  await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html'); await p.locator('#t-new').click(); await p.locator('#cr-go').click(); await p.waitForFunction(() => window.DQ && DQ.started);
+  await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S; Q.paused = true; S.tut.hidden = true; S.settings.notify = false; S.bankSlots = 999; for (const t of D.TOWNS) S.towns[t.id] = { visited: true, unlocked: true, boss: true }; for (const k of D.SKILLS) { S.unlocked[k.id] = true; S.xp[k.id] = D.XPF[40]; } for (const k in D.PROJECTS) S.projects[k] = true;
+    Q.give('bread', 20); Q.give('raw_trout', 1); S.events = { on: { willowbrook: 0, mossbarrow: 0, saltmere: 0 }, seen: { willowbrook: true, mossbarrow: true }, p: 0, sign: 0, ship: 25, meals: 0 }; S.town = 'saltmere'; for (let i = 0; i < 9; i++) Q.closeModal(); Q.go('projects'); });
+  /* the night: as big as the picture under it, over once clicked, and only ever once */
+  const show = p.locator('.event-show'); await show.waitFor({ timeout: 3000 }); const box = await p.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height].map(Math.round); }; return [r('.event-show>i'), r('.village-scene>img.scene')]; }); assert(Math.abs(box[0][0] - box[1][0]) <= 1 && Math.abs(box[0][1] - box[1][1]) <= 1, 'the night fills the picture: ' + box);
+  await show.click(); assert.equal(await show.count(), 0, 'a click ends it'); await p.evaluate(() => { DQ.go('overview'); DQ.go('projects'); }); await p.waitForTimeout(300); assert.equal(await show.count(), 0, 'and it isn’t played twice');
+  assert.equal(await p.locator('.town-event-card h2').textContent(), 'The Good Intentions'); await p.locator('[data-do="eventship"]').click(); await p.waitForTimeout(400);
+  assert.match(await p.locator('#view').textContent(), /Found on board[\s\S]*Ship’s wheel/); assert.match(await p.locator('.ch-long').textContent(), /captain’s cabin[\s\S]*25 more searches/i); await p.locator('.act-main, [data-do="act"]').filter({ hasText: 'Search the ship' }).first().click(); assert.equal(await p.evaluate(() => DQ.act && DQ.act.id), 'search_ship', 'the button starts the search');
+  /* the giant, from the scene to his thanks */
+  await p.evaluate(() => { DQ.stopAct(true); DQ.S.town = 'mossbarrow'; DQ.ui.tab.townImp = null; DQ.go('projects'); }); await p.waitForTimeout(300); await p.locator('.event-spot').focus(); await p.keyboard.press('Enter'); assert.equal(await p.locator('.town-event-card h2').textContent(), 'The giant'); assert.equal(await p.locator('[data-do="giantfeed"]').isDisabled(), true);
+  await p.evaluate(() => { const a = DQ.giantAsk(); DQ.give(a.id, a.n); DQ.ui.render(false); }); await p.locator('[data-do="giantfeed"]').click(); assert.match(await p.locator('.town-event-card').textContent(), /He gave you \d+ .* and his button for your shelf[\s\S]*hungry again in 3 h/);
+  /* the river, and the way to its eel */
+  await p.evaluate(() => { DQ.S.town = 'willowbrook'; DQ.go('overview'); DQ.ui.openTownEvent('willowbrook'); }); await p.locator('[data-do="eventfish"]').click(); await p.waitForTimeout(300); assert.match(await p.locator('#view').textContent(), /Withy eel/);
+  assert.deepEqual(errs, []); console.log('town events on the page: ok');
+} finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

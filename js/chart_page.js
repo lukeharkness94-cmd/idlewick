@@ -18,7 +18,7 @@ const list = L => L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} and 
 const HM = () => A && A.HANDMADE, cans = {}, urls = {};
 const can = key => { if (cans[key]) return cans[key]; const m = HM(), f = m && m.MARK && m.MARK[key], g = key.startsWith('town:') ? m && m.MAP && m.MAP.town(key.slice(5)) : f && f(); return g && UI.mapPicture ? (cans[key] = UI.mapPicture(g)) : null; };
 const url = key => urls[key] || (can(key) ? (urls[key] = can(key).toDataURL()) : '');
-const img = (key, k, cls = '') => { const c = can(key); return c ? `<img class="px ${cls}" src="${url(key)}" width="${c.width * k}" height="${c.height * k}" alt="" draggable="false">` : ''; };
+const img = Q.markImg = (key, k, cls = '') => { const c = can(key); return c ? `<img class="px ${cls}" src="${url(key)}" width="${c.width * k}" height="${c.height * k}" alt="" draggable="false">` : ''; };
 /* a place's picture on the map; `big` is the ruin's own portrait */
 const markOf = (town, kind, big) => { if (kind !== 'ruin') return `${town}:${kind}`; const use = Q.ruinUse(town); return big ? `${town}:${use || 'ruin'}` : `${town}:spot${use ? ':' + use : ''}`; };
 
@@ -26,6 +26,7 @@ const markOf = (town, kind, big) => { if (kind !== 'ruin') return `${town}:${kin
 UI.mapMarks = () => { if (!S()) return []; const out = [];
   for (const t of D.TOWNS) for (const k of C.kinds) if (C.towns[t.id] && Q.placeHas(t.id, k)) { const p = C.towns[t.id][k], use = k === 'ruin' && Q.ruinUse(t.id); out.push({ key: markOf(t.id, k), town: t.id, kind: k, x: p.at[0], y: p.at[1], name: p.name, say: use ? `${C.uses[use].name}. ${Q.ruinSays(t.id, use)}` : p.line }); }
   for (const w of C.long) if (Q.longFound(w.id)) out.push({ key: w.id, walk: w.id, x: w.mark.at[0], y: w.mark.at[1], name: w.mark.name, say: w.mark.line });
+  if (Q.shipOpen && Q.shipOpen()) out.push({ key: 'ship:card', walk: 'ship', x: 196, y: 108, name: 'The Good Intentions', say: D.TOWN_EVENTS.town.saltmere.line });
   return out.filter(m => can(m.key)).map(m => ({ ...m, w: can(m.key).width, h: can(m.key).height, url: url(m.key) })).sort((a, b) => a.y - b.y); };
 
 /* ---------- a long walk's line on the map: red dashes, two pixels wide, drawn pixel by pixel like the rest of it ---------- */
@@ -98,14 +99,14 @@ const follow = () => { const w = Q.act && C.walk[Q.act.id]; if (!w || !pin || !p
 const rowId = t => (Q.surveyKnown(t) ? 'observe_' : 'survey_') + t;
 /* a route may name a town's survey or its walks: either way it's that town's row */
 const rowOf = id => { const r = D.RECIPES[id]; return r && r.skill === SK ? r.long ? id : r.walk || r.town ? rowId(r.walk || r.town) : id : id; };
-const rows = () => [...D.TOWNS.filter(t => D.RECIPES['survey_' + t.id]).map(t => rowId(t.id)), ...C.long.map(w => w.id)];
+const rows = () => [...D.TOWNS.filter(t => D.RECIPES['survey_' + t.id]).map(t => rowId(t.id)), ...(Q.shipOpen && Q.shipOpen() ? ['search_ship'] : []), ...C.long.map(w => w.id)];
 const missing = r => Object.entries(Q.recipeIn(r)).filter(([id, n]) => Q.have(id) < n).map(([id, n]) => count(n - Q.have(id), id));
 const brings = t => { const b = Q.walkBrings(t); return count(b.n, b.id); };
-const choiceOf = id => { const r = D.RECIPES[id], t = r.walk || (r.long ? null : r.town), find = Q.recipeDiscovery(r), gate = Q.recipeGate(r) || '', level = !Q.recipeLvlOk(r), locked = level || !!gate, miss = locked ? [] : missing(r);
+const choiceOf = id => { const r = D.RECIPES[id], t = r.ship ? 'saltmere' : r.walk || (r.long ? null : r.town), find = Q.recipeDiscovery(r), gate = Q.recipeGate(r) || '', level = !Q.recipeLvlOk(r), locked = level || !!gate, miss = locked ? [] : missing(r);
   const short = level ? `Level ${r.lvl}` : gate ? gate.replace(/ first$/, '') : undefined, n = t && r.walk ? Q.placesFound(t) : 0;
   /* a town the hero hasn't reached is ??? here as it is on the map; the row says how to get there */
-  return { id, name: r.long ? r.name : Q.townUnlocked(t) ? D.TOWN[t].name : '???', act: r.long ? `Walk ${low(r.name)}` : r.walk ? `Walk round ${townName(t)}` : Q.townUnlocked(t) ? `Chart ${townName(t)}` : 'Chart this town', artKind: 'item', artId: 'chart_' + (t || C.walk[r.long].towns[1]), land: [t || C.walk[r.long].towns[1]].find(x => Q.townUnlocked(x)), revealed: true, locked, blocked: locked || !!find || miss.length > 0, missing: miss.length > 0, short,
-    reason: level ? `Needs Exploration ${r.lvl}` : gate || (find ? find.reason : miss.length ? `Missing ${miss.join(', ')}` : ''), caption: r.long ? Q.longFound(id) ? 'Landmark found' : 'Long walk' : r.walk ? n === 3 ? 'All three found' : n ? `${n} of 3 found` : 'Nothing found yet' : 'No chart yet',
+  return { id, name: r.long || r.ship ? r.name : Q.townUnlocked(t) ? D.TOWN[t].name : '???', act: r.ship ? 'Search the ship' : r.long ? `Walk ${low(r.name)}` : r.walk ? `Walk round ${townName(t)}` : Q.townUnlocked(t) ? `Chart ${townName(t)}` : 'Chart this town', artKind: 'item', artId: 'chart_' + (t || C.walk[r.long].towns[1]), land: [t || C.walk[r.long].towns[1]].find(x => Q.townUnlocked(x)), revealed: true, locked, blocked: locked || !!find || miss.length > 0, missing: miss.length > 0, short,
+    reason: level ? `Needs Exploration ${r.lvl}` : gate || (find ? find.reason : miss.length ? `Missing ${miss.join(', ')}` : ''), caption: r.ship ? Q.shipAt().done ? 'All five decks searched' : Q.shipAt().deck.name : r.long ? Q.longFound(id) ? 'Landmark found' : 'Long walk' : r.walk ? n === 3 ? 'All three found' : n ? `${n} of 3 found` : 'Nothing found yet' : 'No chart yet',
     stateText: '', info: '' }; };
 
 /* ---------- what are you looking for? ---------- */
@@ -140,29 +141,30 @@ const secs = ms => `${(ms / 1000).toFixed(1).replace(/\.0$/, '')} s`;
 const page = () => { const ids = rows(), choices = ids.map(choiceOf), act = Q.act && Q.act.kind === 'recipe' && D.RECIPES[Q.act.id] && D.RECIPES[Q.act.id].skill === SK ? rowOf(Q.act.id) : null, open = choices.filter(c => !c.locked);
   let pick = rowOf(UI.taskChoice[SK]); if (!ids.includes(pick)) pick = act || rowOf((S().lastPick || {})[SK]); if (!ids.includes(pick)) pick = (open.length ? open : choices).reduce((a, c) => !a || (open.length ? D.RECIPES[c.id].lvl >= D.RECIPES[a.id].lvl : D.RECIPES[c.id].lvl < D.RECIPES[a.id].lvl) ? c : a, null).id;
   UI.taskChoice[SK] = pick; UI.taskToolbar[SK] = '';
-  const tpl = document.createElement('template'); tpl.innerHTML = UI.taskPanel(SK, D.SK[SK].name, 'recipe', choices, 'Walk'); const root = tpl.content, id = UI.taskChoice[SK], r = D.RECIPES[id], t = r.walk || (r.long ? null : r.town), w = r.long && C.walk[r.long], $ = s => root.querySelector(s);
+  const tpl = document.createElement('template'); tpl.innerHTML = UI.taskPanel(SK, D.SK[SK].name, 'recipe', choices, 'Walk'); const root = tpl.content, id = UI.taskChoice[SK], r = D.RECIPES[id], t = r.ship ? 'saltmere' : r.walk || (r.long ? null : r.town), w = r.long && C.walk[r.long], ship = !!r.ship, $ = s => root.querySelector(s);
   $('.activity-workspace').classList.add('lr-walk', w ? 'walk-far' : 'walk-near'); const grid = $('.illustrated-choices'), h = $('.activity-choices h2'); if (grid) grid.classList.add('walk-list'); if (h) h.textContent = 'Where to go';
-  for (const c of root.querySelectorAll('.illustrated-card[data-task-id]')) { const x = D.RECIPES[c.dataset.taskId], a = c.querySelector('.choice-art'), shut = !x.long && !Q.townUnlocked(x.walk || x.town); if (a) a.innerHTML = `<span class="${shut ? 'blackout' : ''}">${img(x.long ? x.long + ':card' : 'town:' + (x.walk || x.town), 2)}</span>`; }
+  for (const c of root.querySelectorAll('.illustrated-card[data-task-id]')) { const x = D.RECIPES[c.dataset.taskId], a = c.querySelector('.choice-art'), shut = !x.long && !x.ship && !Q.townUnlocked(x.walk || x.town); if (a) a.innerHTML = `<span class="${shut ? 'blackout' : ''}">${img(x.ship ? 'ship:card' : x.long ? x.long + ':card' : 'town:' + (x.walk || x.town), 2)}</span>`; }
   const stage = $('.activity-stage'), scene = $('.activity-scene'), controls = $('.activity-controls'), head = controls && controls.querySelector('.phead'), acts = controls && controls.querySelector('.activity-actions'), sum = $('.task-summary'); if (!stage || !scene || !acts) return tpl.innerHTML;
   const c = choices.find(x => x.id === id), lock = c.locked, put = (el, where, html) => html && el.insertAdjacentHTML(where, html);
-  put(scene, 'afterend', w ? longMap(w) : townMap(t));
+  put(scene, 'afterend', ship ? UI.shipMap() : w ? longMap(w) : townMap(t));
   const xp = r.xp * Q.xpMult(SK), facts = `gives ${xp >= 100 ? Q.fmt(Math.round(xp)) : String(+xp.toFixed(1))} XP and takes ${secs(Q.durFor('recipe', id))}`;
-  const say = w ? `${w.line} This walk ${facts}.` : r.walk ? `A walk ${Q.walkChoices(t).length > 1 ? '' : `brings back ${brings(t)} and a feather, `}${facts}.` : `Make this chart once and you can go for walks here. The chart ${facts}.`;
+  const say = ship ? `A search brings back ${Object.entries(Q.recipeOut(r)).map(([i, n]) => count(n, i)).join(' and ')}, ${facts}.` : w ? `${w.line} This walk ${facts}.` : r.walk ? `A walk ${Q.walkChoices(t).length > 1 ? '' : `brings back ${brings(t)} and a feather, `}${facts}.` : `Make this chart once and you can go for walks here. The chart ${facts}.`;
   put(head, 'beforeend', `<p class="activity-metrics ch-facts">${esc(say)}</p>`);
   const prep = $('.activity-preparation'); if (prep && !lock) head.insertAdjacentElement('afterend', prep); else if (prep) prep.remove();
   if (r.walk && !lock) put(acts, 'beforebegin', `${Q.placeLook(t) ? '<h3 class="ch-k">What are you looking for?</h3>' : ''}<div class="ch-looks" role="group" aria-label="What are you looking for?">${C.kinds.map(k => lookCard(t, k)).join('')}</div>${bringRow(t)}`);
+  if (ship && !lock) put(acts, 'beforebegin', `<div class="ch-looks one">${UI.shipCard()}</div>`);
   if (w) put(acts, 'beforebegin', `<div class="ch-looks one">${longCard(w)}</div>`);
   const need = Object.entries(Q.recipeIn(r)).map(([i, n]) => UI.needTile(i, n, { live: true })).join('');
   const row = document.createElement('div'); row.className = 'ch-do'; acts.before(row); row.innerHTML = need ? `<div class="recipe-ingredients">${need}</div>` : `<span class="ch-lunch">${ico('shop')} The stall does lunch</span>`; row.append(acts);
   const bar = controls.querySelector('.activity-progress'); if (bar) row.before(bar);
   if (sum && !sum.textContent.trim()) sum.remove();
-  put(stage, 'beforeend', `<aside class="ch-side">${w ? longSide(w) : Q.placeHas(t, 'ruin') ? ruinCard(t) : foundCard(t)}</aside>`);
+  put(stage, 'beforeend', `<aside class="ch-side">${ship ? UI.shipSide() : w ? longSide(w) : Q.placeHas(t, 'ruin') ? ruinCard(t) : foundCard(t)}</aside>`);
   return tpl.innerHTML + `<section data-reference="true" class="panel reference-panel" id="${SK}-progress"><h3>Skill progress</h3>${UI.skillHero(SK)}</section>`; };
 const recipes0 = UI.V.recipes; UI.V.recipes = sk => sk === SK ? page() : recipes0(sk);
 /* routes name a recipe; the row it's on may have moved on from the survey to the walks */
 const focus0 = UI.focusTask; UI.focusTask = (p, id, ...rest) => { if (p === SK && D.RECIPES[id]) { UI.tab['cross:' + SK] = 'surveys'; id = rowOf(id); } return focus0(p, id, ...rest); };
 /* a town or a long walk, from a note or the world map */
-UI.openChart = key => { const id = C.walk[key] ? key : D.RECIPES['survey_' + key] ? rowId(key) : null; UI.tab['cross:' + SK] = 'surveys'; if (id) UI.taskChoice[SK] = id; if (UI.view === SK) UI.render(false); else Q.go(SK); };
+UI.openChart = key => { const id = key === 'ship' && Q.shipOpen && Q.shipOpen() ? 'search_ship' : C.walk[key] ? key : D.RECIPES['survey_' + key] ? rowId(key) : null; UI.tab['cross:' + SK] = 'surveys'; if (id) UI.taskChoice[SK] = id; if (UI.view === SK) UI.render(false); else Q.go(SK); };
 
 if (UI.DO) Object.assign(UI.DO, {
   walklook: (t, k) => { if (Q.setLook(t, k)) { Q.sfx && Q.sfx('quill'); UI.render(false); } },

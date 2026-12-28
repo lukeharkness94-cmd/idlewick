@@ -316,7 +316,7 @@ const lampsBetween = (K, P0, sites) => { const { META } = K, busy = [];
         for (const near of street ? [0, 5] : [0]) for (const dx of [0, -8, 8, -16, 16, -24, 24]) { const b2 = [lx - 4 + dx, ly - 19, 10, 20]; if (done || lx + dx < 12 || lx + dx > K.W - 14) continue;
           if (!full.some(c => hit(b2, c)) && !walls.some(([a, b, c, d]) => hit(b2, [a, b, c, d - near])) && ![...(P0.lamps || []), ...out].some(([ax, ay]) => Math.abs(ax - (lx + dx)) < 26 && Math.abs(ay - ly) < 20)) { out.push([lx + dx, ly]); full.push(b2); done = true; } } } }
     return out; }; const off = look(false); return off.length ? off : look(true); };
-const stand = (K, P0, imp, sites) => { const put = (D.TOWN_IMPROVE && D.TOWN_IMPROVE.at[K.town]) || {}, { town } = K;
+const stand = (K, P0, imp, sites) => { const put = { ...((D.TOWN_IMPROVE && D.TOWN_IMPROVE.at[K.town]) || {}), ...K.moved }, { town } = K;
   K.streets = streets(K, P0);
   if (imp.includes('lamps')) for (const [i, [lx, ly]] of lampsBetween(K, P0, sites).entries()) { K.put(ly, () => { K.shadow(lx + 2, ly, 5, 1.2, .3); set(K, lampPic(town, i % 2), lx - 7, ly - 23); }); K.META.lamps.push([lx + 1, ly - 15, K.T.lamp]); }
   if (imp.includes('well') && put.well) { const [cx, base] = put.well, W = WELLS[town] || WELLS.willowbrook; K.put(base, () => { K.shadow(cx + 1, base + .5, 17, 2.6, .32); set(K, pic('well' + (WELLS[town] ? town : 'willowbrook'), 40, 44, W.draw, W.over), cx - 20, base - 40); }); K.META.water.push(K.T.fen ? [cx - 5, base - 10, 10, 2] : [cx - 11, base - 9, 22, 4]); }

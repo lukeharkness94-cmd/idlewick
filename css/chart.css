@@ -21,6 +21,8 @@
 :root:root:root:root #view .lr-walk .rw-uses{display:none!important}
 /* the town's piece of the map */
 :root:root #view .ch-map{position:relative;overflow:hidden;border-radius:8px;background:#5c4033;isolation:isolate}
+/* the ship at Saltmere has her own picture there, cut from the town's (js/town_event_ui.js) */
+:root:root #view .ch-map.ev-ship{background-color:#2c5a7e;background-repeat:no-repeat;background-size:1280px 720px;background-position:calc(50% + 304px) 100%;image-rendering:pixelated}
 :root:root #view .ch-map .ch-sheet{position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:8px;background-size:100% 100%;image-rendering:pixelated}
 :root:root #view .ch-map .ch-name{position:absolute;translate:-50% -50%;white-space:nowrap;color:#f6edd2;font:var(--fw-strong) var(--fs-label)/20px var(--f-body);text-shadow:var(--glyph-ring);pointer-events:none}
 :root:root #view .ch-map .ch-name.town{color:#fff}

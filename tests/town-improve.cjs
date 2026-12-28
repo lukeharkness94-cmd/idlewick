@@ -23,19 +23,19 @@ const assert = require('node:assert/strict');
       out.closed = DQ.townImpWhy('willowbrook', 'paving');
       for (const [k, pj] of Object.entries(D.PROJECTS)) if (pj.town === 'willowbrook') S.projects[k] = true;
       S.coins = 0; out.short = DQ.townImpWhy('willowbrook', 'paving');
-      S.coins = 100000; DQ.give('log_normal', 200); DQ.give('bar_bronze', 60);
+      S.coins = 100000; DQ.give('log_birch', 200); DQ.give('bar_bronze', 60);
       S.town = 'willowbrook'; if (DQ.fxDirty) DQ.fxDirty(); const xp0 = DQ.extraXp('mining'), cost = DQ.townImpCost('willowbrook', 'paving');
       /* a failed save spends nothing; a forecast spends nothing */
       const save0 = DQ.save; DQ.save = () => false; out.failBuild = DQ.townImpBuild('willowbrook', 'paving'); DQ.save = save0;
-      out.afterFail = [DQ.S.coins, DQ.have('log_normal'), DQ.have('bar_bronze'), DQ.townImps('willowbrook').length];
+      out.afterFail = [DQ.S.coins, DQ.have('log_birch'), DQ.have('bar_bronze'), DQ.townImps('willowbrook').length];
       DQ.forecasting = true; out.inForecast = DQ.townImpBuild('willowbrook', 'paving'); DQ.forecasting = false;
       const url0 = DQ.sceneUrl('willowbrook');
       out.built = DQ.townImpBuild('willowbrook', 'paving'); const S2 = DQ.S;
-      out.spent = [100000 - S2.coins, 200 - DQ.have('log_normal'), 60 - DQ.have('bar_bronze')]; out.cost = [cost.coins, cost.log_normal, cost.bar_bronze];
+      out.spent = [100000 - S2.coins, 200 - DQ.have('log_birch'), 60 - DQ.have('bar_bronze')]; out.cost = [cost.coins, cost.log_birch, cost.bar_bronze];
       out.again = DQ.townImpBuild('willowbrook', 'paving'); out.sceneChanged = DQ.sceneUrl('willowbrook') !== url0;
       /* nothing for standing there any more; with a speciality, 1% each */
       S2.townSpec = {}; out.xpHere = +(DQ.extraXp('mining') - xp0).toFixed(4); out.rate1 = DQ.townSpecRate('willowbrook', 'craft');
-      S2.coins += 200000; DQ.give('log_normal', 200); DQ.give('bar_bronze', 60); for (const k of ['lamps', 'well', 'flowers', 'hall']) DQ.townImpBuild('willowbrook', k);
+      S2.coins += 200000; DQ.give('log_birch', 200); DQ.give('bar_bronze', 60); for (const k of ['lamps', 'well', 'flowers', 'hall']) DQ.townImpBuild('willowbrook', k);
       out.all = DQ.townImps('willowbrook').join(','); out.rateAll = DQ.townSpecRate('willowbrook', 'craft');
       /* the fountain and the roof touch no site, the house plot, the landmark or the bell, and stay in the picture */
       const hit = (a, c) => a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3]; out.clash = [];

@@ -8311,3 +8311,12 @@ html.short:root .house-use .ic{margin-top:0}
 #view .combat-food .eat-step .eat-pick .lw-dd-btn{width:auto!important;min-width:0!important;height:auto;padding:4px 10px!important;white-space:nowrap;font-size:var(--fs-meta)!important}
 #view .combat-food .eat-step>.eat-pick~span{margin-right:0!important}
 .combat-food .eat-pick.out .lw-dd-btn b,.combat-food .eat-pick.out .lw-dd-btn .lw-dd-k{color:var(--warn)}
+
+/* a town's great event (js/town_event_ui.js): the night played over its picture, and the card beside it */
+.village-scene .event-show{position:absolute;inset:0;z-index:9;cursor:pointer;overflow:hidden}
+.village-scene .event-show>i{position:absolute;inset:0;background-size:100% 100%}
+.town-event-card .ev-says{font-size:var(--fs-read);line-height:var(--lh-read);margin:0 0 6px}
+.town-event-card .ev-gives{margin:10px 0 0}
+.town-event-card .ev-count{color:var(--muted)}
+/* a site at the very edge of the picture keeps its whole sign: Saltmere's stood half out of it */
+.village-scene .site-spot.at-left .site-mark{left:0;transform:none}

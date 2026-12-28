@@ -116,6 +116,13 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 ## Recent sessions
 
+### 28 Dec 2026: a river, a ship and a giant
+
+js/town_events.js wraps `DQ.advanceTime` for the clock and holds the rules of all three; `DQ.townEventShown(town)` is what a scene shows
+('', 's1', 's2', 'on') and is part of the scene's cache key (`extras.event`). js/town_event_art.js moves a town's own plan about (`plan`,
+`moved`, `walks`, `cull`) before it is painted, so walkers, boats and animals keep out of the new water. The search of the ship is one
+Exploration recipe whose goods change with the deck (`Q.recipeOut`). Next: drawings for the other five towns, for the owner to pick from.
+
 ### 28 Dec 2026: pockets from behind, and tabs for the two benches
 
 js/hand_pockets_1.js holds the nine people from the side and js/thieving_scene.js moves the hero's feet (`DQ.creepAt`), while the rig only draws

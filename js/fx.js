@@ -174,6 +174,9 @@ DQ.NOTE_TIERS = [
   T_(TOAST, /^(feature:(house|hirelings|tower)|plan)$/),
   T_(BIG, /^(feature:|plan$)/, 'New feature'),
   T_(BIG, /^(boss:|grand:)/, 'The road is open'),
+  /* a town's great event, three in the game (js/town_events.js); the signs before it are for the bell */
+  T_(BIG, /^townevent:/, 'Big news'),
+  T_(LOG, /^townsign:/),
   T_(BIG, /^(depthlegend:|dplong:)/, 'Legendary find'),
   T_(BIG, /^(unique:|depthrare1:)/, 'Rare find'),
   T_(BIG, /^(capture:|pet:)/, 'New companion'),

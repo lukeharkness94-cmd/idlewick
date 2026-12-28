@@ -37,7 +37,7 @@ const A = DQ.pixelArt, S = () => DQ.S;
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.unlock') !== '1'; } catch (e) { return !!navigator.webdriver; } };
 const EMB = 5; /* the emblem: 32 x 32 at 5x, 160 px, one art pixel per design px */
-const emblem = o => { if (o.art && o.art.id && DQ.artImage) { const h = DQ.artImage(o.art.kind, o.art.id, 128, 'um-emb um-art', ''); if (h) return h; }
+const emblem = o => { if (o.mark && DQ.markImg) { const h = DQ.markImg(o.mark, EMB, 'um-emb'); if (h) return h; } if (o.art && o.art.id && DQ.artImage) { const h = DQ.artImage(o.art.kind, o.art.id, 128, 'um-emb um-art', ''); if (h) return h; }
   const id = kindOf(o) === 'skill' ? (o.key || '').slice(7) : null;
   const u = id && A && A.emblemUrlAt && A.emblemUrlAt(id, EMB);
   if (u) return `<img class="um-emb" src="${u}" width="${32 * EMB}" height="${32 * EMB}" alt="" draggable="false">`;

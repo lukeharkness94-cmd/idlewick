@@ -84,7 +84,7 @@ const LIVESTOCK = { hen: .45, cow: [1.5, 2.4], sheep: .95, pig: [.8, 1.7], goat:
 /* the work's targets: fish by length as they swim, trees by height (a full-grown tree is far taller than any stage, so
    it is capped by the frame), ore boulders about a metre high */
 const FISH = { shrimp: .08, minnow: .07, sardine: .2, perch: .3, herring: .3, mackerel: .35, grayling: .4, bogpuffer: .4, bream: .45, flounder: .45,
-  trout: .5, lobster: .5, char: .6, carp: .7, salmon: .8, cinderfish: .8, anglerfish: .9, pike: 1.0, monkfish: 1.0, ghostfin: 1.0, skyfin: 1.2,
+  withyeel: .75, trout: .5, lobster: .5, char: .6, carp: .7, salmon: .8, cinderfish: .8, anglerfish: .9, pike: 1.0, monkfish: 1.0, ghostfin: 1.0, skyfin: 1.2,
   catfish: 1.5, bogray: 1.5, tuna: 2.0, basaltjaw: 2.0, voideel: 2.0, stormray: 2.5, swordfish: 3.0, shark: 3.5 };
 const TREE = { flax: 1.0, hazel: 5, elder: 5, normal: 9, mangrove: 8, birch: 15, willow: 12, yew: 12, cinderbark: 12, wraithbark: 12,
   maple: 15, magic: 15, palm: 15, gloomwood: 15, oak: 20, ash: 20, cedar: 25, pine: 25, windpine: 25 };

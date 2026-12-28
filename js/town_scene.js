@@ -495,7 +495,7 @@ const planFor = town => planOf(town) || planOf('willowbrook');
 const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town), P = planFor(town); let k = 0;
   return sites.map((id, i) => { const at = P.sites[id] || P.sites[D.PROJECTS[id].art] || P.spare[k++ % P.spare.length]; return { id, i, X: at[0], Y: at[1] }; }).sort((a, b) => a.Y - b.Y); };
 /* the town's walks (polylines of the townsfolk's feet), its bell post and the places nothing may stand on */
-const townWalks = town => planFor(town).walk;
+const townWalks = town => { const w = planFor(town).walk, E = A.TOWN_EVENT_ART; return E && DQ.townEventShown ? E.walks(town, w, DQ.townEventShown(town)) : w; };
 const townBell = town => planFor(town).bell;
 const townClear = town => planFor(town).clear;
 /* the house for sale (owner, 13 Dec 2026; js/houses.js): one plot in every town, clear of every restoration slot, in the
@@ -512,7 +512,7 @@ const housePlot = town => { const at = houseAt(town), was = TK; TK = 1; let b; t
    plan's ground goes down first, then everything that stands up joins the queue by its base row: rows of buildings in
    the town's own architecture, its trade, its landmark, lamps, the house plot, the six sites, boats, traps and people. */
 function planStage(K, P, extras, drawHouse, drawSites) {
-  const ART = A.TOWN_ART, { put, blit, shadow, f, META, T, rnd, lived } = K;
+  const ART = A.TOWN_ART, { put, blit, shadow, f, META, T, rnd, lived } = K, EV = A.TOWN_EVENT_ART, ev = EV && extras.event || '', P0 = P; if (ev) P = EV.plan(K.town, P, ev); K.moved = ev ? EV.moved(K.town, ev) : {}; /* a great event moves things about (js/town_event_art.js) */
   for (const b of P.bands) ART.ground[b.k](K, b);
   for (const s of P.stairs || []) ART.ground[s.k](K, s);
   if (P.marks) P.marks(K); /* what this town's ground has on it that no other's has */
@@ -539,9 +539,11 @@ function planStage(K, P, extras, drawHouse, drawSites) {
   if (extras.spec && A.TOWN_SPEC_ART) A.TOWN_SPEC_ART.stand(K, P, extras.spec, siteLayout(K.town));
   /* and the pieces somebody asked you to make (js/commission_art.js) */
   if (A.MADE) A.MADE.stand(K, extras.made);
+  /* and what has happened to the place (js/town_events.js) */
+  if (ev) EV.stand(K, ev, ([x, base]) => { const o = P0.homes.find(h => h.x === EV.cottage[0] && h.base === EV.cottage[1]); if (o) place(Object.assign({ style: o.t, v: 0 }, o, { t: undefined, x: undefined, base: undefined, dark: undefined, lit: true, board: false }), x, base); });
   drawHouse(); drawSites();
   /* the things you own: boats moored off the quay, traps where you lay them */
-  if (P.boats) { let bx = P.boats.x0; const boats = (extras.boats || []).length ? extras.boats : [1];
+  if (P.boats) { let bx = P.boats.x0; let boats = (extras.boats || []).length ? extras.boats : [1]; if (P.boats.big) boats = [...boats].sort((a, b) => b - a); /* less room to moor: the best ones get it */
     for (const t of boats) { const b = (D.BOATS || []).find(r => r[2] === t), cv = boatArt(t, b && (extras.boats || []).length ? b[6] : '#7a5a3a'), bX = bx, bY = P.boats.y - LH(cv) + 3; if (bx + LW(cv) > P.boats.x1) break;
       put(P.boats.y, () => { const n = LW(cv); shadow(bX + n / 2, P.boats.y + .5, n / 2 - 1, 2, .42); blit(cv, bX, bY); for (const [u, w, d] of [[.08, .16, 0], [.3, .1, .5], [.52, .22, 0], [.84, .14, .5]]) f('#b9d5d4', bX + n * u, P.boats.y + d, n * w, .5); }); bx += LW(cv) + 10; } }
   if (extras.traps) for (const [tx, ty] of P.traps || []) put(ty, () => blit(trapArt(), tx - 2, ty - 11));
@@ -551,7 +553,7 @@ function planStage(K, P, extras, drawHouse, drawSites) {
      over its lava, and the rest of its animals in life */
   for (const k of ['yards', 'pens', 'ponds', 'lava', 'water']) for (const r of P[k] || []) META[k].push(r);
   if (P.style) Object.assign(META.style, P.style);
-  META.life = P.life; }
+  META.life = P.life; if (ev) EV.cull(META, K.town, ev); }
 
 let META = null;
 function sceneFor(town, stages = {}, extras = {}, k = 2) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(k) : 1; /* fine detail: k times (2 on Home and Village, 3 or more behind the page, js/backdrop.js) */

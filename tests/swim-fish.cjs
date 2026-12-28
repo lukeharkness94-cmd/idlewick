@@ -9,7 +9,7 @@ const assert = require('node:assert/strict'), { chromium } = require('playwright
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const art = await p.evaluate(() => { const A = DQ.pixelArt, Q = DQ; return Q.data.NODES.fish.map(n => { const z = A.SWIM[n.id]; if (!z) return { id: n.id }; const g = z.G(); let a = 1e9, c = -1; g.d.forEach((v, i) => { if (v) { a = Math.min(a, i % g.w); c = Math.max(c, i % g.w); } }); return { id: n.id, w: c - a + 1, want: Q.realSize('fish', n.id).l * 93 / Q.REAL_SIZE.HERO_H, shape: g.d.map(v => (v ? 1 : 0)).join('') + g.w }; }); });
-    assert.equal(art.length, 29);
+    assert.equal(art.length, 30);
     for (const f of art) { assert.ok(f.w, f.id + ' has a drawing for the water'); if (f.want >= 19) assert.ok(Math.abs(f.w - f.want) <= Math.max(2, f.want * .05), `${f.id} is ${f.w} px long, ${f.want.toFixed(1)} for its real length`); else assert.ok(f.w >= f.want && f.w <= 20, `${f.id}, a small one, is ${f.w} px`); }
     assert.equal(new Set(art.map(f => f.shape)).size, art.length, 'no two fish share a shape');
     const by = [...art].sort((x, y) => x.want - y.want); for (let i = 1; i < by.length; i++) assert.ok(by[i].w >= by[i - 1].w - 3, `${by[i].id} looks no smaller than ${by[i - 1].id}`);

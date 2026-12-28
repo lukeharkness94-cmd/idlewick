@@ -381,7 +381,7 @@ const strings = (K, P0, sites, spot) => { const { META, town } = K, busy = [[spo
     const c = pic(town + 'string' + i, w + 6, 40, (g, h) => { const at = t => [3 + w * t, 4 + (y0 - top) + (y1 - y0) * t + sag * 4 * t * (1 - t)], pts = [0, .17, .34, .5, .66, .83, 1].map(at); g.curve(pts, P.rope.m, null, .5); const n = Math.max(2, Math.round((w - 3) / 4.4)); for (let k = 0; k < n; k++) { const [x, y] = at((k + .5 + h.rr(-.12, .12)) / n); HANG[town](g, x, y, k + i, h); } });
     K.put(ab, () => K.x.drawImage(c, K.sn(x0 - 3), K.sn(top - 4), c.lw, c.lh)); } };
 /* ================= put in its place ================= */
-const stand = (K, P0, spec, sites) => { const { town } = K, spot = at[town], draw = spot && ART[town] && ART[town][spec]; if (!draw) return; const [X, base] = spot;
+const stand = (K, P0, spec, sites) => { const { town } = K, spot = K.moved && K.moved.spec || at[town], draw = spot && ART[town] && ART[town][spec]; if (!draw) return; const [X, base] = spot;
   /* a drawing's sheet starts 4 left of the spot and its ground is row 44; everybody in it stands on the same sheet */
   let n = 0; const t = { K, X, base, x: a => X - 4 + a, y: b => base - 44 + b,
     pic: (w, h, d, over, name) => { const c = pic(town + spec + (name || n++), w, h, d, over); K.x.drawImage(c, K.sn(X - 4), K.sn(base - 44), c.lw, c.lh); },
