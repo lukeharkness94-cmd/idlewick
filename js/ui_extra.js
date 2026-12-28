@@ -218,7 +218,7 @@ DQ.on('loot', (m, drops, c) => {
 });
 DQ.tips.mon = id => {
   const m = D.MON[id], seen = S().beast.drops, k = S().beast.kills[id] || 0;
-  const rows = D.RARITY.map(r => { const ds = m.drops.filter(d => D.rarityOf(d[2])[0] === r[0]); if (!ds.length) return ''; const known = ds.filter(d => seen[id + ':' + d[0]] || (DQ.knows && DQ.knows(m, 'drops'))).map(d => D.ITEMS[d[0]].name), unk = ds.length - known.length; return `<div style="color:${r[2]}">${r[1]}: ${known.join(', ')}${known.length && unk ? ', ' : ''}${unk ? `${unk} undiscovered` : ''}</div>`; }).join('');
+  const rows = D.RARITY.map(r => { const ds = m.drops.filter(d => D.rarityOf(d[2])[0] === r[0]); if (!ds.length) return ''; const known = ds.filter(d => seen[id + ':' + d[0]] || (DQ.knows && DQ.knows(m, 'drops'))).map(d => D.ITEMS[d[0]].name), unk = ds.length - known.length; return `<div>${r[1]}: ${known.join(', ')}${known.length && unk ? ', ' : ''}${unk ? `${unk} undiscovered` : ''}</div>`; }).join('');
   return `<b style="color:${m.col}">${esc(m.name)}</b><em>${k ? fmt(k) + ' defeated' : 'Not yet defeated'}, drops coins (${m.coins[0]}-${m.coins[1]})</em>${rows}<div class="dim">Research this creature to see every drop</div>`;
 };
 

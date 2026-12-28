@@ -280,6 +280,8 @@
 :root.short.lw-1600 #view .combat-x .combat-food>*{grid-column:1/-1}
 :root.short.lw-1600 #view .combat-x .combat-food>.food-more{grid-column:1;width:auto!important}
 :root.short.lw-1600 #view .combat-x .combat-food>.food-more~.eat-step{grid-column:2}
+/* a laptop window: Best fit whole, and as much of a picked food's name as there is room for */
+:root:root:root:root.lw-1800 #view .combat-food .eat-step .eat-pick .lw-dd-btn{padding:4px 6px!important;gap:5px!important}
 :root #nowcard .now-go b:is(.small,.long){--fs-label:initial!important;font-size:var(--fs-label)!important}:root #nowcard .now-go b.long{-webkit-line-clamp:3!important}:root #nowcard .now-go b.longest{--fs-tag:initial!important;font-size:var(--fs-tag)!important;font-weight:var(--fw-regular)!important}
 :root.short.lw-1600 #view .combat-food .food-tile{padding:4px 8px!important}
 :root.short.lw-1600 #view .cw-area-choice{gap:4px!important}:root.short.lw-1600 #view .cw-area-choice small>.ic{display:none!important}:root.short.lw-1600 #view .cw-area-choice :is(b,small){white-space:nowrap}

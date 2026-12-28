@@ -47,6 +47,10 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
         const f = document.createElement('div'); f.className = 'fl'; f.textContent = 'Goblin defeated'; document.querySelector('#fx').append(f); const hidden = getComputedStyle(f).visibility; for (let i = 0; i < 9; i++) DQ.closeModal(); await new Promise(r => setTimeout(r, 400)); const back = getComputedStyle(f).visibility; f.remove();
         S.beast.kills.goblin = 30; DQ.ui.openGuide('goblin'); const ink = [...document.querySelectorAll('.gdrop>b')].map(e => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).reduce((a, v) => a + +v, 0)); return { fits: box.left <= word.left - 4 && box.right >= word.right + 4, hidden, back, rows: ink.length > 3, dark: ink.every(v => v < 200) }; });
       assert.deepEqual(r, { fits: true, hidden: 'hidden', back: 'visible', rows: true, dark: true }); await p.close(); }
+    /* the longest food picked for Auto-eat stays in its own button, clear of Eat below (28 Dec 2026) */
+    for (const [w, h] of [[1440, 900], [1470, 840], [1920, 1080]]) { const p = await open(w, h, 1); const r = await p.evaluate(async () => { const D = DQ.data, f = Object.keys(D.ITEMS).filter(k => D.ITEMS[k].heal).sort((a, b) => D.ITEMS[b].name.length - D.ITEMS[a].name.length)[0], out = []; DQ.give(f, 5);
+        for (const pick of ['', f]) { DQ.S.settings.eatPick = pick; DQ.go('combat'); for (let i = 0; i < 9; i++) DQ.closeModal(); DQ.ui.render(true); await new Promise(r => setTimeout(r, 200)); const b = document.querySelector('.combat-food .eat-pick .lw-dd-btn'), n = b.querySelector('b'), words = document.querySelector('.combat-food .eat-pick~span'); out.push([words.getBoundingClientRect().left - b.getBoundingClientRect().right >= 5, pick ? true : n.scrollWidth <= n.clientWidth]); } return out; });
+      assert.deepEqual(r, [[true, true], [true, true]], `Auto-eat's food at ${w} × ${h}`); await p.close(); }
     console.log('PASS panel corners, the Give sign, the bell, New, the fighter\'s sheet and an accepted quest');
   } finally { await b.close(); }
 })().catch(e => { console.error('FAIL clean edges:', e.message); process.exit(1); });

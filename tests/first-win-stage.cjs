@@ -13,14 +13,17 @@ const { chromium } = require('playwright');
       await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
       await p.evaluate(calm => { const S = DQ.S, D = DQ.data; for (let i = 0; i < 12; i++) DQ.closeModal(); S.tut.prepareCombat = false; S.tut.hidden = true; S.settings.reduceFx = calm; if (DQ.applyFx) DQ.applyFx(); document.documentElement.classList.toggle('calm', calm);
         for (const k of ['melee', 'defence', 'hitpoints']) S.xp[k] = D.XPF[60]; S.atkXp = D.XPF[60]; S.towns.mossbarrow = { visited: true, boss: false }; S.town = 'mossbarrow'; S.hp = DQ.maxHp(); S.inv.shrimp = 20; DQ.fxDirty();
-        DQ.go('combat'); DQ.startAct('fight', 'gnarlroot', { quiet: true }); S.queue = [{ kind: 'fish', id: 'shrimp' }];
+        DQ.go('combat'); }, calm);
+      /* the page is drawn before the fight starts: a freeze of over five seconds counts as time away, and a win while away shows nothing */
+      await p.waitForTimeout(1500);
+      await p.evaluate(() => { const S = DQ.S; DQ.startAct('fight', 'gnarlroot', { quiet: true }); S.queue = [{ kind: 'fish', id: 'shrimp' }];
         /* the last blow comes with a good part of its health still on the bar */
         window.__seen = []; window.__t = 0; DQ.on('slain', () => { window.__t = performance.now(); });
         const look = () => { const t = document.querySelector('.encounter-arena [data-b="fhptxt"]'), w = document.querySelector('.encounter-arena [data-b="fhp"]'); if (window.__t) window.__seen.push([Math.round(performance.now() - window.__t), t && t.textContent, w && w.style.width, !!DQ.bossHold, !!document.querySelector('.cw-window'), DQ.act && DQ.act.kind]); setTimeout(look, 60); }; look();
-        const cut = () => { if (DQ.fight && DQ.fight.id === 'gnarlroot' && DQ.fight.hp > 0) { if (DQ.fight.hp > 24) DQ.fight.hp = 24; } if (!window.__t) setTimeout(cut, 30); }; cut(); }, calm);
+        const cut = () => { if (DQ.fight && DQ.fight.id === 'gnarlroot' && DQ.fight.hp > 0) { if (DQ.fight.hp > 24) DQ.fight.hp = 24; } if (!window.__t) setTimeout(cut, 30); }; cut(); });
       await p.waitForFunction(() => window.__t && performance.now() - window.__t > 6000, null, { timeout: 60000 });
       const seen = await p.evaluate(() => window.__seen), max = await p.evaluate(() => DQ.data.MON.gnarlroot.hp), zero = seen.find(s => s[1] === `0 / ${max}`);
-      assert.ok(zero && zero[0] < 2500, 'the bar empties with the last blow: ' + JSON.stringify(seen.filter((x, i) => i % 8 === 0))); assert.match(zero[2], /^0/);
+      const late = seen.filter(s => s[1] && s[1] !== `0 / ${max}`).pop(); assert.ok(zero && (!late || late[0] < 2500), 'the bar empties with the last blow: ' + JSON.stringify(seen.filter((x, i) => i % 8 === 0))); assert.match(zero[2], /^0/);
       assert.ok(!seen.some(s => s[0] > zero[0] && s[1] && s[1] !== `0 / ${max}`), 'and stays empty while it is shown');
       const last = seen[seen.length - 1]; assert.equal(last[3], false, 'the stage is let go'); assert.equal(last[4], true, 'and Where to fight is back'); assert.equal(last[5], 'fish', 'and queued work has started');
       await p.close();

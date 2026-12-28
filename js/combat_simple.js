@@ -145,11 +145,11 @@
     const pick = DQ.eatPick(), out = pick && !DQ.have(pick);
     if (!foods.length && !pick) return '';
     const opts = [{ value: '', label: 'Best fit', note: 'The meal closest to what you’ve lost' }]
-      .concat(foods.map(id => ({ value: id, label: D.ITEMS[id].name, icon: DQ.itemIco(D.ITEMS[id]), note: `${DQ.fmt(DQ.have(id))} in your bag, +${D.ITEMS[id].heal} HP each` })));
+      .concat(foods.map(id => ({ value: id, label: D.ITEMS[id].name, icon: DQ.itemIco(D.ITEMS[id]), note: `${DQ.fmt(DQ.have(id))} in your bag, +${D.ITEMS[id].heal} HP each` , ...(id === pick ? { tip: `Auto-eat eats only your ${D.ITEMS[id].name.toLowerCase()}` } : {}) })));
     /* with none of the pick left, the closed dropdown itself asks for another, so the tray keeps its height */
     if (out) opts.push({ value: pick, label: 'Pick food', note: `No ${D.ITEMS[pick].name.toLowerCase()} left`, tip: `You have no ${D.ITEMS[pick].name.toLowerCase()} left, so Auto-eat eats nothing until you pick another food.` });
     const dd = UI.dropdown({ id: 'eatpick', label: 'Auto-eat', value: pick, act: { do: 'eatpick', a: 'x' }, options: opts });
-    return `<div class="eat-pick${out ? ' out' : ''}">${dd}</div>`;
+    return `<div class="eat-pick${out ? ' out' : pick ? ' picked' : ''}">${dd}</div>`;
   };
   UI.foodPanelHtml = () => foodPanel();
   UI.DO.eatpick = (a, v) => { S().settings.eatPick = v && D.ITEMS[v] && D.ITEMS[v].heal ? v : ''; UI.render(false); };

@@ -360,6 +360,7 @@
 :root.short.lw-1600 #view .combat-x .combat-food>*{grid-column:1/-1}
 :root.short.lw-1600 #view .combat-x .combat-food>.food-more{grid-column:1;width:auto!important}
 :root.short.lw-1600 #view .combat-x .combat-food>.food-more~.eat-step{grid-column:2}
+:root:root:root:root.lw-1800 #view .combat-food .eat-step .eat-pick .lw-dd-btn{padding:4px 6px!important;gap:5px!important}
 :root #nowcard .now-go b:is(.small,.long){--fs-label:initial!important;font-size:var(--fs-label)!important}:root #nowcard .now-go b.long{-webkit-line-clamp:3!important}:root #nowcard .now-go b.longest{--fs-tag:initial!important;font-size:var(--fs-tag)!important;font-weight:var(--fw-regular)!important}
 :root.short.lw-1600 #view .combat-food .food-tile{padding:4px 8px!important}
 :root.short.lw-1600 #view .cw-area-choice{gap:4px!important}:root.short.lw-1600 #view .cw-area-choice small>.ic{display:none!important}:root.short.lw-1600 #view .cw-area-choice :is(b,small){white-space:nowrap}
@@ -8373,6 +8374,12 @@ html.short:root .house-use .ic{margin-top:0}
   #view>.houses-layout>.house-card{display:flex;flex-direction:column;min-height:0;max-height:100%}
   .house-card>.house-body{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
 #view .combat-food .eat-step>.eat-pick{margin-right:auto;flex:0 1 auto;min-width:0}
+#view .combat-food .eat-step>:not(.eat-pick){flex:none}
+#view .combat-food .eat-step .eat-pick .lw-dd-btn{max-width:100%}
+#view .combat-food .eat-step .eat-pick .lw-dropdown{min-width:0;max-width:100%}
+#view .combat-food .eat-step .eat-pick .lw-dd-btn>span{flex:0 1 auto;min-width:0;overflow:hidden}
+#view .combat-food .eat-step .eat-pick .lw-dd-btn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view .combat-food .eat-pick.picked .lw-dd-k{display:none}
 #view .combat-food .eat-step .eat-pick .lw-dd-btn{width:auto!important;min-width:0!important;height:auto;padding:4px 10px!important;white-space:nowrap;font-size:var(--fs-meta)!important}
 #view .combat-food .eat-step>.eat-pick~span{margin-right:0!important}
 .combat-food .eat-pick.out .lw-dd-btn b,.combat-food .eat-pick.out .lw-dd-btn .lw-dd-k{color:var(--warn)}
@@ -27842,7 +27849,7 @@ DQ.on('loot', (m, drops, c) => {
 });
 DQ.tips.mon = id => {
   const m = D.MON[id], seen = S().beast.drops, k = S().beast.kills[id] || 0;
-  const rows = D.RARITY.map(r => { const ds = m.drops.filter(d => D.rarityOf(d[2])[0] === r[0]); if (!ds.length) return ''; const known = ds.filter(d => seen[id + ':' + d[0]] || (DQ.knows && DQ.knows(m, 'drops'))).map(d => D.ITEMS[d[0]].name), unk = ds.length - known.length; return `<div style="color:${r[2]}">${r[1]}: ${known.join(', ')}${known.length && unk ? ', ' : ''}${unk ? `${unk} undiscovered` : ''}</div>`; }).join('');
+  const rows = D.RARITY.map(r => { const ds = m.drops.filter(d => D.rarityOf(d[2])[0] === r[0]); if (!ds.length) return ''; const known = ds.filter(d => seen[id + ':' + d[0]] || (DQ.knows && DQ.knows(m, 'drops'))).map(d => D.ITEMS[d[0]].name), unk = ds.length - known.length; return `<div>${r[1]}: ${known.join(', ')}${known.length && unk ? ', ' : ''}${unk ? `${unk} undiscovered` : ''}</div>`; }).join('');
   return `<b style="color:${m.col}">${esc(m.name)}</b><em>${k ? fmt(k) + ' defeated' : 'Not yet defeated'}, drops coins (${m.coins[0]}-${m.coins[1]})</em>${rows}<div class="dim">Research this creature to see every drop</div>`;
 };
 
@@ -29458,7 +29465,7 @@ UI.selbarHtml = (id, from) => {
   else b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="1" data-from="${from}">Sell ${UI.money(it.val || 0)}</button>`);
   if (n > 1 && DQ.sellable(id) && !(DQ.opensFrom && DQ.opensFrom(id))) b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="all" data-from="${from}">Sell all ${UI.money((it.val || 0) * n)}</button>`);
   if (n > 2 && DQ.sellable(id) && !(DQ.opensFrom && DQ.opensFrom(id))) b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="keep1" data-from="${from}">Sell all but 1 ${UI.money((it.val || 0) * (n - 1))}</button>`);
-  return `<span class="sb-ic" style="--c:${it.col}">${DQ.itemIco(it)}</span><span class="sb-n"><b style="color:${it.col}">${esc(DQ.fullName(id))}</b> <small class="mono dim">x${fmt(n)}</small><span class="sb-l">${line}</span></span><span class="sb-b">${b.join('')}</span>`;
+  return `<span class="sb-ic" style="--c:${it.col}">${DQ.itemIco(it)}</span><span class="sb-n"><b>${esc(DQ.fullName(id))}</b> <small class="mono dim">x${fmt(n)}</small><span class="sb-l">${line}</span></span><span class="sb-b">${b.join('')}</span>`;
 };
 const syncSheet = () => {
   const open = !!(UI.sel && DQ.have(UI.sel) && ['character', 'bank'].includes(UI.view)), d = $('#detailbox'), sb = $('#selbar');
@@ -32500,10 +32507,10 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     const pick = DQ.eatPick(), out = pick && !DQ.have(pick);
     if (!foods.length && !pick) return '';
     const opts = [{ value: '', label: 'Best fit', note: 'The meal closest to what you’ve lost' }]
-      .concat(foods.map(id => ({ value: id, label: D.ITEMS[id].name, icon: DQ.itemIco(D.ITEMS[id]), note: `${DQ.fmt(DQ.have(id))} in your bag, +${D.ITEMS[id].heal} HP each` })));
+      .concat(foods.map(id => ({ value: id, label: D.ITEMS[id].name, icon: DQ.itemIco(D.ITEMS[id]), note: `${DQ.fmt(DQ.have(id))} in your bag, +${D.ITEMS[id].heal} HP each` , ...(id === pick ? { tip: `Auto-eat eats only your ${D.ITEMS[id].name.toLowerCase()}` } : {}) })));
     if (out) opts.push({ value: pick, label: 'Pick food', note: `No ${D.ITEMS[pick].name.toLowerCase()} left`, tip: `You have no ${D.ITEMS[pick].name.toLowerCase()} left, so Auto-eat eats nothing until you pick another food.` });
     const dd = UI.dropdown({ id: 'eatpick', label: 'Auto-eat', value: pick, act: { do: 'eatpick', a: 'x' }, options: opts });
-    return `<div class="eat-pick${out ? ' out' : ''}">${dd}</div>`;
+    return `<div class="eat-pick${out ? ' out' : pick ? ' picked' : ''}">${dd}</div>`;
   };
   UI.foodPanelHtml = () => foodPanel();
   UI.DO.eatpick = (a, v) => { S().settings.eatPick = v && D.ITEMS[v] && D.ITEMS[v].heal ? v : ''; UI.render(false); };
