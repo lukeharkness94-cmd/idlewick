@@ -216,15 +216,15 @@ installIcons(); document.addEventListener('DOMContentLoaded', () => { if (!KS_FU
 
 /* ---------- coverage: every id the game can ask for has a finished design ---------- */
 A.coverage = () => {
-  const miss = [];
+  const miss = [], big = (kind, n) => (A.NODE_BIG || {})[kind + ':' + n.id]; /* what came later is drawn once, at 64 */
   for (const id of Object.keys(D.ITEMS)) if (!A.itemSprite(id)) miss.push('item:' + id);
   for (const m of D.MONLIST) if (!A.hasCreature(m.id)) miss.push('creature:' + m.id);
   for (const p of D.PETS || []) if (!A.hasCreature(p.id) && !A.hasCreature(p.mon)) miss.push('pet:' + p.id);
-  for (const n of D.NODES.thieve || []) if (!A.hasCreature(n.id)) miss.push('townsfolk:' + n.id);
+  for (const n of D.NODES.thieve || []) if (!A.hasCreature(n.id) && !big('thieve', n)) miss.push('townsfolk:' + n.id);
   for (const a of D.ANIMALS || []) if (!A.hasCreature(a.id)) miss.push('animal:' + a.id);
-  for (const n of D.NODES.fish || []) if (!A.fishLarge(n.id)) miss.push('fish:' + n.id);
-  for (const n of D.NODES.wood || []) if (!A.TREE[n.id]) miss.push('tree:' + n.id);
-  for (const n of D.NODES.mine || []) if (!A.ORE[n.id]) miss.push('rock:' + n.id);
+  for (const n of D.NODES.fish || []) if (!A.fishLarge(n.id) && !A.fishPortrait(n.id)) miss.push('fish:' + n.id);
+  for (const n of D.NODES.wood || []) if (!A.TREE[n.id] && !big('wood', n)) miss.push('tree:' + n.id);
+  for (const n of D.NODES.mine || []) if (!A.ORE[n.id] && !big('mine', n)) miss.push('rock:' + n.id);
   for (const t of D.TOWNS) if (!A.TOWN[t.id]) miss.push('scene:' + t.id);
   for (const s of D.SKILLS) if (!A.iconSprite(s.id)) miss.push('skill-icon:' + s.id);
   for (const c of D.CROPS) for (let st = 0; st <= 3; st++) if (!A.plantStage(st, c.id)) miss.push('plant:' + c.id + ':' + st);

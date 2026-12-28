@@ -496,7 +496,8 @@ const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(
   return sites.map((id, i) => { const at = P.sites[id] || P.sites[D.PROJECTS[id].art] || P.spare[k++ % P.spare.length]; return { id, i, X: at[0], Y: at[1] }; }).sort((a, b) => a.Y - b.Y); };
 /* the town's walks (polylines of the townsfolk's feet), its bell post and the places nothing may stand on */
 const townWalks = town => { const w = planFor(town).walk, E = A.TOWN_EVENT_ART; return E && DQ.townEventShown ? E.walks(town, w, DQ.townEventShown(town)) : w; };
-const townBell = town => planFor(town).bell;
+/* where its bell post stands, moved along if an event has filled its place (js/town_event_art_2.js) */
+const townBell = town => { const E = A.TOWN_EVENT_ART, ev = E && DQ.townEventShown && DQ.townEventShown(town); return ev && E.moved(town, ev).bell || planFor(town).bell; };
 const townClear = town => planFor(town).clear;
 /* the house for sale (owner, 13 Dec 2026; js/houses.js): one plot in every town, clear of every restoration slot, in the
    town's own kind of building: boarded up with a sign on a post while it is for sale, lit with your own small sign once

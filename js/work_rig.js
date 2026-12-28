@@ -107,7 +107,7 @@ const arm = (g, side, H, look, dy, o = {}) => {
    felling axe on 80 cm of haft with the bit clockwise, a pick on 85 cm with a curved head, a smith's hammer on 37 cm,
    tongs with 45 cm reins, a saw with 64 cm of blade, a draw hoe on 1.2 m of ash with its blade set back toward the user,
    2.3 m of tapering rod, and the practice weapons at their real lengths. Without the drawings nothing shows in the hand */
-const TIP = { axe: [14.6, 3.6], pick: [16.3, 4.8], hammer: [6.6, 2.4], tongs: [8, 0], mallet: [5.5, 2.6], chisel: [4.2, 0], saw: [14, .5], spoon: [12, 0], pestle: [5.6, 0], graver: [3.2, 0], quill: [4.2, 0], hoe: [21, 3.4], stake: [0, 0], staff: [29, 0], spear: [36, 0], rod: [44, 0],
+const TIP = { comb: [8.3, 0], axe: [14.6, 3.6], pick: [16.3, 4.8], hammer: [6.6, 2.4], tongs: [8, 0], mallet: [5.5, 2.6], chisel: [4.2, 0], saw: [14, .5], spoon: [12, 0], pestle: [5.6, 0], graver: [3.2, 0], quill: [4.2, 0], hoe: [21, 3.4], stake: [0, 0], staff: [29, 0], spear: [36, 0], rod: [44, 0],
   sword: [16.5, 0], dagger: [7.5, 0], warhammer: [11, 2.6], knife: [5, 0], crossbow: [11, 0], wand: [6, 0], cutlass: [15, 1] };
 const held = (g, name, B, ...more) => { const d = HM && HM.RIG && HM.RIG[name]; if (d && g.hand) g.hand((q, C) => d(q, C, B, ...more)); };
 const TOOL = Object.fromEntries(Object.entries(TIP).map(([name, [u, v]]) => [name, (g, B, a, ...more) => { held(g, name, B, a, ...more); return at(B, a, u, v); }]));
@@ -256,6 +256,11 @@ SPEC.stake = { lean: 'none', beatMs: 1200, beats: [{ at: .4, sfx: 'stake', fx: '
 SPEC.hoe = { lean: 'chop', beatMs: 1600, beats: [{ at: .4, sfx: 'hoe', fx: 'dust' }], wipe: [.84, .98], contact: 'free', stand: 62, rest: .8,
   keys: [K(0, { hx: 12, hy: 12, a: 64, g2: 6 }), K(.26, { hx: 15, hy: 14, a: 12, g2: 6 }, 'io'), K(.31, { hx: 15, hy: 13, a: 6, g2: 6 }, 'out'), K(.4, { hx: 16, hy: 16, a: 40, g2: 5 }, 'in'), K(.48, { hx: 16, hy: 16, a: 40, g2: 5 }, 'hold'), K(.62, { hx: 14, hy: 14, a: 52, g2: 5 }, 'lin'), K(.78, { hx: 12, hy: 12, a: 64, g2: 6 }, 'lin'), K(1, { hx: 12, hy: 12, a: 64, g2: 6 }, 'hold')],
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.hoe(g.front, at(B, p.a, -1), p.a, c.metal); if (!c.wipe) arm(g.front, 'near', B, c.look, 0); arm(g.back, 'far', at(B, p.a, p.g2), c.look, 0); return tip; } };
+/* Combing a mammoth (js/town_events_data.js, Cold Edge): both feet planted by his back end, the comb set in at chest height and
+   drawn down through the coat, the other hand flat on him so he knows where you are. */
+SPEC.comb = { lean: 'none', gap: -5 /* past the tail and into the coat */, beatMs: 1800, beats: [{ at: .3, sfx: 'scratch', fx: 'dust' }, { at: .6, sfx: 'scratch' }], wipe: [.84, .98], contact: 'edge', rest: .1,
+  keys: [K(0, { hx: 14, hy: 6, a: -18 }), K(.25, { hx: 17, hy: 7, a: -8 }, 'io'), K(.7, { hx: 16, hy: 19, a: 14 }, 'lin'), K(.8, { hx: 13, hy: 19, a: 8 }, 'out'), K(1, { hx: 14, hy: 6, a: -18 }, 'io')],
+  draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.comb(g.front, B, p.a); if (!c.wipe) arm(g.front, 'near', B, c.look, 0); arm(g.back, 'far', [22, 12], c.look, 0); return tip; } };
 /* Sailing: on the quay, hauling the halyard hand over hand to raise the sail before casting off. */
 SPEC.haul = { lean: 'pull', beatMs: 1400, beats: [], wipe: null, contact: 'free', stand: 30, rest: 0,
   keys: [K(0, { ny: 12, fy: 19 }), K(.5, { ny: 19, fy: 12 }, 'io'), K(1, { ny: 12, fy: 19 }, 'io')],
@@ -333,7 +338,7 @@ const specKey = act => {
   if (k === 'sail') return 'haul';
   if (k === 'drill') return String(act.id).startsWith('ranged') ? 'butts' : 'pell';
   if (k === 'course') { const c = D.ATH && D.ATH[String(act.id).split(':')[0]]; return c ? c.spec : null; }
-  if (k === 'recipe') { const r = D.RECIPES[act.id]; if (!r) return null;
+  if (k === 'recipe') { const r = D.RECIPES[act.id]; if (!r) return null; if (r.scene) return r.scene.spec;
     if (r.skill === 'smithing') return /^smelt/.test(r.id) ? 'smelt' : 'forge';
     return { cooking: 'cook', crafting: 'stitch', carpentry: 'saw', magic: 'runes', enchanting: 'engrave', herbalism: 'grind', exploration: 'survey', farming: 'grind' /* the farm's processing bench: drying, rolling, pressing at the mortar */ }[r.skill] || null; }
   return null;

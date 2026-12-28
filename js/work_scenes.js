@@ -93,6 +93,9 @@ const laid = (g, items, x, y, step, now) => { const made = outOf(ses), k = W().k
 const BULL = { butts: [1, 42], swing: [-20, 46], long: [-18, 46], wind: [-17, 46] };
 const BAG = { sand: '#d8c090', twin: '#d8c090', runed: '#8a7cae', chain: '#9aa3ad', leather: '#b88a5a' };
 const MARK = {
+  comb: { cap: 9,
+    strike(A) { for (let i = 0; i < 2; i++) addBit('fluff', A.C[0] + rand(-8, 6), A.B - rand(0, 2), ['#b98458']); },
+    draw(g, A, items) { bits(g); pyramid(items.length, 4).forEach(([i, row], k) => g.put('fleece', A.C[0] - 44 + i * 5, A.B - row * 2.67, [null, k % 3])); } },
   wood: { cap: 10,
     strike(A) { ses.notch = Math.min(4, (ses.notch || 0) + .34); for (let i = 0; i < 2; i++) addBit('chip', A.C[0] + rand(-12, 6), A.B - rand(0, 2), [outOf(ses)]); },
     draw(g, A, items) { const d = Math.floor(ses.notch || 0), id = outOf(ses); if (d > 0) g.at('notch', A.span[0], Math.round(A.C[1]) - 3, [id, d]);
@@ -181,7 +184,7 @@ const MARK = {
 
 /* ---------- the place: indoor or out, and where its lantern hangs ---------- */
 const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(/skill-([\w-]+)/) || [])[1] || '';
-  const dk = kind === 'hunt' || kind === 'capture' ? 'train' : kind;
+  const dk = kind === 'hunt' || kind === 'capture' || (D.RECIPES[sc.dataset.task] || {}).scene ? 'train' : kind; /* combing a mammoth is out in the snow (js/town_events_data.js) */
   const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course', 'drill'].includes(dk) || key === 'exploration'; /* a survey is made in the open */
   const magic = kind === 'alch' || key === 'magic' || key === 'enchanting';
   /* the panes of the painted room's own windows, in district px (js/scenery_rooms.js, js/scenery_shops_*.js, over the same
@@ -324,6 +327,7 @@ const lifeFor = (spec, P) => { const id = spec.id;
   if (id === 'haul') return [LIFE.gulls(), LIFE.fishjump([140, 58, 220, 74])];
   if (id === 'thieve') return [LIFE.pigeon(), LIFE.birds(30)];
   if (id === 'hoe') return [LIFE.robin(), LIFE.birds(40)];
+  if (id === 'comb') return [LIFE.birds(40)];
   if (id === 'hunt' || id === 'capture' || id === 'stake') return [LIFE.rabbit(), LIFE.butterfly([70, 66, 190, 88], true), LIFE.fireflies()];
   if (id === 'forge') return [LIFE.ashdoor(166, 75), LIFE.embers(158, 186, 61, 24)];
   if (id === 'smelt') return [LIFE.embers(118, 122, 69, 18), LIFE.steam(120, 66, () => 1, '#8c8488', 20)];

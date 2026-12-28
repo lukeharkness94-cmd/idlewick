@@ -65,14 +65,14 @@ DQ.addXp = (sk, base, o = {}) => {
 /* the new things to do, make or catch at each level */
 DQ.unlockNews = sk => Object.fromEntries(Object.entries(D.UNL[sk] || {}).filter(([, names]) => names.length));
 function unlockText(sk, from, to) {
-  const list = []; for (let l = from + 1; l <= to; l++) list.push(...((D.UNL[sk] || {})[l] || []));
+  const list = [], book = DQ.unlockNews(sk); for (let l = from + 1; l <= to; l++) list.push(...(book[l] || []));
   if (!list.length) return '';
   /* in plain sentences (owner, 12 Dec 2026): "You can now catch Trout. Nets: you fish 10% faster …" (js/plain_words.js) */
   return DQ.unlockSay ? DQ.unlockSay(sk, list) : 'Unlocked: ' + list.join(', ') + '.';
 }
 /* a level-up note opens what it unlocked: the new recipe in its own category, or the new gathering spot, highlighted */
 function levelAction(sk, from, to) {
-  const sd = D.SK[sk], recipe = (D.RLIST[sk] || []).filter(r => r.lvl > from && r.lvl <= to).sort((a, b) => b.lvl - a.lvl)[0];
+  const sd = D.SK[sk], recipe = (D.RLIST[sk] || []).filter(r => r.lvl > from && r.lvl <= to && !DQ.eventShut(r)).sort((a, b) => b.lvl - a.lvl)[0];
   const node = !recipe && Object.values(D.NODES || {}).flat().filter(n => n.skill === sk && n.lvl > from && n.lvl <= to && DQ.nodeHere(n)).sort((a, b) => b.lvl - a.lvl)[0];
   const target = recipe || node;
   if (target && DQ.ui && DQ.ui.focusTask) return { label: `Open ${target.name}`, fn: () => DQ.ui.focusTask(sd.page, target.id, recipe ? recipe.tab : null, sk) };

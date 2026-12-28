@@ -8,7 +8,7 @@ const { esc } = Q;
 const LVL = () => Math.min(...(D.RLIST.farming || []).map(r => r.lvl).concat(99));
 const open = () => Q.skillUnlocked('farming') && Q.lvl('farming') >= LVL();
 const running = () => Q.act && Q.act.kind === 'recipe' && (D.RECIPES[Q.act.id] || {}).skill === 'farming';
-const ready = () => (D.RLIST.farming || []).filter(r => Q.recipeLvlOk(r) && Q.recipeDiscovered(r) && Q.canMake(r)).length;
+const ready = () => (D.RLIST.farming || []).filter(r => !Q.eventShut(r) && Q.recipeLvlOk(r) && Q.recipeDiscovered(r) && Q.canMake(r)).length;
 const button = on => { const lock = !open(), n = ready();
   return `<button class="btn ${on ? 'on' : ''}" data-do="estatesection" data-a="process" aria-pressed="${on}" ${lock ? `aria-disabled="true" data-tip="text:${esc(`Processing opens at Farming ${LVL()}`)}"` : ''}>${Q.itemIco(D.ITEMS.ground_pepper)}<span><b>Processing</b></span>${lock ? `<em class="est-count est-lock">${Q.ico('lock')}<i>Lv ${LVL()}</i></em>` : running() ? '<em class="est-count" aria-label="working"><i>Working</i></em>' : n ? `<em class="est-count" aria-label="${n} ready">${n}<i>ready</i></em>` : ''}</button>`; };
 
@@ -39,5 +39,6 @@ UI.DO.estatesection = a => { if (a !== 'process') return sec0(a);
   UI.farmMarket = false; UI.estateSection = 'process'; Q.sfx && Q.sfx('tab'); UI.render(false);
   document.querySelector('.estate-section-tabs [data-a="process"]')?.focus({ preventScroll: true }); };
 /* coming back to the farm while the bench is working opens the bench */
+if (UI.focusTask) { const f0 = UI.focusTask; UI.focusTask = (p, id, ...r) => { if ((D.RECIPES[id] || {}).skill === 'farming' && open()) { UI.estateSection = 'process'; UI.farmMarket = false; } return f0(p, id, ...r); }; } /* a route to one of its recipes opens the bench */
 const go0 = Q.go; Q.go = (v, ...r) => { if (v === 'farming' && running() && open()) UI.estateSection = 'process'; return go0(v, ...r); };
 })();

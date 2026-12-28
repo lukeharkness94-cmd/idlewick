@@ -864,7 +864,7 @@ const MAT_WORDS = {
   cloth: /\b(robe|hood|cloth|wool|woollen|cloak|cape|mantle|silk|linen|flax|thread|weave|thornweave|woven|starwoven|sash|tunic|scarf|knot|cord|rope|net|feather|feed|sack|hat)\b/,
   leather: /\b(leather|hide|cowhide|pelt|coif|chaps|vest|scale|bogscale|drakehide|frostpelt|coat|jerkin|boots|gloves?|pouch|string)\b/,
   gem: /\b(gems?|sapphire|emerald|ruby|diamond|quartz|amber|jet|jade|moonstone|bloodstone|obsidian|skyglass|nullite|crystal|pearl|opal|glass|lens|shard|star|core|rune|charm|pendant)\b/,
-  wood: /\b(logs?|planks?|bow|longbow|shortbow|recurve|greatbow|staff|wand|wood|wooden|trap|boat|skiff|cog|sloop|caravel|galleon|bone|tusk|oak|willow|maple|yew|birch|elder|hazel|ash|palm|cedar|pine|mangrove|cinderbark|windpine|wraithbark|gloomwood|wicker|chest|arrows?)\b/,
+  wood: /\b(logs?|planks?|bow|longbow|shortbow|recurve|greatbow|staff|wand|wood|wooden|trap|boat|skiff|cog|sloop|caravel|galleon|bone|tusk|oak|willow|maple|yew|birch|elder|hazel|ash|palm|cedar|pine|mangrove|cinderbark|windpine|wraithbark|gloomwood|mushroom|wicker|chest|arrows?)\b/,
   metal: /\b(bronze|iron|steel|mithril|adamant|runite|astral|gold|silver|copper|tin|metal|bars?|ores?|bell|lantern|cage|crown|helm|greathelm|blade|sword|sabre|saber|dagger|knife|hammer|maul|axe|pick|pickaxe|hoe|rod|torc|censer|chain)\b/,
 };
 DQ.itemMaterial = id => {

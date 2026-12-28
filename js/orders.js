@@ -92,7 +92,7 @@ Q.orderSwap = i => { if (quiet() || Q.orderSwapWait() > 0) return false; const s
 const ONES = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 Q.numWord = n => n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '') : fmt(n);
 const SAME = /(trout|salmon|mackerel|pike|perch|carp|bream|herring|tuna|fish|grayling|char|flounder|shrimp|cod)$/;
-Q.orderThings = id => { if (WORDS[id]) return WORDS[id]; const it = D.ITEMS[id], n = (it ? it.name : id).toLowerCase(); if (/^ore_/.test(id)) return 'lumps of ' + (/^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|skyglass|voidstone)$/.test(id) ? n.replace(/ ore$/, '') : n);
+Q.orderThings = id => { if (WORDS[id]) return WORDS[id]; const it = D.ITEMS[id], n = (it ? it.name : id).toLowerCase(); if (/^ore_/.test(id)) return 'lumps of ' + (/^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|crystal|skyglass|voidstone)$/.test(id) ? n.replace(/ ore$/, '') : n);
   if (SAME.test(n)) return n; return (/staff$/.test(n) ? n.replace(/staff$/, 'staves') : /s$/.test(n) ? n : Q.countName ? Q.countName(5, n) : n + 's'); };
 /* one carried over from the old board has no note of its own */
 Q.orderSays = o => { const n = BY[o.id], t = n && !o.old ? n.say : o.key ? 'I could do with {n} {things}, if you’ve got the time. Would you bring them to me?' : 'Would you see that I get my {n}? You’d already started when I asked.'; return t.replace('{n}', Q.numWord(o.n)).replace('{things}', o.key ? Q.orderThings(o.key) : ''); };

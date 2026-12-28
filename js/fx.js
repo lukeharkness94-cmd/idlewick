@@ -403,7 +403,7 @@ const notify = o => {
   // Build the same bell history whether or not celebrations are enabled.
   // The display preferences apply below, after the unlock has been recorded.
   if (o.kind === 'level' && o.skill && o.to > o.from && !DQ.sim.on) {
-    const sk = o.skill, sd = DQ.data.SK[sk], book = DQ.data.UNL[sk] || {};
+    const sk = o.skill, sd = DQ.data.SK[sk], book = DQ.unlockNews(sk);
     let announced = false;
     for (let level = o.from + 1; level <= o.to; level++) {
       for (const name of new Set(book[level] || [])) {

@@ -90,7 +90,7 @@
   const lastTrip = () => { const all = Q.S.shipLast || {}, own = all[hull()?.[0]];
     return own || Object.values(all).filter(o => o && D.VOYAGE[o.id]).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; };
   Q.voyageDefault = () => { const o = lastTrip(); return { id: o && D.VOYAGE[o.id] ? o.id : D.VOYAGES.filter(v => !v.chart).sort((a, b) => a.lvl - b.lvl)[0].id }; };
-  const remember = id => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || Q.forecasting || Q.sim.on) return;
+  const remember = id => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || D.VOYAGE[id].event || Q.forecasting || Q.sim.on) return;
     (Q.S.shipLast ||= {})[ship] = { id, at: Date.now() }; };
   /* a ship reaches its own class's islands and the first of the next */
   Q.shipReaches = (tier, v) => tier > 0 && (v.boat <= tier || v === D.VOYAGES.filter(o => o.boat === tier + 1).sort((a, b) => a.lvl - b.lvl)[0]);
@@ -115,7 +115,7 @@
   const returned = sail.done;
   sail.done = a => {
     const v = D.VOYAGE[a.id];
-    if (!v || Q.forecasting) return returned(a);
+    if (!v || v.event || Q.forecasting) return returned(a);
     const result = returned(a);
     if (Q.chance(ASHORE)) {
       const town = D.TOWNS[Math.min(D.TOWNS.length-1, Math.floor(v.lvl/12))];
@@ -253,7 +253,7 @@
   const fleetTab = () => UI.fleetPage && Q.depthSysStep && Q.depthSysStep('sailing', 'fleet');
   UI.V.sailing = () => {
     const step = fleetTab(), fleetOn = !!step && Q.depthSys('sailing', 'fleet'), learned = Q.skillUnlocked('sailing');
-    const tab = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !learned ? 'yard' : UI.tab.sailingDock === 'fleet' && fleetOn ? 'fleet' : 'depart';
+    const tab = !Q.boatTier() && !(Q.eventVoyages && Q.eventVoyages().length) || UI.tab.sailingDock === 'yard' || !learned ? 'yard' : UI.tab.sailingDock === 'fleet' && fleetOn ? 'fleet' : 'depart';
     if (tab === 'depart' && !UI.taskChoice.sailing && !(Q.act?.kind === 'sail')) UI.taskChoice.sailing = Q.voyageDefault().id;
     const lock = `disabled data-tip="text:The fleet opens at Sailing ${step ? step.lvl : 25}"`;
     const tabs = [['yard', 'Shipyard'], ['depart', 'Departures'], ...(step && learned ? [['fleet', 'The fleet']] : [])].map(([key, name]) =>
@@ -262,6 +262,8 @@
   };
   const locked = UI.lockedPage;
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
+  /* a route to a voyage opens the list it is on */
+  if (UI.focusTask) { const f0 = UI.focusTask; UI.focusTask = (p, id, ...r) => { if (p === 'sailing' && D.VOYAGE[id]) UI.tab.sailingDock = 'depart'; return f0(p, id, ...r); }; }
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
   UI.DO.yardhull = id => { if (UI.yardBuild) UI.yardBuild = null; UI.tab.shipyardHull = id; UI.tab.shipyardPart = 0; Q.sfx && Q.sfx('tab'); UI.render(false); };
   UI.DO.yardpart = i => { if (UI.yardBuild) { UI.yardBuild.t0 = performance.now() - BUILD_MS; return; } UI.tab.shipyardPart = Number(i) || 0; Q.sfx && Q.sfx('tab'); UI.render(false); };

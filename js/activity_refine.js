@@ -97,7 +97,7 @@ UI.DO.tdmore = (a, b, el) => { UI.tab['tdmore:' + moreKey(a)] = !UI.taskMoreOpen
    takes it further ("Dry pepper berries into peppercorns. Grind them next.") */
 const lc = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
 const mainIn = r => { const P = Q.WORK_PROGRESS; return (P && P.mainInput ? P.mainInput(r, D) : null) || Object.keys(r.in || {})[0] || null; };
-UI.recipeAct = (sk, r) => { if (sk !== 'cooking' && sk !== 'farming' || !r || !r.in) return {};
+UI.recipeAct = (sk, r) => { if (sk !== 'cooking' && sk !== 'farming' || !r || !r.in) return {}; if (r.act) return { act: r.act, lead: r.lead || '', ...(r.scene || {}) };
   const v = sk === 'cooking' ? 'Cook' : r.verb, inId = mainIn(r); if (!v || !inId || !D.ITEMS[inId]) return {};
   const outs = Object.keys(r.out || {}).filter(id => D.ITEMS[id]).map(id => lc(D.ITEMS[id].name)), inName = lc(D.ITEMS[inId].name);
   const first = Object.keys(r.out || {})[0], next = first && (D.RLIST[sk] || []).find(x => x !== r && x.verb && mainIn(x) === first && Q.recipeDiscovered && Q.recipeDiscovered(x));

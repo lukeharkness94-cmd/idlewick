@@ -6,7 +6,7 @@
 const D = window.DQ.data;
 /* what each pool holds: from the things that skill makes, by id */
 D.ORDER_POOLS = {
-  logs: /^log_/, fish: /^raw_/, metal: /^ore_(tin|copper|iron|coal|silver|gold|mithril|bogiron|adamant|runite|astralite)$/, stone: /^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|skyglass|voidstone)$/,
+  logs: /^log_/, fish: /^raw_/, metal: /^ore_(tin|copper|iron|coal|silver|gold|mithril|bogiron|adamant|runite|astralite)$/, stone: /^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|crystal|skyglass|voidstone)$/,
   veg: /^crop_(potato|onion|cabbage|oats|wheat|strawberry|pumpkin|rosehead|butterspud|honeyberry|moonmelon|starfruit)$/, greens: /^crop_(potato|onion|cabbage|pumpkin|rosehead|butterspud)$/, flax: /^crop_flax$/, meat: /^raw_/, pelt: /^(fur_pelt|down)$/,
   supper: 'food', bars: /^bar_/, cloth: /^cloth$/, thread: /^(cloth|string)$/, trinket: /_charm$|^(ring|amulet)_/, trap: /^(wooden_trap|live_trap|fowling_net|warded_snare|rope_halter|reinforced_trap|precision_trap|ironjaw_cage|starwoven_net|rune_trap|fish_pot)$/,
   shield: /_shield$/, planks: /^plank_/, potion: 'any', shard: /^shard_/, gem: /^gem_/

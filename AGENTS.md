@@ -1601,17 +1601,24 @@ dated line to the history file.
   towers (visible but locked until Combat 10, including direct fights, `D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio. The Hollow Spire's top floor is the one that says it's an optional stretch and what to bring (`stretch` in
   `D.TOWERS`; owner, 25 Dec 2026).
 - **Something happens to a restored town, for good** (owner, 28 Dec 2026: "I wanted them to be big world-changing events"; polled:
-  "Permanent", "All three", "After full restoration", "One new thing to do"; `js/town_events.js`, words and numbers
-  `js/town_events_data.js`, scenes `js/town_event_art.js`, the page `js/town_event_ui.js`, drawings `js/hand_events_1.js`,
-  `tests/town-events.cjs`): about three hours of play after a town's last building, one town at a time (Withy Green, Mossbarrow,
-  Saltmere). Two signs come first, in the scene and as somebody's line in the bell; then a big moment, and the first look at the town
+  "Permanent", "After full restoration", "One new thing to do", then "All five" and "Same as the first three"; `js/town_events.js`, words and numbers
+  `js/town_events_data.js`, scenes `js/town_event_art.js` and `_2.js`, the page `js/town_event_ui.js`, drawings `js/hand_events_1.js` and
+  `_2.js`, the whale's landing `js/scenery_events.js`,
+  `tests/town-events.cjs`): about three hours of play after a town's last building, one town at a time in the map's order.
+  Two signs come first, in the scene and as somebody's line in the bell; then a big moment, and the first look at the town
   plays the night through (a click finishes it, calm shows the morning). Time away moves the clock but stops ten minutes short, so
   it is always seen. No choice, no percentage. **Withy Green gets a river**: the withy eel (Fishing 28, `event` on the spot and the
   recipe keeps both unheard of until then) and its pie. **A ship runs aground at Saltmere**: a row on Exploration (20), five decks
   searched in order (20 to 60 searches), each with a story and a thing for the shelf; the hold then refills for ever. **The hill at
   Mossbarrow is a giant**: Dodd asks for 30 to 60 of something the hero can cook, pays a little over its worth in ore the hero can
-  mine, sleeps three hours, and leaves keepsakes at meals 1, 4 and 8. Saved in `S.events`; nothing in a forecast. The other five
-  towns' events are shown to the owner as drawings first; a new one needs its scene in four stages, two signs and a thing to do.
+  mine, sleeps three hours, and leaves keepsakes at meals 1, 4 and 8. **Mammoths thaw out at Cold
+  Edge**: comb one for an animal feed on the farm's Processing tab (Farming 50) and the wool makes cloth and an armchair. **Mucklefen
+  grows mushrooms the size of houses**: a tree (Woodcutting 64) with planks, a stool and a parasol of its own. **The mountain splits
+  at Smeltham**: crystal to mine (74) for a charm and a lamp. **A sky whale moors at Highstairs**: a voyage with no ship in it
+  (Sailing 84, `D.VOYAGE.whale`, never in `D.VOYAGES`) and a fruit for a crumble. **The old court holds a ball at the Hollow Crown**:
+  its ghosts' pockets (Thieving 92). Saved in `S.events`; nothing in a forecast. Whatever an event brings carries `event: <town>` and
+  is on no list, in no tooltip and promised by no level until that day (`DQ.eventShut`, `DQ.unlockNews`). A new event is shown to the
+  owner as drawings first and needs its scene in four stages, two signs and a thing to do.
 - **Nothing waits on a decision** (owner, 28 Dec 2026: "let's get rid of the decisions in town ... they're just another button to
   click at this point"): there are no world events, no away encounters, no Decisions waiting and no building damage. Anything that
   replaces them has to change the town you can see, and is shown to the owner as concepts first. **What they gave turns up at work**
@@ -1661,7 +1668,7 @@ dated line to the history file.
   mithril or ember cores. A change to one price keeps the totals. **Decor** is only for looks: no stat, XP or unlock,
   never an inventory item. Each room has six spots, three on the shelf and three on the floor (`D.DECOR_SLOTS`, one
   table in room-picture pixels beside the fittings' places `D.DECOR_FIT`; no box touches another), and the catalogue
-  (`D.DECOR_LIST`, 47 pieces: 42 sold, six themed to each room, 250 to 5,000 coins, and five only a carpenter can make;
+  (`D.DECOR_LIST`, 51 pieces with the four an event brings: 42 sold, six themed to each room, 250 to 5,000 coins, and nine only a carpenter can make;
   a name and one dry line each; the 34 supper keepsakes, and what the ship and the giant leave, join it once they are yours and are never sold) goes in any spot of any built room and in the two spots of a town house. Fifteen of them can be made at Carpentry's bench
   (`D.FURNITURE`, once each; made or bought, it is the same piece). A piece is bought once, spent and saved together or not at all, then placed, moved, swapped
   and taken down for nothing; a piece stands in at most one spot. Each piece is its own 16 × 16 drawing in the

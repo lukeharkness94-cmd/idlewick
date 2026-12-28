@@ -8793,6 +8793,7 @@ const DQ = window.DQ;
 DQ.$ = (s, r = document) => r.querySelector(s);
 DQ.$$ = (s, r = document) => [...r.querySelectorAll(s)];
 DQ.acceptLabel = () => 'Accept quest';
+DQ.eventShut = () => false;
 DQ.aN = w => (/^(hour|honest|heir)/i.test(w) ? 'an' : /^(uni|use|eu|one)/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a') + ' ' + w;
 DQ.nOf = (n, one, many) => `${n} ${+String(n).replace(/,/g, '') === 1 ? one : (many || one + 's')}`;
 DQ.fmt = n => Math.floor(n).toLocaleString('en-US');
@@ -11160,26 +11161,56 @@ C.walk = Object.fromEntries(C.long.map(w => [w.id, w]));
 const Q = window.DQ, D = Q.data, HOUR = 3600000, MIN = 60000;
 const E = D.TOWN_EVENTS = {
   sign: [20 * MIN, 100 * MIN], wait: 3 * HOUR, eve: 10 * MIN,
-  order: ['willowbrook', 'mossbarrow', 'saltmere'],
+  order: ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow'],
   town: {
-    willowbrook: { icon: 'fishing', col: '#5fa8d8', title: 'Withy Green has a river', name: 'The river', spot: 'The river',
+    willowbrook: { icon: 'fishing', col: '#5fa8d8', title: 'Withy Green has a river', name: 'The river', spot: 'The river', mark: 'river:card',
       news: 'It rained all night and the ditch came over the grass. It hasn’t gone back down. One cottage floated off, landed on an island and stayed there.',
       line: 'The ditch came up in the night and never went back down. The Tansleys’ cottage floated off with the Tansleys in it, and they say the view’s better from the island.',
       gives: 'There are withy eels in the river, and nowhere else.',
       signs: [['There’s water in the ditch', 'Old Brannoc: “The ditch at the bottom of the green has filled right up, and I only cleared it last month. I can’t work out where the water’s coming from.”'],
         ['The ditch is over its banks', 'Elder Peg: “There’s water on the grass past the washing line now, pet. I’ve moved the hens up the lane, to be on the safe side.”']] },
-    mossbarrow: { icon: 'cooking', col: '#93ad58', title: 'The hill at Mossbarrow has woken up', name: 'The giant', spot: 'The giant',
+    mossbarrow: { icon: 'cooking', col: '#93ad58', title: 'The hill at Mossbarrow has woken up', name: 'The giant', spot: 'The giant', mark: 'giant:card',
       news: 'It’s a giant. He’s been asleep behind the hedge for four hundred years with sheep on his head, and he’d like something to eat.',
       line: 'He lay down behind the hedge for an hour, four hundred years ago. The sheep were on him when he woke up and he doesn’t like to move them.',
       gives: 'He asks for enormous meals, and pays with what he finds in his hill.',
       signs: [['The hill looks taller', 'Hunter Wynn: “The hill behind the hedge... was it that high yesterday? I only ask because I was counting the sheep on it.”'],
         ['The hill is snoring', 'Granny Bramble: “I put my ear to that hill this morning, dear, and it’s snoring. The goats won’t go near it.”']] },
-    saltmere: { icon: 'sailing', col: '#d8a25a', title: 'A ship has run aground at Saltmere', name: 'The Good Intentions', spot: 'The Good Intentions',
+    saltmere: { icon: 'sailing', col: '#d8a25a', title: 'A ship has run aground at Saltmere', name: 'The Good Intentions', spot: 'The Good Intentions', mark: 'ship:card',
       news: 'She came in on the storm and hit the rocks by the jetty. Everybody got off safely, and most of them have got back on again to hang up the washing.',
       line: 'She’s called the Good Intentions. She was bringing two hundred doors up the coast when the captain saw a light and steered for it. It was the lighthouse.',
       gives: 'There are five decks to search, a bit at a time.',
       signs: [['A lantern in the harbour', 'Harbourmaster Ilsa: “There’s a ship’s lantern floating by the jetty and it’s still lit. I’ve asked round every boat we have, and nobody’s missing one.”'],
-        ['More things in the harbour', 'Harbourmaster Ilsa: “Two barrels, a crate and part of a mast have come in since breakfast. None of it’s on my list, and I’ve been through the list twice.”']] }
+        ['More things in the harbour', 'Harbourmaster Ilsa: “Two barrels, a crate and part of a mast have come in since breakfast. None of it’s on my list, and I’ve been through the list twice.”']] },
+    ironpeak: { icon: 'farming', col: '#b98458', title: 'There are mammoths at Cold Edge', name: 'The mammoths', spot: 'The mammoths', mark: 'mammoth:card',
+      news: 'The ice by the valley road melted all at once, and two mammoths and a calf walked out of it. They’ve found the warm pool and they won’t get out.',
+      line: 'They were in the ice for ten thousand years and they came out wanting a bath. Smith Grotta knitted the calf a scarf. She says she didn’t.',
+      gives: 'They like being combed, and you can keep the wool.',
+      signs: [['There’s a tusk in the snow', 'Foreman Dagna: “Right. There’s a tusk sticking out of the snow by the valley road. Has anybody lost a tusk? No? Then nobody touches it till I’ve put a rope round it.”'],
+        ['Something’s in the ice', 'Hearthkeeper Brunn: “Come and look at this! The ice has gone clear as a window, and there’s a great big hairy... hold on, that’s the soup boiling over. Go and look, though!”']] },
+    gloomfen: { icon: 'woodcutting', col: '#8a6ad0', title: 'Giant mushrooms have come up at Mucklefen', name: 'The mushrooms', spot: 'The mushrooms', mark: 'mushroom:card',
+      news: 'They came up in one night. The biggest is taller than the ferry house, and two families have already moved into it.',
+      line: 'Nobody planted them. Boatwright Sorrel went to bed next to a shed and woke up next to a mushroom, and the shed was on top of it.',
+      gives: 'You can cut the stalks for mushroom wood, and they grow back.',
+      signs: [['Mushrooms by the boardwalk', 'Mother Alder: “There’s a ring of mushrooms come up by the boardwalk. Don’t eat one. If you’ve already eaten one, come and see me and bring a bucket.”'],
+        ['The mushrooms are bigger', 'Boatwright Sorrel: “I’m sorry to bother you with it. Those mushrooms were up to my ankle at breakfast. I’ve just tied a boat to one.”']] },
+    emberfall: { icon: 'mining', col: '#c98ae6', title: 'The mountain at Smeltham has split open', name: 'The split mountain', spot: 'The split mountain', mark: 'crystal:card',
+      news: 'It went off like a dropped tray at four in the morning. The mountain’s open from top to bottom, and it’s full of crystal.',
+      line: 'It was hollow the whole time. Quartermaster Bax has started counting the crystals. He’s up to nine hundred and he’s asked everybody to stop talking to him.',
+      gives: 'You can mine the crystal, and nobody’s found the back of it.',
+      signs: [['There’s a crack in the mountain', 'Dob the smith: “There’s a crack in the mountain, and it’s glowing! It isn’t the forge, I went and checked. Mind yourself if you go up and look.”'],
+        ['The crack’s wider', 'Warden Ignis: “The crack’s twice as wide as it was yesterday, and bits are falling out of it. I’m worried about it. I’ve moved everybody who sleeps on that side of the wall.”']] },
+    skyreach: { icon: 'sailing', col: '#7fb4dd', title: 'There’s a whale at Highstairs', name: 'The sky whale', spot: 'The sky whale', mark: 'whale:card',
+      news: 'It came down out of the clouds and lay along the top of the peak. There’s a house on its back, with washing out.',
+      line: 'It’s a sky whale, and it’s stopped here for a rest. The Pennywhistles have lived on its back for three generations, and they’ve let down a ladder.',
+      gives: 'You can ride the whale. It goes out in the morning and comes back for its tea.',
+      signs: [['There’s an odd cloud', 'Brother Aldous: “There’s a cloud... give me a moment... there’s a cloud by the top stair, and it’s going the wrong way. The others are going left. It’s leek soup today.”'],
+        ['The cloud has a tail', 'Abbot Tull: “Have you ever seen a cloud with a tail? I’ve been watching one all morning, and I think it’s been watching me.”']] },
+    hollow: { icon: 'thieving', col: '#93bce6', title: 'The old court has come back', name: 'The ball', spot: 'The ball', mark: 'ghost:card',
+      news: 'All the candles lit themselves at midnight and the whole court walked in through the walls. They’re having the ball they never got round to.',
+      line: 'They’ve been dead for a hundred years and they’ve still got all their jewellery on. None of them has noticed that the roof’s gone.',
+      gives: 'Nobody at the ball is watching their pockets.',
+      signs: [['Somebody’s laid the table', 'Hester: “Was it you who laid the long table? It’s set for forty. I’ve only got two people staying, and one of them’s in bed with a cold.”'],
+        ['There’s music in the palace', 'The Last Herald: “I heard the band tuning up for the ball. That is, there was going to be a ball. It was a hundred years ago. I’m so sorry, but I did hear it.”']] }
   },
   ship: { id: 'search_ship', lvl: 20, town: 'saltmere',
     decks: [
@@ -11203,6 +11234,36 @@ D.NODES.fish.push(eel); D.NODE['fish:withyeel'] = eel;
 const add = r => { D.RECIPES[r.id] = r; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(r); return r; };
 add(like(D.RECIPES.cook_mackerel_pie, { id: 'cook_eel_pie', name: 'Eel pie', lvl: 29, xp: 107, in: { raw_withyeel: 1, crop_wheat: 1 }, out: { eel_pie: 1 }, event: 'willowbrook' }));
 const sh = E.ship; add({ id: sh.id, skill: 'exploration', lvl: sh.lvl, name: 'The Good Intentions', tab: 'The ship', in: { bread: 1 }, out: { ...sh.decks[0].out }, t: 20000, xp: Math.round(20 * (6 + sh.lvl * .42)), ev: 'survey', cross: true, ship: true, event: 'saltmere', note: 'Search the ship one deck at a time.' });
+const thing = (id, name, ic, col, val, desc, o = {}) => (I[id] = Object.assign({ id, name, ic, col, val, type: 'resource', buy: Math.ceil(val * 5), desc }, o));
+thing('mammoth_wool', 'Mammoth wool', 'bit', '#955f3e', 18, 'Ten thousand years old and it’s barely been worn.', { type: 'produce' });
+add({ id: 'proc_mammoth_wool', verb: 'Comb', skill: 'farming', tab: 'Mammoths', name: 'Mammoth wool', lvl: 50, xp: 72, t: 3000, in: { feed: 1 }, out: { mammoth_wool: 2 }, ev: 'process', event: 'ironpeak', act: 'Comb a mammoth', lead: 'A mammoth stands still for as long as there’s feed in front of it.', scene: { spec: 'comb', land: 'ironpeak', landKind: 'hunt', landKey: 'hunting', pic: 'mammoth', picName: 'A mammoth' } });
+add({ id: 'craft_mammoth_cloth', skill: 'crafting', tab: 'Leather', name: 'Mammoth cloth', lvl: 44, xp: 86, t: 2800, in: { mammoth_wool: 2 }, out: { cloth: 3 }, ev: 'craft', event: 'ironpeak' });
+const spot = (kind, from, o) => { const n = like(D.NODE[kind + ':' + from], o); D.NODES[kind].push(n); D.NODE[kind + ':' + n.id] = n; return n; };
+const curio = (kind, id, name, val, desc) => { const k = `rare_${kind}_${id}`; I[k] = { id: k, name, type: 'curio', ic: 'gem', col: '#f0c84a', val, buy: 0, rare: true, desc, depthRare: `${kind}:${id}` }; };
+thing('log_mushroom', 'Mushroom wood', 'log', '#8a6ad0', 52, 'It’s as light as bread and it squeaks when you cut it.');
+thing('plank_mushroom', 'Mushroom planks', 'plank', '#e2cfb4', 63, 'They’re soft underfoot. Furniture made of them never scrapes the floor.', { wood: 'mushroom' });
+spot('wood', 'mangrove', { id: 'mushroom', name: 'House mushroom', lvl: 64, xp: 171, t: 3300, item: 'log_mushroom', col: '#8a6ad0', event: 'gloomfen' });
+curio('wood', 'mushroom', 'Mushroom with a front door', 360, 'It has a door, two windows and a tiny doormat. Nobody answers.');
+add(like(D.RECIPES.saw_yew, { id: 'saw_mushroom', name: 'Mushroom planks', lvl: 65, xp: 104, in: { log_mushroom: 1 }, out: { plank_mushroom: 1 }, event: 'gloomfen' }));
+thing('ore_crystal', 'Mountain crystal', 'ore', '#c98ae6', 131, 'It hums if you hold it up to your ear.');
+spot('mine', 'obsidian', { id: 'crystal', name: 'Mountain crystal', lvl: 74, xp: 122, t: 3950, item: 'ore_crystal', col: '#c98ae6', event: 'emberfall' });
+curio('mine', 'crystal', 'Crystal with a snail in it', 410, 'The snail’s fine. It looks round at you when you turn the crystal over.');
+thing('crystal_charm', 'Crystal charm', 'amulet', '#c98ae6', 534, undefined, { type: 'gear', slot: 'amulet', b: {}, charm: { skill: 'enchanting', xp: .07 }, sub: '+7% XP in Enchanting while worn' }); delete I.crystal_charm.desc;
+add(like(D.RECIPES.craft_obsidian_charm, { id: 'craft_crystal_charm', name: 'Crystal charm', lvl: 76, xp: 152, in: { ore_crystal: 3, string: 1 }, out: { crystal_charm: 1 }, event: 'emberfall' }));
+thing('whale_plum', 'Whaleback plums', 'food', '#8a4f9e', 60, 'They grow on the whale’s back, about where you’d put a saddle.', { type: 'produce' });
+D.VOYAGE.whale = { id: 'whale', name: 'The sky whale', lvl: 84, boat: 0, xp: 3220, t: 78000, coins: [700, 1400], loot: [['whale_plum', [3, 6], .9], ['raw_skyfin', [3, 6], .7], ['gem_diamond', [1, 1], .25]], blurb: 'It goes out over the clouds and round the back of the moon, and it stops for anybody who waves.', event: 'skyreach' };
+curio('sail', 'whale', 'Whale’s other hat', 460, 'It was behind the chimney. The Pennywhistles say the whale has a better one for Sundays.');
+Object.assign(I.whale_crumble = like(I.eel_pie, { id: 'whale_crumble', name: 'Whaleback crumble', col: '#b06a4a', val: 262, heal: 30 }), { buy: 655, desc: 'Plums underneath and oats on top. The whale has asked for the recipe.' }); delete I.whale_crumble.dish; delete I.whale_crumble.sub;
+add(like(D.RECIPES.cook_honey_roast, { id: 'cook_whale_crumble', name: 'Whaleback crumble', lvl: 87, xp: 292, in: { whale_plum: 3, butter: 1, rolled_oats: 1 }, out: { whale_crumble: 1 }, event: 'skyreach' }));
+spot('thieve', 'steward', { id: 'ghost', name: 'Ghost at the ball', lvl: 92, xp: 95, t: 2400, cmin: 262, cmax: 600, dmg: 25, loot: ['gem_diamond', .05], col: '#93bce6', event: 'hollow' });
+curio('thieve', 'ghost', 'Ghost’s dance card', 500, 'Every dance is taken. The last one’s been promised to eleven people.');
+E.decor = [['mammoth_chair', 'parlour', 'Mammoth-wool armchair', 'You sit down for five minutes and it’s Thursday.', 'ironpeak', 54, { plank_yew: 8, mammoth_wool: 20 }, 2450],
+  ['mushroom_stool', 'kitchen', 'Mushroom stool', 'It gives a bit when you sit on it, and then it gives it back.', 'gloomfen', 66, { plank_mushroom: 10 }, 3750],
+  ['mushroom_parasol', 'bedroom', 'Mushroom parasol', 'It keeps the rain off. You’re indoors, but it’s nice to know.', 'gloomfen', 71, { plank_mushroom: 16, cloth: 3 }, 4200],
+  ['crystal_lamp', 'quarters', 'Crystal lamp', 'You can’t find a way to turn it off. You’ve put a sock on it at night.', 'emberfall', 76, { plank_magic: 8, ore_crystal: 10 }, 4900]].map(([id, room, name, line, event, lvl, input, xp]) => {
+  I['made_' + id] = like(I.made_rocking_chair, { id: 'made_' + id, name, furniture: id }); D.FURNITURE[id] = lvl;
+  add(like(D.RECIPES.furnish_rocking_chair, { id: 'furnish_' + id, name, lvl, xp, in: input, out: { ['made_' + id]: 1 }, furniture: id, event }));
+  return { id, room, name, price: 0, line, made: true, event }; });
 D.KEEPSAKES = D.KEEPSAKES || {}; for (const [id, name, line] of [...sh.decks.map(d => d.keep), ...Object.values(E.giant.keeps)]) D.KEEPSAKES['keep_' + id] = { id: 'keep_' + id, name, line, price: 0, keep: id };
 })();
 
@@ -17164,7 +17225,7 @@ const planFor = town => planOf(town) || planOf('willowbrook');
 const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town), P = planFor(town); let k = 0;
   return sites.map((id, i) => { const at = P.sites[id] || P.sites[D.PROJECTS[id].art] || P.spare[k++ % P.spare.length]; return { id, i, X: at[0], Y: at[1] }; }).sort((a, b) => a.Y - b.Y); };
 const townWalks = town => { const w = planFor(town).walk, E = A.TOWN_EVENT_ART; return E && DQ.townEventShown ? E.walks(town, w, DQ.townEventShown(town)) : w; };
-const townBell = town => planFor(town).bell;
+const townBell = town => { const E = A.TOWN_EVENT_ART, ev = E && DQ.townEventShown && DQ.townEventShown(town); return ev && E.moved(town, ev).bell || planFor(town).bell; };
 const townClear = town => planFor(town).clear;
 const houseAt = town => planFor(town).house;
 const houseLook = (town, owned) => Object.assign({ lit: !!owned, board: !owned }, planFor(town).house.look);
@@ -21626,7 +21687,7 @@ const LIVESTOCK = { hen: .45, cow: [1.5, 2.4], sheep: .95, pig: [.8, 1.7], goat:
 const FISH = { shrimp: .08, minnow: .07, sardine: .2, perch: .3, herring: .3, mackerel: .35, grayling: .4, bogpuffer: .4, bream: .45, flounder: .45,
   withyeel: .75, trout: .5, lobster: .5, char: .6, carp: .7, salmon: .8, cinderfish: .8, anglerfish: .9, pike: 1.0, monkfish: 1.0, ghostfin: 1.0, skyfin: 1.2,
   catfish: 1.5, bogray: 1.5, tuna: 2.0, basaltjaw: 2.0, voideel: 2.0, stormray: 2.5, swordfish: 3.0, shark: 3.5 };
-const TREE = { flax: 1.0, hazel: 5, elder: 5, normal: 9, mangrove: 8, birch: 15, willow: 12, yew: 12, cinderbark: 12, wraithbark: 12,
+const TREE = { flax: 1.0, hazel: 5, elder: 5, mushroom: 6, normal: 9, mangrove: 8, birch: 15, willow: 12, yew: 12, cinderbark: 12, wraithbark: 12,
   maple: 15, magic: 15, palm: 15, gloomwood: 15, oak: 20, ash: 20, cedar: 25, pine: 25, windpine: 25 };
 const BUILDING = { door: 2.0, doorW: .9, sill: .9, storey: 2.6, slab: .24, wall: .3, eaves: 2.7, ridge: 5.5, table: .75 };
 const LOCK = { box: .5, cashchest: .4, casket: .45, safe: 1.5, bigsafe: 2.0, gate: 2.2, vaultdoor: 2.4, lastdoor: 2.4, dial: 1.25 };
@@ -22989,7 +23050,7 @@ const MAT_WORDS = {
   cloth: /\b(robe|hood|cloth|wool|woollen|cloak|cape|mantle|silk|linen|flax|thread|weave|thornweave|woven|starwoven|sash|tunic|scarf|knot|cord|rope|net|feather|feed|sack|hat)\b/,
   leather: /\b(leather|hide|cowhide|pelt|coif|chaps|vest|scale|bogscale|drakehide|frostpelt|coat|jerkin|boots|gloves?|pouch|string)\b/,
   gem: /\b(gems?|sapphire|emerald|ruby|diamond|quartz|amber|jet|jade|moonstone|bloodstone|obsidian|skyglass|nullite|crystal|pearl|opal|glass|lens|shard|star|core|rune|charm|pendant)\b/,
-  wood: /\b(logs?|planks?|bow|longbow|shortbow|recurve|greatbow|staff|wand|wood|wooden|trap|boat|skiff|cog|sloop|caravel|galleon|bone|tusk|oak|willow|maple|yew|birch|elder|hazel|ash|palm|cedar|pine|mangrove|cinderbark|windpine|wraithbark|gloomwood|wicker|chest|arrows?)\b/,
+  wood: /\b(logs?|planks?|bow|longbow|shortbow|recurve|greatbow|staff|wand|wood|wooden|trap|boat|skiff|cog|sloop|caravel|galleon|bone|tusk|oak|willow|maple|yew|birch|elder|hazel|ash|palm|cedar|pine|mangrove|cinderbark|windpine|wraithbark|gloomwood|mushroom|wicker|chest|arrows?)\b/,
   metal: /\b(bronze|iron|steel|mithril|adamant|runite|astral|gold|silver|copper|tin|metal|bars?|ores?|bell|lantern|cage|crown|helm|greathelm|blade|sword|sabre|saber|dagger|knife|hammer|maul|axe|pick|pickaxe|hoe|rod|torc|censer|chain)\b/,
 };
 DQ.itemMaterial = id => {
@@ -23465,7 +23526,7 @@ const notify = o => {
   const s = DQ.S.settings, tier = DQ.noteTier(o);
   logNote(o);
   if (o.kind === 'level' && o.skill && o.to > o.from && !DQ.sim.on) {
-    const sk = o.skill, sd = DQ.data.SK[sk], book = DQ.data.UNL[sk] || {};
+    const sk = o.skill, sd = DQ.data.SK[sk], book = DQ.unlockNews(sk);
     let announced = false;
     for (let level = o.from + 1; level <= o.to; level++) {
       for (const name of new Set(book[level] || [])) {
@@ -23770,12 +23831,12 @@ DQ.addXp = (sk, base, o = {}) => {
 };
 DQ.unlockNews = sk => Object.fromEntries(Object.entries(D.UNL[sk] || {}).filter(([, names]) => names.length));
 function unlockText(sk, from, to) {
-  const list = []; for (let l = from + 1; l <= to; l++) list.push(...((D.UNL[sk] || {})[l] || []));
+  const list = [], book = DQ.unlockNews(sk); for (let l = from + 1; l <= to; l++) list.push(...(book[l] || []));
   if (!list.length) return '';
   return DQ.unlockSay ? DQ.unlockSay(sk, list) : 'Unlocked: ' + list.join(', ') + '.';
 }
 function levelAction(sk, from, to) {
-  const sd = D.SK[sk], recipe = (D.RLIST[sk] || []).filter(r => r.lvl > from && r.lvl <= to).sort((a, b) => b.lvl - a.lvl)[0];
+  const sd = D.SK[sk], recipe = (D.RLIST[sk] || []).filter(r => r.lvl > from && r.lvl <= to && !DQ.eventShut(r)).sort((a, b) => b.lvl - a.lvl)[0];
   const node = !recipe && Object.values(D.NODES || {}).flat().filter(n => n.skill === sk && n.lvl > from && n.lvl <= to && DQ.nodeHere(n)).sort((a, b) => b.lvl - a.lvl)[0];
   const target = recipe || node;
   if (target && DQ.ui && DQ.ui.focusTask) return { label: `Open ${target.name}`, fn: () => DQ.ui.focusTask(sd.page, target.id, recipe ? recipe.tab : null, sk) };
@@ -26023,7 +26084,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
       <span class="choice-art">${art(c,96)}</span>${c.secret?'<span class="recipe-origin" title="Learned from a discovered recipe">'+ico('book')+' Found recipe</span>':''}${!c.locked && DQ.mastBadge ? DQ.mastBadge(kind, c.id) : ''}${!c.locked && DQ.gearMark ? (g => g && D.ITEMS[g] && D.ITEMS[g].slot ? DQ.gearMark(g) : '')(c.yieldId || (c.artKind === 'item' ? c.artId || c.id : null)) : ''}<b>${c.locked&&!c.revealed?'???':esc(key==='exploration'?c.name.replace(/ field chart$/,''):c.name) }</b><small>${c.locked?`${ico('lock')}<span>${esc(requirementLabel)}</span>`:c.caption||esc(c.reason||'')}</small>${c.locked?'':`<span class="choice-state">${working?'Working':c.stateText?c.stateText:c.locked?'Locked':c.away?'Travel required':''}</span>`}${working?`<span class="bar prog"><i data-prog="${kind}:${c.id}"></i></span>`:''}</button>`;
   }).join('') + more || UI.emptyState('lens', 'Nobody’s written that recipe down.', 'No recipes match. Try another category.')}</div></section>`;
   if(kind==='fight')return `<section class="panel encounter-controls"><div class="phead"><h2>${esc(choice.name)}</h2><small>Combat <b data-b="combat"></b></small></div>${action}<div class="task-summary">${choice.info||''}</div></section>${cards}`;
-  const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="${(land => `--landscape:url('${land}')${DQ.districtSky && DQ.districtSky(land) ? `;--sky:${DQ.districtSky(land)}` : ''}`)(DQ.districtUrl ? DQ.districtUrl(choice.land || S().town, kind, key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : '')}"><span class="scene-target">${kind==='thieve'&&!choice.locked&&!choice.blackout&&DQ.pixelArt?.MARK_SIDE?.[choice.id]?`<img class="px mark-side" src="${DQ.pixelArt.markSideUrl(choice.id)}" width="72" height="96" data-snapped="1" alt="${esc(choice.name)}" draggable="false">`:art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><span class="yield-text">Produces${!choice.locked&&!choice.blackout&&choice.name!=='???'&&D.ITEMS[choice.yieldId]?`: <b>${esc(D.ITEMS[choice.yieldId].name)}</b>`:''}</span>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:!choice.locked&&!choice.blackout&&DQ.workRig&&(()=>{try{return DQ.workRig.specFor({kind,id:choice.id});}catch(e){return null;}})()?`<span class="scene-worker ready wr-rest" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span>` :''}</div>
+  const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="${(land => `--landscape:url('${land}')${DQ.districtSky && DQ.districtSky(land) ? `;--sky:${DQ.districtSky(land)}` : ''}`)(DQ.districtUrl ? DQ.districtUrl(choice.land || S().town, choice.landKind || kind, choice.landKey || key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : '')}"><span class="scene-target">${choice.pic&&DQ.pixelArt?.EVENT_PICS?.[choice.pic]?`<img class="px mark-side" src="${DQ.pixelArt.eventPicUrl(choice.pic)}" ${DQ.pixelArt.EVENT_PICS[choice.pic].size} data-snapped="1" alt="${esc(choice.picName||choice.name)}" draggable="false">`:kind==='thieve'&&!choice.locked&&!choice.blackout&&DQ.pixelArt?.MARK_SIDE?.[choice.id]?`<img class="px mark-side" src="${DQ.pixelArt.markSideUrl(choice.id)}" width="72" height="96" data-snapped="1" alt="${esc(choice.name)}" draggable="false">`:art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><span class="yield-text">Produces${!choice.locked&&!choice.blackout&&choice.name!=='???'&&D.ITEMS[choice.yieldId]?`: <b>${esc(D.ITEMS[choice.yieldId].name)}</b>`:''}</span>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:!choice.locked&&!choice.blackout&&DQ.workRig&&(()=>{try{return DQ.workRig.specFor({kind,id:choice.id});}catch(e){return null;}})()?`<span class="scene-worker ready wr-rest" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span>` :''}</div>
     <div class="activity-caption"><div class="activity-controls"><div class="phead"><h2>${esc(choice.name)}</h2>${choice.lead&&!choice.blackout?`<p class="task-lead">${esc(choice.lead)}</p>`:''}</div><span class="bar prog activity-progress${running?'':' idle'}" ${running?'role="img" aria-label="Current action progress"':'aria-hidden="true"'}><i ${running?'data-prog="@"':''}></i></span>${action}</div><div class="activity-detail${UI.taskMore&&UI.taskMore(kind)?` td-fold${UI.taskMoreOpen(kind)?' td-open':''}`:''}">${!choice.locked && UI.activityPreparation ? UI.activityPreparation(key, kind, choice) : ''}<div class="task-summary">${choice.info||''}${choice.blocked&&!running&&!choice.blackout?`<p class="${choice.done?'good':'bad'}">${esc(choice.reason)}</p>`:''}</div>${UI.taskMore&&!choice.locked?UI.taskMore(kind):''}${!choice.blackout && DQ.mastLine ? DQ.mastLine(kind, choice.id) : ''}</div></div></section>`;
   const toolbar = kind === 'recipe' && UI.taskToolbar[key] ? `<section class="panel activity-toolbar">${UI.taskToolbar[key]}</section>` : '';
   if (UI.LR_LIST.has(key + '/' + kind)) {
@@ -26042,7 +26103,7 @@ const KIND_OF = { fishing: 'fish', woodcutting: 'wood', mining: 'mine', thieving
 UI.thiefPerks = () => { const L = DQ.thiefLvl(), chip = (ic, t, on) => `<span class="thief-perk ${on ? '' : 'off'}">${ico(ic)}${t}</span>`;
   return `<div class="thief-perks">${chip('shop', `Shops ${(L * .15).toFixed(0)}% cheaper, sell ${(L * .2).toFixed(0)}% higher`, L >= 1)}${chip('pouch', L >= 20 ? `Chests +${L}% coins${L >= 30 ? ', extra gem' : ''}` : 'Lockpicking at 20', L >= 20)}</div>`; };
 UI.V.gather = sk => {
-  const kind=KIND_OF[sk],openNode=n=>DQ.lvl(sk)>=n.lvl&&DQ.townUnlocked(n.town),nodes=[...D.NODES[kind]].sort((a,b)=>(openNode(b)-openNode(a))||a.lvl-b.lvl);
+  const kind=KIND_OF[sk],openNode=n=>DQ.lvl(sk)>=n.lvl&&DQ.townUnlocked(n.town),nodes=D.NODES[kind].filter(n=>!DQ.eventShut(n)) .sort((a,b)=>(openNode(b)-openNode(a))||a.lvl-b.lvl);
   const choices=nodes.map(n=>{
     const away=!DQ.nodeHere(n)&&DQ.townUnlocked(n.town),levelLocked=DQ.lvl(sk)<n.lvl,townLocked=!DQ.townUnlocked(n.town),regional=DQ.nodeRegional(n);
     const town=D.TOWN[n.town],prev=D.TOWNS[town.idx-1];
@@ -27708,11 +27769,15 @@ const animal0 = DQ.animalPeriod; if (animal0) DQ.animalPeriod = a => animal0(a) 
 UI.V.carpentry = () => UI.V.recipes('carpentry');
 UI.V.sailing = () => {
   const tier = DQ.boatTier(), L = DQ.lvl('sailing');
+  const lootRow = v => `<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>`;
+  const events = (DQ.eventVoyages ? DQ.eventVoyages() : []).map(v => { const lock = L < v.lvl;
+    return { id: v.id, name: v.name, artKind: 'island', land: v.event, locked: lock, revealed: true, blocked: lock, reason: lock ? `Needs Sailing ${v.lvl}` : '', short: lock ? `Level ${v.lvl}` : '', caption: `Level ${v.lvl}, no ship needed`, stateText: '', act: 'Ride the whale',
+      info: `<p>${esc(v.blurb)}</p><p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP, ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s ride, ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}${lootRow(v)}` }; });
   const choices = D.VOYAGES.map(v => { const lvlLock = L < v.lvl, boatLock = DQ.canReachIsland ? !DQ.canReachIsland(v) : tier < v.boat, chartLock=!!v.chart&&!DQ.itemDiscovered(v.chart);
     return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Needs Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(needBoat(v)).toLowerCase()} or larger` : ''].filter(Boolean).join(', '),
       short: chartLock?'Survey chart needed':lvlLock ? `Level ${v.lvl}` : boatLock ? boatName(needBoat(v)) : '', caption: `Level ${v.lvl}, ${boatName(needBoat(v))}`, stateText: boatLock && !lvlLock ? `Needs a ${boatName(needBoat(v)).toLowerCase()}` : '',
-      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `You’re sailing the ${esc((DQ.sailingHullName?.() || boatName(tier)).toLowerCase())}.` : 'No boat yet.'} A bigger ship gets you to islands farther out.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Your shallow keel makes this trip 15% quicker</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP, ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage, ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
-  return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
+      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `You’re sailing the ${esc((DQ.sailingHullName?.() || boatName(tier)).toLowerCase())}.` : 'No boat yet.'} A bigger ship gets you to islands farther out.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Your shallow keel makes this trip 15% quicker</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP, ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage, ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}${lootRow(v)}` }; });
+  return UI.taskPanel('sailing', 'Sailing', 'sail', choices.concat(events), 'Sail to');
 };
 UI.V.beastmastery = () => UI.lockedPage('beastmastery');
 })();
@@ -29135,7 +29200,7 @@ UI.renderHud = () => {
   const a = DQ.act, sk = a && DQ.actSkill(), s = sk && D.SK[sk], fight = a && a.kind === 'fight' && D.MON[(UI.shownFoeId && UI.shownFoeId()) || a.id];
   UI.hudFoe = fight ? fight.id : null;
   const label = fight ? `${fight.boss ? 'Challenging' : 'Fighting'} ${fight.name}` : a ? DQ.actLabel().replace(/ rock$/, '') : '';
-  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
+  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind === 'sail' ? 'island' : a.kind, a.id, 48, '', DQ.actLabel()); })());
   const nowNames = fight ? [label, fight.name, (fight.boss && fight.boss.short) || fight.name.replace(/ of the tower$/, '')] : [label, label.replace(/^\S+ /, '')].map((s, i) => i ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');
@@ -31989,10 +32054,10 @@ const FAM = {}; for (const [f, s] of FAMILIES) for (const id of ids(s)) FAM[id] 
 const ARCH = { biped: 'Humanoids', spirit: 'Undead & spirits', flier: 'Birds & sky creatures', crawler: 'Small things', swarm: 'Small things', giant: 'Constructs, giants & elementals', blob: 'Constructs, giants & elementals', plant: 'Plants & fungi' };
 const creature = m => FAM[m.id] || (m.boss ? 'Legends: bosses' : m.mini ? 'Legends: challengers' : (() => { try { const a = Q.COMBAT_MOTION.archetypeOf(m); return ARCH[a && a.arch] || 'Mythic beasts'; } catch (e) { return 'Mythic beasts'; } })());
 const HABITAT = {}; for (const [h, s] of [['Freshwater', 'minnow perch withyeel carp pike trout bream salmon catfish char grayling'], ['Coast', 'shrimp sardine herring mackerel flounder lobster'], ['Deep water', 'tuna swordfish monkfish shark anglerfish'], ['Rare & strange', 'bogpuffer bogray cinderfish basaltjaw skyfin stormray voideel ghostfin']]) for (const id of ids(s)) HABITAT[id] = h;
-const ROCK = {}; for (const [h, s] of [['Ores', 'copper tin iron coal silver gold mithril bogiron adamant runite astralite voidstone'], ['Gems', 'quartz amber jet jade bloodstone moonstone'], ['Stone & crystal', 'flint obsidian skyglass nullite']]) for (const id of ids(s)) ROCK[id] = h;
+const ROCK = {}; for (const [h, s] of [['Ores', 'copper tin iron coal silver gold mithril bogiron adamant runite astralite voidstone'], ['Gems', 'quartz amber jet jade bloodstone moonstone'], ['Stone & crystal', 'flint obsidian crystal skyglass nullite']]) for (const id of ids(s)) ROCK[id] = h;
 const CROP = {}; for (const [h, s] of [['Vegetables', 'potato onion cabbage wheat pumpkin'], ['Fruit', 'strawberry moonmelon starfruit'], ['Herbs & flowers', 'goldleaf sunbloom'], ['Hybrids', 'butterspud rosehead honeyberry']]) for (const id of ids(s)) CROP[id] = h;
 const band = l => l < 30 ? 'Levels 1–29' : l < 60 ? 'Levels 30–59' : 'Levels 60–99', BANDS = ['Levels 1–29', 'Levels 30–59', 'Levels 60–99'];
-const tree = x => x.id === 'flax' ? 'Special timbers' : x.lvl < 30 ? 'Common trees' : x.lvl < 60 ? 'Seasoned trees' : 'Old-growth trees';
+const tree = x => x.id === 'flax' || x.id === 'mushroom' ? 'Special timbers' : x.lvl < 30 ? 'Common trees' : x.lvl < 60 ? 'Seasoned trees' : 'Old-growth trees';
 const RECIPE = {
   cooking: r => r.tab === 'Cook' ? (/^(roast|mutton|venison|beef|bear)\b|steak|chop/i.test(r.name) ? 'Roasts & game' : 'Fish')
     : r.tab === 'Farmhouse' ? (/feed|provision|packed|lunch|picnic|travelling|loaves/i.test(r.name) ? 'Provisions & feed' : 'Farmhouse dishes')
@@ -32055,7 +32120,7 @@ const topics = () => { const t = [];
   const seen = new Set(); for (const r of Object.values(D.RECIPES)) if (!seen.has(r.skill) && D.SK[r.skill] && Q.skillUnlocked(r.skill)) { seen.add(r.skill); const sk = r.skill; t.push({ id: 'recipe:' + sk, group: 'Making', name: D.SK[sk].name, ic: sk, items: () => Object.values(D.RECIPES).filter(x => x.skill === sk && (!x.made || Q.recipeShown(x)) && (!x.secret || (Q.recipeKnown && Q.recipeKnown(x.secret)))).map(x => material('recipe', x, sk)) }); }
   if (Q.skillUnlocked('farming')) { t.push({ id: 'crop', group: 'Growing', name: 'Crops', ic: 'farming', items: () => D.CROPS.map(c => material('crop', c, 'farming', { itemId: 'crop_' + c.id })) });
     t.push({ id: 'animal', group: 'Growing', name: 'Livestock', ic: 'farming', items: () => D.ANIMALS.map(a => material('animal', a, 'farming', { itemId: a.prod })) }); }
-  if (D.VOYAGES && Q.skillUnlocked('sailing')) t.push({ id: 'sail', group: 'Gathering', name: 'Sailing', ic: 'sailing', items: () => D.VOYAGES.map(v => material('sail', v, 'sailing', { art: size => Q.artImage('skill', 'sailing', Math.min(64, size), '', v.name) })) });
+  if (D.VOYAGES && Q.skillUnlocked('sailing')) t.push({ id: 'sail', group: 'Gathering', name: 'Sailing', ic: 'sailing', items: () => [...D.VOYAGES, ...(Q.eventVoyages ? Q.eventVoyages() : [])].map(v => material('sail', v, 'sailing', { art: size => Q.artImage('skill', 'sailing', Math.min(64, size), '', v.name) })) });
   if (Q.lureLvl && (Q.skillUnlocked('beastmastery')||(Q.fieldAccessLevel&&Q.skillUnlocked('hunting')))) t.push({ id: 'train', group: 'Gathering', name: 'Trap lines', ic: Q.fieldAccessLevel?'hunting':'beastmastery', items: () => D.TOWNS.map(tw => material('train', { id: 'lure:' + tw.id, name: tw.name }, Q.fieldAccessLevel?'hunting':'beastmastery', { lvl: Q.lureLvl(tw.id), open: (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(tw.id) && !!(S().towns[tw.id] && S().towns[tw.id].visited), art: size => Q.artImage('skill', Q.fieldAccessLevel?'hunting':'beastmastery', Math.min(64, size), '', tw.name) })) });
   if (Q.KIND_EXT.capture && D.MYTHS && Q.skillUnlocked('beastmastery')) t.push({ id: 'capture', group: 'Gathering', name: 'Captures', ic: 'beastmastery', items: () => D.MYTHS.map(m => { const seen = Q.mythSeen ? Q.mythSeen(m.id) : false, open = Q.lvl('beastmastery') >= m.bl;
     return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl}, ${D.CAPTURE_KINDS[m.kind].toLowerCase()}${Q.captureReadLine && Q.captureReadLine(m.id) ? ', ' + Q.captureReadLine(m.id) : ''}` : 'Try to catch this beast', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
@@ -37543,6 +37608,16 @@ const sheet=(town,ev)=>{const key=town+':'+ev;if(made[key])return made[key];cons
  for(let i=0;i<g.d.length;i++){const p=g.d[i];if(!p)continue;const v=rgb[p]||(rgb[p]=parseInt(p.slice(1),16)),k=i*4;d[k]=v>>16;d[k+1]=v>>8&255;d[k+2]=v&255;d[k+3]=255;solid[((i/1280|0)>>1)*640+((i%1280)>>1)]=1;}
  x.putImageData(im,0,0);return made[key]={c,solid};};
 
+const MORE={},cut={};
+const parts=(town,ev)=>{const key=town+':'+ev;if(cut[key])return cut[key];const solid=new Uint8Array(640*360),rgb={},list=[];
+ for(const[base,draw,see=1]of MORE[town][ev]()){const g=new G(1280,720);draw(g);let x0=1280,y0=720,x1=-1,y1=-1;for(let i=0;i<g.d.length;i++)if(g.d[i]){const x=i%1280,y=i/1280|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}if(x1<0)continue;x0&=~1;y0&=~1;
+  const w=x1-x0+1,h=y1-y0+1,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=g.d[(y0+j)*1280+x0+i];if(!p)continue;const v=rgb[p]||(rgb[p]=parseInt(p.slice(1),16)),k=(j*w+i)*4;d[k]=v>>16;d[k+1]=v>>8&255;d[k+2]=v&255;d[k+3]=Math.round(see*255);if(see===1)solid[((y0+j)>>1)*640+((x0+i)>>1)]=1;}
+  x.putImageData(im,0,0);list.push([base,c,x0/2,y0/2,w/2,h/2]);}
+ return cut[key]={list,solid};};
+const SKY={snow:[['#eef4fb',.8,260,1.5,1.5]],spores:[['#fbf3b0',.75,150,1,1]],ash:[['#d3a2ee',.6,130,1,1],['#ffb060',.7,60,1,1]],wind:[['#e9f0f4',.35,120,14,.5]]};
+const weather=(x,kind)=>{for(const[c,a,n,w,h]of SKY[kind]||[]){x.globalAlpha=a;x.fillStyle=c;for(let k=0;k<n;k++)x.fillRect(((k*397+(k*k)%53)%1290)/2,((k*211+(k*k)%97)%716)/2,w,h);}x.globalAlpha=1;};
+
 const has=ev=>ev==='on'||ev==='night';
 const COTTAGE=[476,226],ISLE=[322,341];
 const change={
@@ -37552,20 +37627,271 @@ const change={
   homes:(P0.homes||[]).filter(o=>ev!=='on'||o.x!==COTTAGE[0]||o.base!==COTTAGE[1]),
   props:(P0.props||[]).map(p=>p.at?{...p,at:p.at.filter(a=>!(a[1]>311))}:p).filter(p=>!(p.base>311||p.y>311))})};
 const moved={saltmere:{spec:[336,346]},willowbrook:{spec:[528,302],well:[250,232]}};
-A.TOWN_EVENT_ART={
- plan:(town,P0,ev)=>{if(!has(ev)||!change[town])return P0;return{...P0,...change[town](P0,ev)};},
- moved:(town,ev)=>has(ev)&&moved[town]||{},
- stand:(K,ev,place)=>{const{town}=K;if(!ev||!DRAW[town])return;const s=sheet(town,ev),n=/^s/.test(ev),base=town==='saltmere'?n?351:353:town==='mossbarrow'?100.5:311;
+A.TOWN_EVENT_ART={MORE,
+ plan:(town,P0,ev)=>{const f=MORE[town]?MORE[town].plan:change[town];if(!has(ev)||!f)return P0;return{...P0,...f(P0,ev)};},
+ moved:(town,ev)=>has(ev)&&(MORE[town]?MORE[town].moved:moved[town])||{},
+ stand:(K,ev,place)=>{const{town}=K;if(!ev)return;if(MORE[town]){for(const[base,c,x,y,w,h]of parts(town,ev).list)K.put(base,()=>K.x.drawImage(c,x,y,w,h));if(ev==='night')K.put(9999,()=>{const x=K.x;x.save();x.fillStyle=town==='hollow'?'rgba(18,26,66,.2)':'rgba(18,26,66,.42)';x.fillRect(0,0,640,360);weather(x,MORE[town].sky);x.restore();});return;}if(!DRAW[town])return;const s=sheet(town,ev),n=/^s/.test(ev),base=town==='saltmere'?n?351:353:town==='mossbarrow'?100.5:311;
   K.put(base,()=>K.x.drawImage(s.c,0,0,640,360));
   if(town==='willowbrook'&&has(ev)){const T=A.TOWN_ART.props.trees,row=ev==='on'?[[33,338,1],[444,343,0],[560,334,1],[302,346,0]]:[[33,338,1],[444,343,0],[560,334,1]];if(T)T(K,{t:'trees',kind:'oak',at:row});
    for(const[x,y]of row.slice(0,3))K.put(y+.1,()=>{K.f(W.m,x+5,y-1.5,22,4);K.f(W.h,x+9,y-2,12,.5);});
    if(ev==='on')place(ISLE);}
   if(ev==='night')K.put(9999,()=>{const x=K.x;x.save();x.fillStyle='rgba(18,26,66,.42)';x.fillRect(0,0,640,360);if(town!=='mossbarrow'){x.fillStyle='rgba(190,210,235,.4)';for(let k=0;k<420;k++){const X=((k*397)%1300)/2,Y=((k*211+(k*k)%97)%720)/2;for(let i=0;i<5;i++)x.fillRect(X-i*.5,Y+i,.5,1);}}x.restore();});},
- cull:(META,town,ev)=>{if(!has(ev)||!DRAW[town])return;const s=sheet(town,ev).solid,hid=(x,y)=>!!s[Math.max(0,Math.min(359,Math.round(y)))*640+Math.max(0,Math.min(639,Math.round(x)))];
+ cull:(META,town,ev)=>{if(!has(ev)||!(DRAW[town]||MORE[town]))return;const s=(MORE[town]?parts:sheet)(town,ev).solid,hid=(x,y)=>!!s[Math.max(0,Math.min(359,Math.round(y)))*640+Math.max(0,Math.min(639,Math.round(x)))];
   for(const k of['windows','lamps','chimneys'])META[k]=META[k].filter(a=>a[1]>352||!hid(a[0]+1,a[1]+1));},
- walks:(town,L,ev)=>ev==='on'&&town==='saltmere'?L.map(p=>p[0][1]===268&&p[1][1]===268?[[334,268],[536,268]]:p):L,
+ walks:(town,L,ev)=>ev==='on'&&MORE[town]&&MORE[town].walks?MORE[town].walks(L):ev==='on'&&town==='saltmere'?L.map(p=>p[0][1]===268&&p[1][1]===268?[[334,268],[536,268]]:p):L,
  cottage:COTTAGE,
  spot:{saltmere:[52,200,232,150],mossbarrow:[374,8,166,92],willowbrook:[0,312,640,46]}};
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, E = A && A.TOWN_EVENT_ART; if (!E || !E.MORE) return;
+const {G,P,rim,pal}=A.HANDMADE;
+const cv=(p,n=8)=>{const o=[],L=p.length,at=i=>p[(i+L)%L];for(let i=0;i<L;i++){const b=at(i),c=at(i+1),a=b[2]?b:at(i-1),d=c[2]?c:at(i+2);for(let k=0;k<n;k++){const t=k/n,u=t*t,v=u*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*u+(3*b[j]-a[j]-3*c[j]+d[j])*v)));}}return o;};
+const q=(...a)=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o;};
+let pad=null,box=null;
+const lay=(g,pals,f)=>{if(!pad||pad.w!==g.w||pad.h!==g.h){pad=new G(g.w,g.h);const see=(x0,y0,x1,y1)=>{if(x0<box[0])box[0]=x0;if(y0<box[1])box[1]=y0;if(x1>box[2])box[2]=x1;if(y1>box[3])box[3]=y1;};
+  for(const k of['poly','line','dots']){const f0=G.prototype[k];pad[k]=function(p,...a){for(const v of p)see(v[0],v[1],v[0],v[1]);return f0.call(this,p,...a);};}
+  pad.ell=function(x,y,rx,ry,...a){see(x-rx,y-ry,x+rx,y+ry);return G.prototype.ell.call(this,x,y,rx,ry,...a);};}
+ box=[1e9,1e9,-1e9,-1e9];f(pad);const dark=typeof pals==='function'?pals:rim(pals.map(p=>[p])),w=g.w,h=g.h,d=pad.d,x0=Math.max(0,Math.floor(box[0])-2),y0=Math.max(0,Math.floor(box[1])-2),x1=Math.min(w-1,Math.ceil(box[2])+2),y1=Math.min(h-1,Math.ceil(box[3])+2);
+ for(let y=y0;y<=y1;y++)for(let x=x0,i=y*w+x0;x<=x1;x++,i++){let c=d[i];if(!c){c=(y+1<h&&d[i+w])||(x+1<w&&d[i+1])||(y>0&&d[i-w])||(x>0&&d[i-1]);if(!c)continue;c=dark(c);}g.d[i]=c;}
+ for(let y=y0;y<=y1;y++)d.fill(null,y*w+x0,y*w+x1+1);};
+const thick=(h,pts,w,c)=>{for(let i=0;i+1<pts.length;i++){const[a,b]=pts[i],[x,y]=pts[i+1],l=Math.hypot(x-a,y-b)||1,nx=-(y-b)/l*w/2,ny=(x-a)/l*w/2;h.poly([[a+nx,b+ny],[x+nx,y+ny],[x-nx,y-ny],[a-nx,b-ny]],c);}};
+const taper=(h,pts,w0,w1,c,on)=>{const L=[],R=[],n=pts.length;for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=(w0+(w1-w0)*i/(n-1))/2,nx=-(b[1]-a[1])/l*w,ny=(b[0]-a[0])/l*w;L.push([pts[i][0]+nx,pts[i][1]+ny]);R.unshift([pts[i][0]-nx,pts[i][1]-ny]);}h.poly([...L,...R],c,on);};
+const open=(p,n=8)=>{const a=p.map(v=>v.slice(0,2)),m=cv([[2*a[0][0]-a[1][0],2*a[0][1]-a[1][1]],...a,[2*a[a.length-1][0]-a[a.length-2][0],2*a[a.length-1][1]-a[a.length-2][1]]],n);return m.slice(n,n*a.length+1);};
+const person=(g,x,y,top,hair,o={})=>{const s=o.skin||P.skin;lay(g,[top,hair,s,P.wood],h=>{h.poly(q(x-4,y-9,x+4,y-9,x+5,y-2,x-5,y-2),top.m);h.poly(q(x-4,y-9,x-1,y-9,x-2,y-2,x-5,y-2),top.l);h.poly(q(x-3,y-2,x-1,y-2,x-1,y,x-3,y),P.wood.d);h.poly(q(x+1,y-2,x+3,y-2,x+3,y,x+1,y),P.wood.d);h.ell(x,y-14,5,5,s.m);h.poly(q(x-5,y-15,x-4,y-19,x,y-20,x+4,y-19,x+5,y-15),hair.m);if(!o.back)h.dots(q(x-2,y-13,x+2,y-13),s.x);else h.ell(x,y-15,5,5,hair.m);if(o.up)h.poly(q(x+4,y-9,x+8,y-16,x+10,y-15,x+6,y-7),s.l);});};
+const dark=P.skin2||pal('#c58a5c','#a56c45','#7f4f34','#5a3527','#2b1a16');
+
+const MF=pal('#b98458','#955f3e','#70452f','#4d2f26','#271818'),IV=pal('#fffbe8','#efe3c4','#cbb894','#92805f','#4b3f33');
+const ICE=pal('#f2fbff','#c4e2f2','#93bfdc','#6592b8','#2f4a6c'),HW=pal('#d3f1ee','#8fd0d0','#5aa9b0','#3f8391','#234a5a');
+const mammoth=(g,x,y,s,f=1,o={})=>{const t=a=>a.map(([u,v,k])=>k?[x+u*s*f,y+v*s,1]:[x+u*s*f,y+v*s]);
+ lay(g,[MF],h=>{for(const[a,w]of[[-30,13],[20,13]])h.poly(t(q(a,-34,a+w,-34,a+w+1,0,a-1,0)),MF.d);taper(h,t(open(q(-50,-58,-58,-46,-57,-30,-60,-22))),4*s,2*s,MF.d);});
+ lay(g,[MF],h=>{h.poly(t(cv([[-52,-52],[-46,-68],[-28,-78],[-6,-84],[12,-92],[26,-86],[36,-60],[34,-34],[22,-22],[4,-26],[-10,-20],[-26,-26],[-44,-20],[-52,-32]])),MF.m);
+  h.poly(t(cv([[-48,-56],[-44,-67],[-28,-77],[-6,-83],[12,-91],[20,-84],[4,-72],[-16,-66],[-34,-58]])),MF.l,MF);
+  h.poly(t(q(-50,-34,-36,-38,-20,-36,0,-38,20,-36,34,-40,33,-22,27,-10,24,-20,17,-8,13,-20,5,-10,0,-21,-8,-9,-13,-20,-21,-10,-26,-20,-34,-8,-39,-20,-46,-12)),MF.d);
+  for(const u of[-42,-28,-15,-3,10,22])h.line(t(q(u,-34,u-2,-20)),MF.m);
+  for(const[u,v]of[[-34,-54],[-18,-58],[-2,-54],[-26,-46],[6,-64]])h.line(t(q(u,v,u-3,v+8)),MF.d,MF);
+  for(const[a,w]of[[-44,15],[4,15]]){h.poly(t(q(a,-26,a+w,-26,a+w+1,0,a-1,0)),MF.m);h.poly(t(q(a,-26,a+4,-26,a+3,0,a-1,0)),MF.l);h.dots(t(q(a+3,-2,a+8,-2,a+12,-2)),IV.m);}});
+ if(!o.calf)lay(g,[IV],h=>taper(h,t(open(q(56,-52,66,-40,78,-38,86,-50))),6*s,2*s,IV.d));
+ lay(g,[MF],h=>{const tr=o.up?q(56,-62,70,-58,80,-70,78,-88,88,-96):q(56,-58,64,-42,64,-22,60,-9,67,-4);taper(h,t(open(tr)),17*s,6*s,MF.m);taper(h,t(open(tr.map(([a,b])=>[a-3,b-1]))),6*s,2*s,MF.l,MF);
+  for(let k=1;k<4;k++){const[a,b]=tr[k];h.line(t(q(a-4,b+1,a+4,b+1)),MF.d,MF);}});
+ lay(g,[MF],h=>{h.poly(t(cv([[20,-70],[24,-94],[38,-106],[52,-100],[62,-82],[63,-62],[54,-50],[38,-46],[24,-54]])),MF.m);h.poly(t(cv([[25,-78],[27,-93],[38,-104],[48,-99],[42,-88],[32,-78]])),MF.l,MF);
+  h.poly(t(q(28,-101,38,-109,52,-103,60,-90,57,-82,53,-90,50,-80,45,-91,41,-82,37,-93,31,-88)),MF.d);h.line(t(q(38,-107,42,-90)),MF.m);h.line(t(q(47,-104,51,-88)),MF.m);
+  h.ell(x+54*s*f,y-73*s,2.4*s,2.8*s,'#fff3da');h.ell(x+55*s*f,y-73*s,1.4*s,1.8*s,MF.x);
+  h.poly(t(cv([[24,-80],[35,-82],[40,-68],[33,-54],[24,-62]])),MF.d);h.poly(t(cv([[25,-78],[33,-79],[36,-69],[31,-60],[26,-66]])),MF.m);});
+ if(!o.calf)lay(g,[IV],h=>{const k=t(open(q(48,-52,56,-34,72,-28,86,-38,88,-52)));taper(h,k,8*s,2*s,IV.l);taper(h,k.map(([a,b])=>[a,b+1.6*s]),3*s,1,IV.m,IV);});
+ if(o.scarf)lay(g,[o.scarf],h=>{h.poly(t(cv([[19,-66],[25,-50],[40,-43],[52,-47],[52,-40],[38,-35],[20,-43],[13,-60]])),o.scarf.m);h.poly(t(q(20,-46,28,-43,24,-20,15,-22)),o.scarf.l);h.line(t(q(16,-27,25,-25)),o.scarf.d);h.line(t(q(17,-34,26,-32)),o.scarf.d);});};
+const steam=(g,list)=>{for(const[x,y,r]of list){g.ell(x,y,r,r*.6,'#c9d6e6');g.ell(x+r*.7,y-r*.7,r*.75,r*.5,'#dbe5f0');g.ell(x-r*.2,y-r*1.3,r*.55,r*.38,'#e8eff6');}};
+const block=g=>{
+ lay(g,[ICE],h=>{h.poly(q(196,650,186,610,198,574,232,560,286,556,330,568,346,600,342,634,352,650),ICE.m);h.poly(q(196,650,186,610,198,574,232,560,250,566,226,590,218,650),ICE.l);h.poly(q(232,560,286,556,330,568,300,574,250,566),ICE.h);h.poly(q(330,568,346,600,342,634,352,650,326,650,318,600),ICE.d);
+  for(const p of[[206,620,212,596],[240,574,262,570],[330,590,336,616]])h.line(q(...p),ICE.h);});
+ {const h=new G(g.w,g.h);mammoth(h,262,646,.68);const f=new G(g.w,g.h);for(let i=0;i<h.d.length;i++)if(h.d[i])f.d[i]=ICE.x;for(let i=0;i<f.d.length;i++)if(f.d[i]&&!f.d[i-3-g.w*2])f.d[i]=ICE.d;g.lay(f);}
+ for(const[x,y,s]of[[178,650,1],[366,652,1.3],[352,662,.7],[160,658,.6]])lay(g,[ICE],h=>{h.poly(q(x-9*s,y,x-6*s,y-9*s,x+3*s,y-12*s,x+10*s,y-3*s,x+8*s,y+2),ICE.l);h.poly(q(x+3*s,y-12*s,x+10*s,y-3*s,x+8*s,y+2,x+1,y),ICE.m);});
+};
+const pool=(g,full)=>{
+ g.poly(cv([[700,612],[760,594],[850,586],[950,590],[1040,588],[1084,604],[1078,632],[1010,646],[900,650],[790,646],[716,636]]),'#7f8794');
+ g.poly(cv([[706,614],[764,598],[850,591],[950,595],[1036,593],[1076,607],[1070,630],[1006,641],[900,645],[792,641],[722,633]]),HW.d);
+ g.poly(cv([[714,618],[768,602],[850,596],[950,600],[1034,598],[1068,610],[1060,628],[1002,637],[900,640],[796,637],[730,631]]),HW.m);
+ g.poly(cv([[790,612],[880,602],[980,606],[1030,612],[980,622],[860,624]]),HW.l);
+ for(const[x,y,r]of[[704,622,9],[760,592,7],[1082,618,11],[1004,648,8],[846,652,9],[1050,592,6]])lay(g,[P.slate],h=>{h.poly(q(x-r,y+r*.5,x-r*.7,y-r*.5,x,y-r*.8,x+r*.8,y-r*.4,x+r,y+r*.5),P.slate.m);h.poly(q(x-r*.7,y-r*.5,x,y-r*.8,x+r*.2,y-r*.1,x-r*.6,y+r*.2),P.slate.l);h.poly(q(x-r*.7,y-r*.5,x,y-r*.8,x+r*.8,y-r*.4,x,y-r*.3),'#eef5fb');});
+ if(!full)return;
+ const bath=(x,y,s,f,o)=>{const h=new G(g.w,g.h);mammoth(h,x,y+26*s,s,f,o);h.clear(0,Math.round(y),g.w,g.h);g.lay(h);const w=52*s;g.poly(cv([[x-w,y-1],[x,y-4],[x+w,y-1],[x+w*.9,y+3],[x,y+4],[x-w*.9,y+3]]),HW.h);g.poly(cv([[x-w*.8,y+1],[x,y-1],[x+w*.8,y+1],[x,y+3]]),HW.l);};
+ bath(975,616,.78,-1,{});bath(806,628,.74,1,{up:1});
+ for(const[x,y]of[[874,566],[881,569],[869,561],[888,576],[884,560],[893,586],[892,568]])lay(g,[HW],h=>h.ell(x,y,1.8,2.4,HW.h));
+ person(g,1036,616,P.red,P.white);g.poly(q(1026,611,1046,611,1046,618,1026,618),HW.m);g.line(q(1028,611,1044,611),HW.h);
+ lay(g,[P.yellow],h=>{h.poly(cv([[846,622],[852,616],[860,620],[858,626],[849,626]]),P.yellow.m);h.ell(858,615,3.4,3.2,P.yellow.l);});g.dots(q(862,616,863,616),P.orange.m);g.dots(q(859,614),P.black.d);
+ steam(g,[[738,584,9],[902,572,11],[1062,574,10],[1024,560,7],[770,560,7]]);
+};
+const combing=g=>{
+ g.poly(cv([[486,712],[498,640],[526,632],[554,650],[566,706],[540,722],[500,722]]),'#c5cfe4');g.poly(cv([[486,712],[520,702],[566,706],[540,716]]),'#dfe7f3');
+ mammoth(g,560,694,1.12,1,{});
+ lay(g,[P.oak],h=>{thick(h,[[470,700],[492,606]],3,P.oak.l);thick(h,[[486,702],[508,606]],3,P.oak.l);for(let k=.08;k<1;k+=.13)thick(h,[[470+22*k,700-94*k],[486+22*k,702-96*k]],2,P.oak.m);});
+ person(g,502,634,P.blue,P.orange,{up:1});lay(g,[P.oak,P.iron],h=>{thick(h,[[511,619],[530,612]],2,P.oak.l);h.poly(q(526,607,540,603,541,607,527,611),P.iron.l);for(let k=0;k<5;k++)h.line(q(528+k*3,611-k,529+k*3,615-k),P.iron.m);});
+ lay(g,[MF],h=>{h.poly(cv([[424,704],[430,690],[444,684],[460,690],[468,704],[446,708]]),MF.l);h.poly(cv([[440,704],[452,696],[466,702],[452,707]]),MF.m);h.line(open(q(432,698,442,690,452,696)),MF.d);h.line(open(q(438,704,446,698,456,703)),MF.d);});
+ person(g,412,706,P.green,P.black,{skin:dark});
+ mammoth(g,714,706,.52,-1,{calf:1,scarf:P.red});person(g,664,704,P.yellow,P.brown,{up:1});
+};
+const CAP=pal('#f0a874','#d4694e','#a9413f','#742b38','#35151f'),ST=pal('#fbf1da','#e6d6b4','#c2ab88','#8d765f','#443730'),GI=pal('#f6d9a6','#dcb27c','#b0835a','#7b583f','#3c2a22');
+const CB=pal('#b7dccf','#6fb3ab','#43858a','#2d5d6b','#142f3b'),CY=pal('#f8e39a','#e6be55','#bd8d38','#85602c','#4a341f'),GLOW=pal('#fbf3b0','#f4d468','#d89a42','#8a5a30','#3a261c');
+const shroom=(g,x,y,w,ht,C,o={})=>{const r=w/2,top=y-ht,cy=top+ht*.42,sw=o.sw||w*.13;
+ if(!o.dry)g.poly(cv([[x-sw*2.2,y-1],[x,y-6],[x+sw*2.2,y-1],[x+sw*2,y+4],[x,y+7],[x-sw*2,y+4]]),'#1f3a3c');
+ lay(g,[ST],h=>{h.poly(cv([[x-sw,cy,1],[x+sw,cy,1],[x+sw*.82,y-ht*.3],[x+sw*1.1,y-ht*.1],[x+sw*1.7,y+2,1],[x-sw*1.8,y+2,1],[x-sw*1.15,y-ht*.12],[x-sw*.9,y-ht*.32]]),ST.m);h.poly(cv([[x-sw,cy,1],[x-sw*.3,cy,1],[x-sw*.35,y-ht*.2],[x-sw*.7,y+1,1],[x-sw*1.7,y+1,1],[x-sw*1.15,y-ht*.12],[x-sw*.9,y-ht*.32]]),ST.l,ST);h.poly(cv([[x+sw*.5,cy,1],[x+sw,cy,1],[x+sw*.82,y-ht*.3],[x+sw*1.1,y-ht*.1],[x+sw*1.7,y+1,1],[x+sw*.9,y+1,1],[x+sw*.5,y-ht*.2]]),ST.d,ST);});
+ lay(g,[C,GI,ST],h=>{h.poly(cv([[x-r*.97,cy-2],[x-r*.55,cy+ht*.07],[x,cy+ht*.1],[x+r*.55,cy+ht*.07],[x+r*.97,cy-2],[x,cy-ht*.05]]),GI.m);h.poly(cv([[x-r*.95,cy-2],[x-r*.55,cy+ht*.06],[x-r*.15,cy+ht*.09],[x-r*.1,cy-2]]),GI.l,GI);
+  for(let k=-9;k<=9;k++){const u=k/9.6;h.line(q(x+u*r*.45,cy-3,x+u*r*.95,cy+ht*.1*Math.sqrt(1-u*u)-1),GI.d,GI);}
+  h.poly(cv([[x-r,cy-1],[x-r*.92,cy-ht*.16],[x-r*.55,cy-ht*.34],[x-r*.08,cy-ht*.42],[x+r*.42,cy-ht*.36],[x+r*.86,cy-ht*.19],[x+r,cy-1],[x+r*.6,cy+ht*.02],[x,cy+ht*.035],[x-r*.6,cy+ht*.02]]),C.m);
+  h.poly(cv([[x-r*.94,cy-ht*.06],[x-r*.88,cy-ht*.16],[x-r*.53,cy-ht*.33],[x-r*.08,cy-ht*.41],[x+r*.2,cy-ht*.38],[x-r*.1,cy-ht*.27],[x-r*.5,cy-ht*.17],[x-r*.75,cy-ht*.05]]),C.l,C);
+  h.poly(cv([[x-r*.9,cy],[x-r*.3,cy-ht*.02],[x+r*.4,cy-ht*.05],[x+r*.8,cy-ht*.16],[x+r,cy-1],[x+r*.6,cy+ht*.02],[x,cy+ht*.035],[x-r*.6,cy+ht*.02]]),C.d,C);
+  if(o.spots)for(const[u,v,a]of o.spots){h.poly(cv([[x+(u-a)*r,cy-v*ht],[x+(u-a*.3)*r,cy-(v+a*.55)*ht],[x+(u+a*.8)*r,cy-(v+a*.4)*ht],[x+(u+a)*r,cy-(v-a*.15)*ht],[x+u*r,cy-(v-a*.45)*ht]]),ST.l,C);h.poly(cv([[x+(u-a*.6)*r,cy-(v-a*.15)*ht],[x+(u+a*.9)*r,cy-v*ht],[x+u*r,cy-(v-a*.45)*ht]]),ST.m,ST);}});
+ return{cy,sw,top};};
+const lit=(g,x,y,w=8,t=10,round)=>lay(g,[P.wood,GLOW],h=>{h.poly(round?cv([[x-2,y+t+2,1],[x-2,y+3],[x+w/2,y-4],[x+w+2,y+3],[x+w+2,y+t+2,1]]):q(x-2,y-2,x+w+2,y-2,x+w+2,y+t+2,x-2,y+t+2),P.wood.d);h.poly(round?cv([[x,y+t,1],[x,y+3],[x+w/2,y-1],[x+w,y+3],[x+w,y+t,1]]):q(x,y,x+w,y,x+w,y+t,x,y+t),GLOW.l);h.line([[x+(w>>1),y],[x+(w>>1),y+t-1]],P.wood.d);h.line([[x,y+(t>>1)],[x+w-1,y+(t>>1)]],P.wood.d);});
+const door=(g,x,y,c)=>lay(g,[c,P.wood],h=>{h.poly(cv([[x-6,y,1],[x-6,y-11],[x,y-17],[x+6,y-11],[x+6,y,1]]),P.wood.d);h.poly(cv([[x-4,y,1],[x-4,y-10],[x,y-14],[x+4,y-10],[x+4,y,1]]),c.m);h.line(q(x-2,y-11,x-2,y-1),c.l);h.dots(q(x+2,y-6),GLOW.l);});
+const lamp=(g,x,y,len,c=GLOW)=>{g.line(q(x,y,x,y+len),P.wood.x);lay(g,[c],h=>{h.poly(q(x-3,y+len,x+3,y+len,x+4,y+len+6,x,y+len+9,x-4,y+len+6),c.m);h.poly(q(x-2,y+len+1,x,y+len+1,x,y+len+7,x-3,y+len+5),c.h);});};
+const deck=(g,x0,x1,y,t=5)=>lay(g,[P.oak],h=>{h.poly(q(x0,y,x1,y,x1-1,y+t,x0+1,y+t),P.oak.m);h.poly(q(x0,y,x1,y,x1,y+2,x0,y+2),P.oak.l);for(let x=x0+7;x<x1;x+=9)h.line(q(x,y+1,x,y+t-1),P.oak.d);});
+const rail=(g,x0,x1,y)=>lay(g,[P.oak],h=>{h.poly(q(x0,y-9,x1,y-9,x1,y-7,x0,y-7),P.oak.l);for(let x=x0;x<=x1-2;x+=11)h.poly(q(x,y-9,x+2,y-9,x+2,y,x,y),P.oak.m);});
+const stairs=(g,x0,y0,x1,y1,n)=>lay(g,[P.oak],h=>{for(let k=0;k<n;k++){const u=k/(n-1),x=x0+(x1-x0)*u,y=y0+(y1-y0)*u;h.poly(q(x-6,y,x+6,y,x+6,y+3,x-6,y+3),P.oak.l);h.poly(q(x-6,y+2,x+6,y+2,x+6,y+4,x-6,y+4),P.oak.d);}});
+const backshrooms=g=>{
+ shroom(g,592,128,96,78,CB,{sw:9});
+ const m=shroom(g,694,134,226,138,CAP,{sw:21,spots:[[-.62,.13,.1],[-.3,.24,.13],[.12,.3,.1],[.4,.17,.14],[.76,.07,.08],[-.02,.1,.07],[-.84,.04,.05]]});
+ deck(g,650,740,104);rail(g,650,740,104);door(g,682,103,P.teal||P.blue);lit(g,697,84,8,11,1);lit(g,688,m.cy+14,7,7,1);
+ stairs(g,744,106,770,138,7);
+ for(const[x,l]of[[618,8],[640,14],[748,14],[772,7]])lamp(g,x,m.cy+4,l);
+ person(g,664,103,P.purple,P.white);person(g,726,103,P.green,P.orange,{up:1});
+ lay(g,[P.iron],h=>{h.poly(q(730,8,738,8,738,26,730,26),P.iron.m);h.poly(q(727,5,741,5,739,10,729,10),P.iron.l);});
+ shroom(g,802,136,64,60,CY,{sw:6});
+ g.clear(0,140,g.w,g.h);g.clear(0,134,700,g.h);};
+const frontshrooms=g=>{
+ const n=shroom(g,1118,692,214,128,CB,{sw:20,spots:[[-.6,.14,.09],[-.2,.27,.12],[.3,.24,.1],[.62,.1,.11],[.08,.09,.06]]});
+ deck(g,1070,1166,658);rail(g,1070,1166,658);door(g,1126,657,P.red);lit(g,1104,637,8,10,1);
+ stairs(g,1066,660,1042,690,7);deck(g,1000,1052,692,6);
+ for(const[x,l]of[[1034,8],[1058,16],[1178,14],[1202,7]])lamp(g,x,n.cy+4,l);
+ person(g,1086,657,P.yellow,P.black,{skin:dark});person(g,1152,657,P.red,P.white);
+ shroom(g,1236,700,74,76,CAP,{sw:8,spots:[[-.3,.2,.16],[.4,.15,.16]]});shroom(g,1004,712,46,44,CY,{sw:5});
+ const c=shroom(g,560,694,148,112,CY,{sw:15});
+ g.poly(q(540,664,566,656,566,672),ST.x);g.poly(q(543,664,564,658,564,664),ST.h);
+ lay(g,[P.steel,P.oak],h=>{h.poly(q(500,660,556,663,556,668,500,666),P.steel.l);for(let x=503;x<554;x+=4)h.line(q(x,667,x+2,669),P.steel.d);thick(h,[[499,655],[499,671]],4,P.oak.m);});
+ person(g,488,676,P.red,P.brown,{up:1});
+ lay(g,[ST],h=>{for(const[x,y]of[[604,692],[610,686],[602,680]]){h.poly(q(x,y,x+44,y,x+44,y+5,x,y+5),ST.l);h.poly(q(x,y+3,x+44,y+3,x+44,y+5,x,y+5),ST.d);h.ell(x+44,y+2.5,2,3,ST.h);}});
+ for(const[x,y,s,C]of[[436,694,.5,CB],[458,700,.34,CAP],[672,700,.45,CAP],[312,676,.4,CB],[930,704,.4,CB]])shroom(g,x,y,70*s,70*s,C,{sw:6*s});
+};
+const spores=(g,top)=>{for(const[x,y]of[[500,560],[530,578],[610,572],[640,590],[1010,590],[1220,560],[1180,548],[830,70],[846,40],[560,30],[580,60],[810,20],[700,600],[470,600]]){if(y<200===!!top)g.dots(q(x,y,x+1,y,x,y+1,x+1,y+1),GLOW.h);}};
+const CR=pal('#fbe4ff','#d3a2ee','#9d68cf','#6a3f9d','#2c1a4e'),CT=pal('#dcfbf4','#8fe0dc','#4fafbc','#33748f','#17334e'),CK=pal('#ffd9e0','#f49ab4','#cc5f8e','#8b3a6d','#3f1a3c'),RK=pal('#b08674','#8d6a5e','#6a4f4b','#4a383b','#231b22');
+const cry=(g,x,y,len,w,deg,C)=>{const a=deg*Math.PI/180,ux=Math.sin(a),uy=-Math.cos(a),vx=-uy,vy=ux,p=(u,v)=>[x+ux*u+vx*v,y+uy*u+vy*v],e=len-w*1.7;lay(g,[C],h=>{h.poly([p(0,-w),p(e,-w),p(len,-w*.15),p(e*.97,w),p(0,w)],C.m);h.poly([p(0,-w),p(e,-w),p(len,-w*.15),p(e*.94,-w*.25),p(0,-w*.25)],C.l);h.poly([p(0,w*.5),p(e*.95,w*.5),p(len,-w*.15),p(e*.97,w),p(0,w)],C.d);h.line([p(e*.2,-w*.65),p(e*.8,-w*.65)],C.h);if(w>5)h.line([p(e*.94,-w*.25),p(e*.95,w*.5)],C.l);});};
+const split=(g,after)=>{const b=new G(g.w,g.h);
+ for(const[x,y,l,w,d,C]of[[560,40,44,7,-34,CT],[600,40,40,8,-16,CR],[690,40,38,8,12,CK],[728,42,50,8,36,CR],[640,40,38,10,2,CT],[582,42,26,5,-48,CK],[706,42,30,5,46,CT]])cry(b,x,y,l,w,d,C);
+ lay(b,[RK],h=>{h.poly(q(776,58,812,44,846,30,900,24,946,36,986,34,1036,66,1088,86,1124,130,1168,156,1200,190,790,190,800,130),'#9a7466');h.poly(q(776,58,812,44,846,30,900,24,880,44,842,62,826,100),'#b08a78');h.poly(q(1036,66,1088,86,1124,130,1168,156,1200,190,1090,190,1096,150,1070,104),'#6e5250');h.line(q(1110,120,1120,150,1112,172),'#4a383b');h.line(q(806,70,800,92),'#6e5250');});
+ const hole=(pts,inner)=>{lay(b,[RK],h=>{h.poly(pts,RK.l);});b.poly(inner,'#241536');};
+ hole(q(842,66,880,48,930,62,968,58,1010,92,1062,112,1084,150,1070,184,836,184,846,150,828,118),q(852,74,882,58,926,72,962,68,1000,99,1052,120,1072,152,1062,184,846,184,856,150,840,118));
+ b.poly(q(870,96,940,84,1010,112,1050,150,1050,184,862,184,868,140),'#3a1f58');b.poly(q(892,120,946,108,1000,130,1026,160,1026,184,884,184),'#5a3183');b.poly(q(916,146,950,136,984,152,996,184,908,184),'#8c55b8');
+ for(const[x,y,l,w,d,C]of[[872,62,30,6,170,CR],[900,62,24,5,186,CT],[940,72,34,6,176,CK],[980,84,26,5,196,CR],[1020,108,30,6,204,CT],[850,100,24,5,120,CK],[1058,136,28,5,246,CR],
+  [1040,186,52,9,-26,CT],[1012,186,74,11,-14,CR],[868,186,62,10,20,CK],[892,186,84,11,9,CT],[944,186,92,13,-3,CR],[978,186,54,9,8,CK],[918,186,46,8,-10,CK],[1058,186,34,6,8,CK],[850,186,34,6,-6,CR]])cry(b,x,y,l,w,d,C);
+ hole(q(338,120,372,96,398,104,416,136,410,184,320,184,330,150),q(344,126,372,105,392,112,406,138,402,184,330,184,340,152));b.poly(q(354,136,374,122,390,140,390,184,346,184),'#5a3183');
+ for(const[x,y,l,w,d,C]of[[346,186,42,7,12,CR],[366,186,62,9,2,CT],[388,186,46,7,-10,CK],[374,108,20,4,176,CR],[402,186,28,5,6,CT],[332,186,24,5,-8,CK]])cry(b,x,y,l,w,d,C);
+ if(after){
+ lay(b,[P.oak],h=>{for(const x of[930,1000])thick(h,[[x,132],[x,184]],3,P.oak.m);thick(h,[[922,134],[1010,134]],4,P.oak.l);thick(h,[[930,184],[1000,136]],2,P.oak.d);thick(h,[[1012,184],[1004,132]],2,P.oak.l);thick(h,[[1022,184],[1014,132]],2,P.oak.l);for(let k=.1;k<1;k+=.16)thick(h,[[1012-8*k,184-52*k],[1022-8*k,184-52*k]],2,P.oak.m);});
+ person(b,950,131,P.blue,P.orange,{back:1});person(b,984,131,P.red,P.black,{up:1,skin:dark});lay(b,[P.oak,P.iron],h=>{thick(h,[[993,116],[1000,106]],2,P.oak.l);h.poly(cv([[992,103],[1000,100],[1008,106],[1004,106],[999,104]]),P.iron.l);});
+ }
+ for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=b.d[y*g.w+x];if(!c)continue;if(y>=174)continue;if(x>=512&&x<=748&&y>=54)continue;if(x>=836&&x<=886&&y>=138)continue;if(((x-856)/21)**2+((y-133)/17)**2<=1&&y<134)continue;if(x>=866&&x<=882&&y>=118)continue;if(x>=790&&x<=812&&y>=120)continue;if(y>=98&&Math.abs(x-420)<=4+(y-98)*.42)continue;g.d[y*g.w+x]=c;}
+};
+const fallen=(g,row)=>{
+ for(const[x,y,l,w,d,C]of[[356,246,40,7,-12,CR],[372,248,28,6,16,CT],[342,248,20,5,-34,CK],[956,250,30,6,10,CK],[942,250,44,7,-8,CT],[884,350,34,6,-14,CR],[898,352,24,5,18,CT],[1206,700,36,7,-10,CR],[1222,702,24,5,20,CK],[330,704,34,6,12,CT],[316,704,22,5,-18,CR]])if((y<300?0:y<500?1:2)===row)cry(g,x,y,l,w,d,C);
+ if(row!==1)return;
+ lay(g,[P.oak,P.iron],h=>{h.poly(q(792,338,842,338,834,360,800,360),P.oak.m);h.poly(q(792,338,842,338,841,342,793,342),P.oak.l);thick(h,[[790,342],[772,338]],3,P.oak.l);h.ell(836,364,7,7,P.iron.m);h.ell(836,364,4,4,P.oak.d);h.poly(q(800,360,804,360,803,370,799,370),P.oak.d);});
+ {const t=new G(g.w,g.h);for(const[x,y,l,w,d,C]of[[804,340,18,4,-16,CR],[816,340,24,5,-2,CT],[828,340,18,4,14,CK]])cry(t,x,y,l,w,d,C);t.clear(0,338,g.w,g.h);g.lay(t);}
+ person(g,764,362,P.yellow,P.brown);
+};
+const WB=pal('#a9c6dc','#6f95b8','#4a6f97','#345275','#182a42'),BE=pal('#fdf8ea','#ece4d2','#cbc4ba','#9698a3','#4a5166'),GR=pal('#a9bd68','#7d9a50','#5b7a44','#41593a','#202f27'),RT=pal('#ee9a76','#cc5b45','#9c3b38','#69282f','#32141d'),CL=pal('#ffffff','#e9f0f4','#cfdce6','#a9bfd2','#8aa4bd');
+const whale=(g,after)=>{
+ lay(g,[WB],h=>{h.poly(cv([[330,120],[352,136],[372,160],[362,166],[338,152],[318,134]]),WB.d);
+  h.poly(cv([[168,96],[134,86],[112,62],[96,38],[84,24,1],[74,40],[50,48],[34,44,1],[50,66],[78,76],[96,96],[126,122],[168,138]]),WB.m);h.poly(cv([[84,24,1],[96,38],[112,62],[134,86],[120,84],[98,64]]),WB.l,WB);h.poly(cv([[34,44,1],[50,66],[78,76],[70,64]]),WB.d,WB);});
+ lay(g,[WB,BE],h=>{h.poly(cv([[150,92],[190,72],[250,58],[320,52],[390,56],[438,72],[462,96],[460,122],[430,142],[370,156],[300,160],[230,152],[180,138],[150,126]]),WB.m);
+  h.poly(cv([[154,96],[190,74],[250,60],[320,54],[390,58],[434,73],[400,76],[320,74],[240,82],[190,96]]),WB.l,WB);
+  h.poly(cv([[461,112],[455,128],[430,142],[370,156],[300,160],[244,154],[290,146],[340,134],[400,122],[440,116]]),BE.l,WB);h.poly(cv([[456,128],[430,142],[370,156],[300,160],[250,155],[320,151],[390,142]]),BE.m,BE);
+  for(const[a,b,c]of[[120,0,128],[127,-4,136],[134,-8,144]])h.line(open([[452+b,a],[410,a+9],[350,a+20],[300,a+24]]),BE.d,BE);
+  h.line(open([[462,108],[436,112],[404,116],[382,110]]),WB.x);h.line(open([[462,109],[436,113],[404,117],[382,111]]),WB.x);h.line(q(382,110,379,105),WB.x);
+  h.ell(372,100,6,5,BE.l);h.ell(373,101,4,4,WB.x);h.dots(q(372,99,373,99),BE.h);h.poly(cv([[364,98],[368,93],[376,93],[381,98],[372,97]]),WB.d);
+  h.line(open(q(414,86,424,92,432,90)),WB.d,WB);h.line(open(q(210,120,226,126,240,124)),WB.d,WB);for(const[x,y]of[[440,88],[446,94],[438,97],[200,106],[208,110],[176,112],[256,132]]){h.ell(x,y,3,2.6,BE.m,WB);h.dots(q(x,y),BE.d);}});
+ lay(g,[WB],h=>{h.poly(cv([[290,128],[316,132],[326,150],[316,172],[298,196],[284,202],[282,184],[284,158],[278,138]]),WB.m);h.poly(cv([[288,132],[298,140],[296,164],[288,190],[284,186],[285,158],[280,140]]),WB.l,WB);});
+ lay(g,[GR],h=>{h.poly(cv([[186,76],[200,64],[250,50],[318,43],[388,48],[416,60],[400,66],[380,60],[366,68],[340,58],[318,66],[290,58],[262,70],[240,62],[214,76]]),GR.m);h.poly(cv([[196,68],[250,52],[318,45],[384,50],[330,52],[262,58],[214,70]]),GR.l,GR);});
+ lay(g,[BE,RT],h=>{h.poly(q(300,24,344,24,344,46,300,46),BE.l);h.poly(q(330,24,344,24,344,46,330,46),BE.m);h.poly(cv([[288,28,1],[296,22],[306,8,1],[338,8,1],[348,22],[357,28,1],[322,25]]),RT.m);h.poly(cv([[288,28,1],[296,22],[306,8,1],[318,8,1],[312,24,1]]),RT.l,RT);h.poly(q(305,5,339,5,341,9,303,9),RT.d);});
+ lit(g,306,31,6,7);door(g,325,46,P.teal||P.green);
+ for(const[x,y,s]of[[250,52,1],[372,48,.8],[222,62,.62]])lay(g,[P.wood,P.pink],h=>{thick(h,[[x,y],[x-1,y-16*s]],4*s,P.wood.d);h.poly(cv([[x-15*s,y-16*s],[x-12*s,y-29*s],[x,y-34*s],[x+13*s,y-29*s],[x+15*s,y-17*s],[x,y-11*s]]),P.pink.m);h.poly(cv([[x-13*s,y-19*s],[x-11*s,y-28*s],[x-1,y-33*s],[x+3*s,y-26*s],[x-6*s,y-19*s]]),P.pink.l);h.dots(q(x-6*s,y-15*s,x+6*s,y-24*s,x+9*s,y-17*s,x+1,y-15*s),P.pink.d);});
+ g.line(open(q(258,34,276,40,296,34)),P.rope.l);for(const[x,c]of[[264,P.red],[272,P.white],[280,P.yellow]])lay(g,[c],h=>{h.poly(q(x,38,x+6,38,x+6,46,x,46),c.m);h.poly(q(x,38,x+3,38,x+2,46,x,46),c.l);});
+ if(after)person(g,398,56,P.orange,P.black);person(g,280,57,P.blue,P.white,{up:1});
+ if(after){
+ for(const p of[[[196,140],[182,170],[172,204]],[[352,158],[372,190],[388,212]]]){lay(g,[P.rope],h=>taper(h,open(p),3,3,P.rope.l));}
+ for(const[x,y]of[[172,204],[388,212]])lay(g,[P.oak],h=>{h.poly(q(x-4,y-6,x+4,y-6,x+4,y+10,x-4,y+10),P.oak.m);h.poly(q(x-4,y-6,x-1,y-6,x-1,y+10,x-4,y+10),P.oak.l);h.poly(q(x-5,y,x+5,y,x+5,y+3,x-5,y+3),P.rope.l);});
+ lay(g,[P.rope,P.oak],h=>{thick(h,[[232,150],[232,232]],2,P.rope.l);thick(h,[[244,152],[244,232]],2,P.rope.l);for(let y=158;y<232;y+=8)thick(h,[[232,y],[244,y]],2,P.oak.l);});
+ person(g,238,190,P.green,P.brown,{back:1});person(g,216,238,P.red,P.white,{up:1});person(g,262,238,P.yellow,P.orange,{back:1});}
+ for(const[x,y,s]of[[430,164,1],[120,148,.9]])g.poly(cv([[x-60*s,y+8],[x-44*s,y-6*s],[x-22*s,y-8*s],[x-6*s,y-18*s],[x+18*s,y-12*s],[x+34*s,y-4*s],[x+58*s,y+8]]),CL.l);
+ g.poly(cv([[372,172],[410,164],[450,166],[486,172]]),CL.m);g.poly(cv([[68,156],[110,148],[150,150],[172,156]]),CL.m);
+ lay(g,[CL],h=>{h.poly(cv([[424,68],[421,50],[410,38],[402,38],[408,28],[418,30],[425,42],[432,28],[443,28],[448,38],[438,38],[430,50],[429,68]]),CL.l);h.poly(cv([[426,66],[424,50],[416,38],[424,42],[427,52]]),CL.h);});
+};
+const GH=pal('#f2fbff','#c5e2f7','#93bce6','#6a8fca','#48609e');
+const ghostWalls=g=>{const wall=(p,c=GH.m)=>g.poly(p,c);
+ const arch=(x,y,w=13,t=22)=>{g.poly(cv([[x,y+t,1],[x,y+6],[x+w/2,y-3],[x+w,y+6],[x+w,y+t,1]]),'#fff2b8');g.line(q(x+(w>>1),y,x+(w>>1),y+t),GH.d);g.line(q(x,y+t*.5,x+w,y+t*.5),GH.d);};
+ wall(q(284,152,404,152,404,254,356,254,350,232,338,196,316,170));wall(q(276,130,398,130,410,152,284,152),GH.d);g.poly(q(284,204,404,204,404,208,300,208),GH.l);g.poly(q(394,152,404,152,404,254,394,254),GH.d);for(const x of[322,346,370])arch(x,160,12,20);for(const x of[362,380])arch(x,214,11,22);
+ wall(q(978,152,1112,152,1096,206,1084,216,1084,254,1040,254,1022,226,1008,206,996,168));wall(q(972,130,1112,130,1112,152,978,152),GH.d);g.poly(q(1000,204,1100,204,1096,208,1006,208),GH.l);for(const x of[1006,1030,1056,1080])arch(x,160,12,20);for(const x of[1032,1058])arch(x,214,12,24);
+ wall(q(728,118,762,96,764,242,756,242,750,170,734,130));wall(q(714,102,764,102,740,34),GH.d);g.poly(q(714,102,740,102,740,34),GH.l);arch(740,112,10,24);arch(744,186,9,20);
+ for(const[x,y0,y1]of[[176,216,266],[380,216,262],[505,216,258],[784,216,270],[908,216,264],[980,216,262],[100,308,350],[400,308,336],[904,308,356],[1164,308,340],[1260,308,350]]){wall(q(x-6,y0,x+6,y0,x+6,y1,x-6,y1));g.poly(q(x-6,y0,x-2,y0,x-2,y1,x-6,y1),GH.l);g.poly(q(x-9,y0-5,x+9,y0-5,x+9,y0,x-9,y0),GH.l);}
+};
+const ghost=(g,x,y,f,o={})=>lay(g,()=>GH.x,h=>{const t=a=>a.map(([u,v,k])=>[x+u*f,y+v,k]);
+ if(o.gown){h.poly(t(cv([[-4,-24,1],[4,-24,1],[5,-16],[12,-3],[11,0,1],[6,-2],[2,1],[-3,-2],[-8,1],[-13,-2],[-7,-15]])),GH.l);h.poly(t(q(1,-15,9,-3,5,-3,2,-6)),GH.m);h.line(t(q(-5,-13,-9,-3)),GH.m);}
+ else{h.poly(t(cv([[-5,-24,1],[5,-24,1],[6,-12],[8,-3,1],[4,-5],[1,0],[-3,-5],[-8,-1,1],[-6,-12]])),GH.l);h.poly(t(q(1,-23,5,-23,6,-10,2,-8)),GH.m);h.dots(t(q(0,-20,0,-17,0,-14)),GH.x);}
+ h.ell(x,y-30,5,5.4,GH.h);h.dots(t(q(1,-31,4,-31)),GH.x);h.dots(t(q(2,-28,3,-28)),GH.d);
+ if(o.gown)h.poly(t(cv([[-6,-29],[-6,-35],[-1,-40],[5,-36],[1,-34],[-3,-28]])),GH.m);else h.poly(t(cv([[-6,-26],[-6,-34],[0,-37],[5,-34],[0,-33],[-4,-26]])),GH.m);
+ if(o.crown)h.poly(t(q(-5,-35,-6,-42,-3,-38,0,-43,3,-38,6,-42,5,-35)),'#f4dc8c');if(o.hat)h.poly(t(q(-9,-35,9,-35,8,-37,4,-37,3,-44,-4,-44,-4,-37,-9,-37)),GH.d);if(o.head){h.clear(x-9,y-45,x+10,y-24);h.ell(x+9*f,y-15,5,5.4,GH.h);h.dots([[x+10*f,y-16],[x+13*f,y-16]],GH.x);h.dots([[x+11*f,y-13],[x+12*f,y-13]],GH.d);}
+ if(o.arm)thick(h,t(o.arm),3,GH.h);});
+const strings=g=>{
+ for(const[a,b,n]of[[[270,222],[505,206],9],[[784,206],[938,218],7]]){const p=open([a,[(a[0]+b[0])/2,(a[1]+b[1])/2+26],b],10);g.line(p,GH.l);for(let k=1;k<n;k++){const[x,y]=p[Math.round(k*(p.length-1)/n)];lay(g,[GLOW],h=>{h.poly(q(x-3,y+2,x+3,y+2,x+3,y+8,x,y+11,x-3,y+8),k%2?GLOW.l:'#bfe0f6');});}}};
+const dance=g=>{
+ const pair=(x,y,o={},p={})=>{ghost(g,x-9,y,1,{arm:q(3,-21,11,-22,17,-26),...o});ghost(g,x+10,y+1,-1,{gown:1,arm:q(3,-21,9,-22),...p});};
+ pair(566,354);pair(520,326,{hat:1});pair(598,300,{crown:1});pair(690,322,{gown:1});pair(770,302,{},{head:1});pair(850,328,{hat:1},{gown:0});
+};
+const band=g=>{
+ ghost(g,884,284,-1,{});lay(g,[P.oak],h=>{h.poly(cv([[872,266],[878,262],[882,268],[878,276],[870,274]]),P.oak.l);thick(h,[[880,262],[888,254]],2,P.oak.d);});g.line(q(866,258,884,272),P.white.l);
+ ghost(g,914,286,-1,{hat:1});lay(g,[P.gold],h=>{taper(h,open(q(908,262,900,262,892,260)),2,2,P.gold.l);h.poly(q(894,256,886,252,886,268,894,264),P.gold.m);});
+ ghost(g,946,288,-1,{});lay(g,[P.red,P.white],h=>{h.poly(q(930,270,948,270,946,284,932,284),P.red.m);h.poly(q(929,268,949,268,949,272,929,272),P.white.l);});g.line(q(938,256,936,267),P.oak.l);
+};
+const supper=(g,dead,living)=>{
+ lay(g,[P.linen],h=>{h.poly(q(196,320,376,320,384,336,188,336),P.linen.l);h.poly(q(188,336,384,336,384,346,376,342,366,347,350,342,330,347,310,342,290,347,268,342,246,347,226,342,206,347,188,342),P.linen.m);});
+ for(const[x,y]of[[216,326],[262,325],[318,326],[360,325]])lay(g,[P.gold,GLOW],h=>{h.poly(q(x-1,y-8,x+2,y-8,x+2,y,x-1,y),P.linen.h);h.poly(q(x-3,y,x+4,y,x+3,y+2,x-2,y+2),P.gold.m);h.poly(cv([[x-1,y-9],[x,y-14],[x+2,y-9]]),GLOW.l);});
+ lay(g,[P.brown,P.white],h=>{h.ell(290,328,14,3,P.white.m);h.poly(cv([[279,326],[284,317],[295,316],[302,325],[290,328]]),P.brown.l);h.poly(q(300,322,307,317,309,320,302,325),P.white.l);});
+ if(dead)for(const[x,o]of[[208,{crown:0}],[236,{gown:1}],[264,{hat:1}],[292,{gown:1}]])ghost(g,x,320,1,o);if(living){const c=new G(g.w,g.h);person(c,324,322,P.red,P.brown);person(c,348,322,P.green,P.white);person(c,368,322,P.yellow,P.black,{skin:dark,up:1});g.lay(c);}
+ lay(g,[P.linen],h=>{h.poly(q(192,328,380,328,384,336,188,336),P.linen.l);h.poly(q(188,336,384,336,384,346,376,342,366,347,350,342,330,347,310,342,290,347,268,342,246,347,226,342,206,347,188,342),P.linen.m);});
+ for(const[x,c]of[[206,P.red],[232,P.green],[258,P.yellow],[330,P.orange],[356,P.red]])lay(g,[P.white,c],h=>{h.ell(x,332,6,2,P.white.h);h.ell(x,331,3,1.6,c.m);});
+ for(const x of[218,274,344])lay(g,[P.gold],h=>{thick(h,[[x,318],[x,331]],2,P.linen.h);h.poly(q(x-3,331,x+4,331,x+3,333,x-2,333),P.gold.m);h.poly(cv([[x-1,317],[x,312],[x+2,317]]),GLOW.l);});
+};
+
+const SNOW='#c5cfe4',SNOW2='#dfe7f3',melt=(g,x,y,r)=>{g.poly(cv([[x-r,y],[x-r*.5,y-r*.26],[x+r*.4,y-r*.22],[x+r,y+1],[x+r*.5,y+r*.24],[x-r*.5,y+r*.22]]),'#7f8794');g.poly(cv([[x-r*.86,y],[x-r*.45,y-r*.2],[x+r*.36,y-r*.17],[x+r*.86,y+1],[x+r*.44,y+r*.17],[x-r*.44,y+r*.16]]),HW.m);g.poly(cv([[x-r*.4,y-r*.04],[x+r*.2,y-r*.13],[x+r*.6,y],[x+r*.1,y+r*.05]]),HW.l);};
+const firstTusk=g=>{melt(g,656,694,40);lay(g,[IV],h=>{taper(h,open(q(638,694,628,668,638,644,662,632,682,634)),13,3,IV.l);taper(h,open(q(642,692,633,668,642,648,664,636)),5,2,IV.m,IV);});g.poly(cv([[620,696],[632,686],[648,688],[660,698],[638,702]]),SNOW2);person(g,582,704,P.blue,P.orange);person(g,602,706,P.green,P.black,{skin:dark,up:1});};
+const iceShowing=g=>{block(g);g.poly(cv([[164,646],[178,626],[214,612],[262,620],[312,610],[350,626],[368,646],[270,652]]),SNOW);g.poly(cv([[178,630],[214,614],[262,622],[312,612],[348,628],[300,632],[230,634]]),SNOW2);melt(g,820,622,66);steam(g,[[790,604,8],[846,596,10],[866,612,7]]);firstTusk(g);person(g,392,656,P.red,P.white,{up:1});};
+const thaw=g=>{block(g);pool(g,false);steam(g,[[760,580,10],[860,566,13],[960,572,12],[1040,580,9]]);};
+const thawOut=g=>{mammoth(g,560,694,1.12,1,{up:1});
+ lay(g,[ICE],h=>{h.poly(q(500,630,512,600,540,592,566,586,560,606,534,616,520,640),ICE.l);h.poly(q(534,616,560,606,566,586,574,600,560,620),ICE.d);h.poly(q(612,578,620,566,634,570,628,582),ICE.l);});
+ for(const[x,y,s]of[[478,702,1.7],[520,710,1.1],[600,708,1.3],[636,698,1.5],[446,692,.9],[636,712,.8]])lay(g,[ICE],h=>{h.poly(q(x-9*s,y,x-6*s,y-9*s,x+3*s,y-14*s,x+10*s,y-3*s,x+8*s,y+2),ICE.l);h.poly(q(x+3*s,y-14*s,x+10*s,y-3*s,x+8*s,y+2,x+1,y),ICE.m);});
+ mammoth(g,690,712,.52,-1,{calf:1});person(g,410,704,P.green,P.black,{skin:dark,up:1});person(g,392,706,P.blue,P.orange,{up:1});};
+const little=(g,list)=>{for(const[x,y,s,C]of list)shroom(g,x,y,70*s,72*s,C,{sw:6*s,spots:C===CAP?[[-.3,.2,.16],[.4,.15,.16]]:null});};
+const ring=g=>{little(g,[[478,690,.3,CB],[508,682,.26,CAP],[544,682,.32,CY],[574,690,.26,CB],[560,704,.34,CAP],[520,706,.3,CY],[1092,672,.3,CAP],[1130,662,.26,CY],[1162,676,.32,CB],[492,74,.26,CB],[540,80,.3,CAP]]);person(g,612,696,P.purple,P.white);};
+const overnight=g=>{little(g,[[470,692,.6,CB],[600,700,.5,CAP],[660,694,.42,CY],[1066,676,.7,CY],[1186,682,.62,CAP],[312,676,.3,CB]]);shroom(g,536,696,96,76,CY,{sw:10});shroom(g,1124,684,118,82,CB,{sw:12,spots:[[-.5,.16,.1],[-.05,.28,.13],[.45,.2,.11]]});person(g,632,704,P.purple,P.white,{up:1});person(g,686,700,P.green,P.orange);};
+const overnightBack=g=>{shroom(g,692,130,118,80,CAP,{sw:12,spots:[[-.5,.16,.1],[-.05,.28,.13],[.45,.2,.11]]});};
+const rising=(g,back)=>{if(back){shroom(g,592,128,88,70,CB,{sw:9});shroom(g,694,134,206,124,CAP,{sw:20,spots:[[-.62,.13,.1],[-.3,.24,.13],[.12,.3,.1],[.4,.17,.14],[.76,.07,.08]]});shroom(g,802,136,56,52,CY,{sw:6});g.clear(0,134,g.w,g.h);}
+ else{shroom(g,1118,692,196,116,CB,{sw:19,spots:[[-.6,.14,.09],[-.2,.27,.12],[.3,.24,.1],[.62,.1,.11]]});shroom(g,560,694,136,100,CY,{sw:14});little(g,[[436,694,.5,CB],[458,700,.34,CAP],[672,700,.45,CAP],[1236,700,.9,CAP],[1004,712,.6,CY],[312,676,.4,CB],[930,704,.4,CB]]);}
+ for(let k=0;k<46;k++){const x=(k*277+(k*k)%131)%1240+20,y=(back?8:566)+(k*83)%(back?118:146);g.dots(q(x,y,x+1,y,x,y+1,x+1,y+1),k%3?GLOW.h:GLOW.l);}};
+const crack=(g,n)=>{const c=q(908,92,916,108,906,122,920,138,912,154,924,172);lay(g,[RK],h=>{thick(h,c,n>1?14:7,RK.x);});for(let i=0;i<c.length-1;i++)thick(g,[c[i],c[i+1]],n>1?8:3,n>1?'#8c55b8':'#6a3f9d');if(n>1){thick(g,c.slice(1,5),3,'#d3a2ee');for(const a of[[914,120,26,6,64,CR],[912,140,20,5,-58,CT],[918,160,24,5,50,CK],[908,104,16,4,-50,CK]])cry(g,...a);lay(g,[RK],h=>thick(h,q(912,122,944,112,968,124,986,118),5,RK.x));g.line(q(914,122,944,113,968,125,984,119),'#8c55b8');}
+ g.clear(0,174,g.w,g.h);};
+const firstBits=(g,n)=>{for(const a of n>1?[[956,250,24,6,14,CK],[942,250,34,7,-10,CT],[968,252,14,4,34,CR]]:[[950,250,14,4,10,CR]])cry(g,...a);person(g,n>1?986:972,252,P.yellow,P.brown,n>1?{up:1}:{});if(n>1)person(g,1006,252,P.red,P.black,{skin:dark});};
+const boulders=g=>{for(const[x,y,r]of[[828,40,9],[1096,64,11],[1130,110,8],[800,90,7],[1160,140,9],[780,60,6],[1060,40,7],[300,84,8],[440,82,6],[320,102,5],[1010,20,6],[930,10,8]])lay(g,[RK],h=>{h.poly(q(x-r,y+r*.6,x-r*.8,y-r*.6,x+r*.1,y-r,x+r,y-r*.2,x+r*.7,y+r*.8),RK.m);h.poly(q(x-r*.8,y-r*.6,x+r*.1,y-r,x+r*.3,y-r*.2,x-r*.5,y+r*.1),RK.l);});};
+const scatter=g=>{for(const[x,y,o]of[[700,268,P.blue],[770,266,P.red],[1010,264,P.green],[340,266,P.yellow]])person(g,x,y,o,x%3?P.brown:P.black,{up:1});};
+const bank=(g,x,y,s,c=CL.l,d=CL.m)=>{g.poly(cv([[x-92*s,y+14*s],[x-78*s,y-6*s],[x-46*s,y-12*s],[x-28*s,y-32*s],[x+8*s,y-38*s],[x+34*s,y-22*s],[x+62*s,y-20*s],[x+82*s,y-2*s],[x+94*s,y+14*s]]),c);g.poly(cv([[x-70*s,y+15*s],[x-30*s,y-2*s],[x+20*s,y-6*s],[x+66*s,y+2*s],[x+84*s,y+15*s]]),d);};
+const tail2=(g,up)=>lay(g,[WB],h=>{const y=up?0:26;h.poly(cv([[up?150:138,up?130:122,1],[126,92+y],[108,62+y],[96,38+y],[84,24+y,1],[74,40+y],[50,48+y],[34,44+y,1],[50,66+y],[78,76+y],[96,104+y],[up?116:104,up?140:126,1]]),WB.m);h.poly(cv([[84,24+y,1],[96,38+y],[108,62+y],[126,92+y],[118,90+y],[98,64+y]]),WB.l,WB);h.poly(cv([[34,44+y,1],[50,66+y],[78,76+y],[70,64+y]]),WB.d,WB);});
+const oddCloud=g=>{tail2(g,false);bank(g,150,142,1.15);bank(g,300,130,1.3,CL.l);person(g,150,206,P.orange,P.black,{back:1});};
+const oddCloud2=g=>{tail2(g,true);lay(g,[WB,GR],h=>{h.poly(cv([[180,120],[206,84],[260,66],[330,62],[396,74],[430,104],[430,132],[180,136]]),WB.m);h.poly(cv([[190,96],[214,78],[262,62],[330,56],[392,68],[380,78],[330,72],[262,78]]),GR.m);});
+ lay(g,[P.wood,P.pink],h=>{thick(h,[[250,66],[249,48]],4,P.wood.d);h.poly(cv([[235,48],[238,36],[250,30],[263,36],[265,47],[250,54]]),P.pink.m);h.poly(cv([[237,45],[239,37],[249,31],[253,38],[244,45]]),P.pink.l);});
+ bank(g,150,144,1.15);bank(g,290,140,1.4);bank(g,412,136,1.05);lay(g,[CL],h=>h.poly(cv([[424,86],[421,66],[410,54],[402,54],[408,44],[418,46],[425,58],[432,44],[443,44],[448,54],[438,54],[430,66],[429,86]]),CL.l));person(g,150,206,P.orange,P.black,{back:1});person(g,172,208,P.red,P.white,{up:1});person(g,300,208,P.green,P.brown,{back:1});};
+const arriving=g=>{whale(g,false);bank(g,420,176,1);bank(g,250,190,1.1);bank(g,90,168,1);for(const[x,o]of[[130,P.orange],[156,P.red],[330,P.green]])person(g,x,236,o,P.black,{up:1});};
+const laid=(g,n)=>{supper(g,false,false);if(n<2){person(g,408,344,P.red,P.brown);return;}
+ ghost(g,236,320,1,{gown:1});supper(g,false,false);ghost(g,484,346,-1,{});lay(g,[P.oak,P.straw||P.yellow],h=>{thick(h,[[478,322],[464,344]],2,P.oak.l);h.poly(q(458,342,468,342,470,349,454,349),(P.straw||P.yellow).m);});person(g,520,348,P.red,P.brown);person(g,540,350,P.green,P.white,{up:1});};
+const someWalls=g=>{ghostWalls(g);g.clear(0,0,700,g.h);g.clear(780,0,g.w,g.h);};
+const gathering=g=>{ghost(g,322,446,1,{gown:1});ghost(g,1110,430,-1,{});for(const[x,y,f,o]of[[452,300,1,{hat:1}],[498,318,1,{gown:1}],[560,292,1,{}],[596,310,1,{gown:1}],[640,288,-1,{crown:1}],[688,312,-1,{hat:1}],[734,294,-1,{gown:1}],[790,316,-1,{head:1}],[852,300,-1,{gown:1}],[240,300,1,{}],[286,318,1,{gown:1}],[340,304,1,{hat:1}],[980,316,-1,{gown:1}],[1040,302,-1,{}]])ghost(g,x,y,f,o);};
+const strays=g=>{ghost(g,640,392,1,{hat:1});ghost(g,664,394,-1,{gown:1});};
+const roof=g=>ghost(g,600,612,1,{});
+const newcomer=g=>{ghost(g,1010,326,-1,{hat:1});person(g,1026,328,P.blue,P.brown,{});g.line(q(1021,318,1016,316),P.skin.l);ghost(g,1110,430,-1,{});};
+
+Object.assign(E.MORE,{
+ ironpeak:{sky:'snow',moved:{bell:{x:462,y:334,w:16,h:24},spec:[416,354],well:[508,356],hall:[586,358,44,1]},spot:[92,276,452,82],on:()=>[[326,g=>{block(g);pool(g,true);}],[348,combing]],night:()=>[[326,thaw],[348,thawOut]],s1:()=>[[352,firstTusk]],s2:()=>[[352,iceShowing]],
+  plan:(P0,ev)=>({props:P0.props.map(p=>p.t==='pines'?{...p,at:p.at.filter(a=>a[0]!==250&&a[0]!==470||a[1]<20)}:p),traps:[[60,352],[566,354],[546,350]],life:{...P0.life,goats:[[20,170,102],[480,590,102],[10,90,184],[420,540,352]]}}),
+  walks:L=>L.flatMap(p=>p.length===2&&p[0][1]===330?[[[140,330],[232,330]],[[386,330],[584,330]]]:p.length>4?[[...p.slice(0,-1),[386,330]]]:[p])},
+ gloomfen:{sky:'spores',moved:{hall:[142,308,44,1],well:[90,317]},spot:[500,282,114,70],on:()=>[[69,g=>{backshrooms(g);spores(g,true);}],[351,g=>{frontshrooms(g);spores(g,false);}]],night:()=>[[69,g=>rising(g,true)],[351,g=>rising(g,false)]],s1:()=>[[351,ring]],s2:()=>[[66,overnightBack],[351,overnight]],
+  plan:P0=>({life:{...P0.life,frogs:[[30,90,46],[220,280,36],[190,214,152],[360,410,350]]}})},
+ emberfall:{sky:'ash',spot:[410,8,142,78],on:()=>[[1,g=>split(g,true)],[125.5,g=>fallen(g,0)],[190.5,g=>fallen(g,1)],[352,g=>fallen(g,2)]],night:()=>[[1,g=>{split(g,false);boulders(g);}],[134,scatter]],s1:()=>[[1,g=>crack(g,1)],[126,g=>firstBits(g,1)]],s2:()=>[[1,g=>crack(g,2)],[126,g=>firstBits(g,2)]]},
+ skyreach:{sky:'wind',spot:[16,2,218,86],on:()=>[[119,g=>whale(g,true)]],night:()=>[[119,arriving]],s1:()=>[[104,oddCloud]],s2:()=>[[104,oddCloud2]]},
+ hollow:{sky:'',spot:[90,120,440,56],on:()=>[[128.5,ghostWalls,.62],[151,g=>{strings(g);dance(g);band(g);}],[173,g=>supper(g,true,true)],[198,strays],[224,g=>{newcomer(g);ghost(g,322,446,1,{gown:1});}],[337,roof]],
+  night:()=>[[128.5,ghostWalls,.62],[151,gathering]],s1:()=>[[171,g=>laid(g,1)]],s2:()=>[[128.5,someWalls,.4],[171,g=>laid(g,2)],[224,g=>ghost(g,1110,430,-1,{})]],
+  plan:P0=>({lamps:P0.lamps.filter(l=>l[0]!==160)})}
+});
+for(const t in E.MORE)E.spot[t]=E.MORE[t].spot;
+E.draw={lay,cv,open,thick,taper,mammoth,whale,shroom,cry,person,pal:{MF,IV,CAP,CB,CY,ST,GI,CR,CT,CK,RK,GH,GLOW,WB,BE,GR,RT,CL}};
 })();
 
 </script>
@@ -55985,6 +56311,7 @@ Object.assign(TOOLS, { bow, arrow, rope,
   coin(g, C, B) { const f = pen(g, C, B, 0), T = P.gold; f.o(0, 0, 2.5, 2.5, T.m); f.n([-1, -1.4, .6, -1.8], T.h); f.d([0, 0, 0, 1], T.d); return [[T]]; },
   purse(g, C, B) { const f = pen(g, C, B, 0), T = P.leather; f.p([-3, 1, -1.6, -2, 1.8, -2, 4, 1.4, 3, 5.4, -2, 5.6], T.m); f.p([-3, 1, -1.6, -2, .4, -2, -.6, 1, -1, 5.2, -2, 5.6], T.l); f.n([-1.6, -1.6, 2, -1.6], P.red.m); f.p([-2, -4, 2.4, -4, 1.4, -2, -1.2, -2], T.l); f.n([2, -1.6, 4.4, -.4, 4, 1.6], P.red.l); return [[T], [P.red]]; },
   cup(g, C, B, a, k = 0) { const f = pen(g, C, B, 0), T = k ? P.gold : P.bronze; f.p([-4, -8, 4, -8, 3, -3.6, .8, -2, .8, -.4, 2.6, .8, -2.6, .8, -.8, -.4, -.8, -2, -3, -3.6], T.m); f.p([-4, -8, -1, -8, -.6, -3, -3, -3.6], T.l); f.n([-4, -7.6, 3.6, -7.6], T.h); if (!k) f.d([2, -5, 3, -5], GREEN); return [[T]]; },
+  comb(g, C, B, a) { const f = pen(g, C, B, a), W = P.oak, T = P.bone; f.stick([-5, 0, 2, 4, 0, 1.8, 16, 0, 1.8], W); f.wrap(-3, 4, 2.2, P.red, 2); f.p([14, -12, 18, -12, 18, 12, 14, 12], W.m); f.p([14, -12, 15.6, -12, 15.6, 12, 14, 12], W.l); for (let v = -11; v <= 11; v += 4.4) f.p([18, v - 1, 25, v - .4, 25, v + .4, 18, v + 1], T.l); return [[W], [P.red], [T]]; },
   bait(g, C, B) { const f = pen(g, C, B, 0), T = P.meat; f.p([-3, 0, -2, -3, 2, -3.6, 4, -1, 3, 1.4, -2, 1.6], T.m); f.p([-2, -3, 2, -3.6, 1, -1.6, -2.4, -.8], T.l); f.p([3, -2, 6, -3.4, 7, -1.6, 4, 0], P.bone.l); return [[T], [P.bone]]; },
   wraps(g, C, B, a, far) { const f = pen(g, C, B, 0), T = far ? { ...P.linen, l: P.linen.m, m: P.linen.d } : P.linen; f.p([-4.4, -4, 3.4, -4.4, 4.6, 0, 3.6, 4, -4.4, 4], T.m); f.p([-4.4, -4, 3.4, -4.4, 3.8, -2, -4.4, -.6], T.l); f.n([-4, 1, 4, -.6], T.d); f.n([-3.4, 3, 3.6, 1.6], T.d); if (!far) { f.p([-5, 2.4, -3, 3, -5.4, 8, -7.4, 7], T.l); } return [[P.linen], [T, P.linen.x]]; },
   shield(g, C, B, a, m) { const f = pen(g, C, B, 0), T = m.pal || m, R = T === P.iron ? P.leather : P.iron; f.p([-5, -14, 0, -16, 6, -14, 7.4, -4, 5.6, 7, 0, 15, -5, 7, -6.6, -4], T.m); f.p([-5, -14, 0, -16, 1, -4, -1, 11, -5, 7, -6.6, -4], T.l); f.p([4, -14.6, 6, -14, 7.4, -4, 5.6, 7, 0, 15, 4, 4], T.d); f.n([-5.4, -13.4, 0, -15.4, 5.6, -13.4, 7, -4, 5, 7, 0, 14.4, -4.8, 7, -6.2, -4, -5.4, -13.4], R.m); f.n([-5.4, -13, -6.2, -4, -5, 6], R.l); f.o(.6, -2, 2.8, 3.2, R.m); f.o(0, -3, 1.4, 1.6, R.l); f.n([2, 4, 4, 8], T.x); return [[T], [R]]; },
@@ -56187,7 +56514,7 @@ const F = (l, m, d) => ({ l, m, d }), FACE = F('#f0d6a4', '#d6b078', '#a8804c');
 const LOG = { normal: [P.wood, FACE], oak: [P.oak, F('#f2dca8', '#d8b678', '#a67c44')], willow: [P.willow, F('#eee6b8', '#d2c488', '#9c9056')], maple: [P.maple, F('#f6d4b0', '#dea67c', '#b0704c')], yew: [P.yew, F('#f4c79a', '#d8925e', '#a35c3c')], magic: [P.magic, F('#dfd6fa', '#b3a4e6', '#7c6cbc')], elder: [P.elder, F('#f2f6d8', '#d2dcaa', '#96a470')],
   birch: [pal('#fbf6e8', '#e8dfcb', '#cbbfa8', '#97897a', '#3d3533'), F('#f8e8c4', '#e4c894', '#b8925c')], gloomwood: [pal('#9486ac', '#6d5f8a', '#4e4369', '#372f4d', '#1b1628'), F('#d8c4d8', '#ac92b4', '#74607e')], hazel: [pal('#cfae80', '#ab8557', '#876540', '#634930', '#30221a'), F('#f4deb0', '#dcb980', '#ab834e')], ash: [pal('#dcd2b8', '#b8ad92', '#938971', '#6d6556', '#35302b'), F('#f6ecd0', '#e0cfa2', '#b09c6c')],
   palm: [pal('#d8b878', '#b2905a', '#8b6d46', '#665036', '#33271d'), F('#f4e0b0', '#d8b87c', '#a4804c')], cedar: [pal('#cf8a68', '#a9634a', '#844837', '#613429', '#301914'), F('#f2bc98', '#d48e68', '#a05c42')], pine: [pal('#c29a72', '#9b7452', '#78573d', '#58402f', '#2b1f19'), F('#f6dea0', '#e0b86c', '#b08440')], mangrove: [pal('#a98a70', '#846650', '#654c3c', '#49372e', '#241b18'), F('#e8b48c', '#c4845e', '#8c553e')], cinderbark: [pal('#8a6a5e', '#604640', '#46322f', '#312323', '#170f10'), F('#f4a468', '#cf6c3c', '#8c3c28')],
-  windpine: [pal('#d0dbe0', '#a5b4c0', '#7f8f9f', '#5d6b7c', '#2b333f'), F('#f4efdc', '#d8d0b4', '#a49c84')], wraithbark: [pal('#e8e6f0', '#c0bdd0', '#9896ad', '#706e88', '#34334a'), F('#f6f2f4', '#dcd4e0', '#a89eb4')] };
+  windpine: [pal('#d0dbe0', '#a5b4c0', '#7f8f9f', '#5d6b7c', '#2b333f'), F('#f4efdc', '#d8d0b4', '#a49c84')], mushroom: [pal('#fbf1da', '#e6d6b4', '#c2ab88', '#8d765f', '#443730'), F('#fff8e6', '#efe0c0', '#cdb48c')], wraithbark: [pal('#e8e6f0', '#c0bdd0', '#9896ad', '#706e88', '#34334a'), F('#f6f2f4', '#dcd4e0', '#a89eb4')] };
 const wood = id => LOG[String(id || '').replace(/^log_|^planks?_|^oiled_/, '')] || (/^log_|plank/.test(id || '') ? [dye(colOf(id)), FACE] : LOG.normal);
 const LOGS = [
   [[2, 9, 1, 6, 4, 2, 8, 1, 13, 2, 16, 6, 16, 10, 13, 14, 8, 15, 4, 13], [4, 9, 4, 6, 6, 4, 9, 3, 12, 4, 14, 7, 14, 10, 11, 12, 8, 13, 5, 11], [9, 8, 14, 9]],
@@ -56201,7 +56528,7 @@ W.plank = (id, k = 0) => { const [, f] = wood(id), oil = /^oiled/.test(id || '')
 
 const ST = P.stone, SL = P.slate, ORE = { copper: [ST, P.copper, 0], tin: [SL, P.silver, 0], iron: [pal('#b8a090', '#927a6c', '#705a50', '#52413c', '#271d1c'), pal('#e0a078', '#b87450', '#8a5038', '#603629', '#2c1713'), 0], coal: [SL, pal('#8a919c', '#565d69', '#3a404b', '#272b35', '#111319'), 1], gold: [pal('#d8cdb8', '#b0a48e', '#87796a', '#62564c', '#2e2724'), P.gold, 0], mithril: [SL, P.mithril, 0], adamant: [ST, P.adamant, 0], runite: [SL, P.runite, 0], silver: [pal('#b4b0b4', '#8b878f', '#68656f', '#4a4852', '#222028'), P.silver, 0], astralite: [pal('#8c84a8', '#686085', '#4c4666', '#363149', '#191626'), P.astral, 2],
   voidstone: [pal('#6e6682', '#4e4763', '#383249', '#272235', '#121019'), pal('#d6b4fa', '#a274dc', '#7449ac', '#4e2f7a', '#231437'), 2], flint: [ST, pal('#c2c0b6', '#94928c', '#6b6a68', '#49494c', '#222226'), 1], quartz: [ST, P.glass, 2], amber: [pal('#c8b48c', '#a08a66', '#7a684e', '#584a3a', '#2a221c'), pal('#fff0a8', '#f8c050', '#d88a28', '#9c581e', '#472410'), 2], jet: [ST, pal('#70748c', '#3e4054', '#282a3a', '#191a26', '#0a0a10'), 1], jade: [ST, pal('#d0f4d0', '#90d0a0', '#58a57a', '#387559', '#183830'), 1], bloodstone: [ST, pal('#8cb890', '#56856a', '#3a614f', '#28463b', '#11211c'), 1], moonstone: [SL, pal('#ffffff', '#dfe6fa', '#b0bade', '#7f88b2', '#363c58'), 2],
-  bogiron: [pal('#8c9068', '#696c4c', '#4c4f3a', '#36382c', '#191b16'), pal('#e09a58', '#b26a34', '#844826', '#5a301e', '#28150f'), 0], obsidian: [SL, pal('#8a80aa', '#4c4466', '#312b46', '#201c30', '#0d0b15'), 1], skyglass: [SL, P.ice, 2], nullite: [pal('#5c5674', '#403b55', '#2d293e', '#1f1c2c', '#0e0c15'), pal('#9a8ad0', '#6450a0', '#443474', '#2e224f', '#140e25'), 2] };
+  bogiron: [pal('#8c9068', '#696c4c', '#4c4f3a', '#36382c', '#191b16'), pal('#e09a58', '#b26a34', '#844826', '#5a301e', '#28150f'), 0], obsidian: [SL, pal('#8a80aa', '#4c4466', '#312b46', '#201c30', '#0d0b15'), 1], skyglass: [SL, P.ice, 2], crystal: [pal('#b08674', '#8d6a5e', '#6a4f4b', '#4a383b', '#231b22'), pal('#fbe4ff', '#d3a2ee', '#9d68cf', '#6a3f9d', '#2c1a4e'), 2], nullite: [pal('#5c5674', '#403b55', '#2d293e', '#1f1c2c', '#0e0c15'), pal('#9a8ad0', '#6450a0', '#443474', '#2e224f', '#140e25'), 2] };
 const host = id => (ORE[String(id || '').replace('ore_', '')] || [ST])[0];
 W.ore = (id, k = 0) => { const [S, V, t] = ORE[String(id || '').replace('ore_', '')] || [ST, dye(colOf(id)), 0], B = t === 1 ? V : S; return cell(14, 12, (g, p, n, d) => {
   if (k % 3 === 0) { p([1, 10, 2, 5, 5, 2, 9, 2, 12, 6, 12, 10], B.m); p([1, 10, 2, 5, 5, 2, 8, 2, 6, 6, 4, 10], B.l); p([9, 2, 12, 6, 12, 10, 8, 10, 9, 6], B.d); } else if (k % 3 === 1) { p([1, 10, 1, 7, 4, 4, 8, 3, 12, 5, 12, 10], B.m); p([1, 10, 1, 7, 4, 4, 8, 3, 7, 6, 3, 8], B.l); p([12, 5, 12, 10, 7, 10, 9, 7], B.d); } else { p([2, 10, 1, 6, 3, 3, 7, 1, 11, 4, 12, 8, 10, 10], B.m); p([2, 10, 1, 6, 3, 3, 7, 1, 6, 5, 4, 7], B.l); p([7, 1, 11, 4, 12, 8, 10, 10, 8, 10, 8, 5], B.d); }
@@ -56222,6 +56549,7 @@ W.leaf = bare(['.l/lm', 'll./.mm', 'm./.m'], () => P.green);
 W.straw = bare(['h.../.ll./...m', 'lll', '..h/.l./m..', '.m/l.'], () => pal('#fff0b0', '#ecc96c', '#c79e45', '#927234', '#47371d'));
 W.clod = bare(['.ll./lmmd/.dd.', 'll/md', '.l./mmd'], () => P.soil);
 W.fluff = bare(['.h/hl', 'h', 'hl./.m.', 'l'], a => dye(a || '#f0e6d0'));
+W.fleece = (a, k = 0) => { const F = pal('#e6bd8c', '#c4905f', '#9c6643', '#6b4430', '#2c1b18'); return cell(18, 14, (g, p, n) => { const s = [[1, 12, 2, 6, 6, 3, 11, 3, 16, 7, 16, 12], [2, 12, 1, 8, 5, 5, 9, 2, 14, 4, 17, 9, 15, 12], [1, 12, 1, 9, 6, 6, 13, 6, 17, 10, 16, 12]][k % 3]; p(s, F.m); p([s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 7, 8, 5, 12], F.l); n([8, 10, 12, 10, 13, 7, 10, 6, 9, 8], F.d); }, [[F]]); };
 W.scuff = bare(['..llll./.lddddl/..dd...', '.lll/lddd', 'lll../.dddl'], () => pal('#f0e0b8', '#d8c496', '#b8a076', '#947c5a', '#5a4836'));
 
 W.notch = (id, k = 1) => { const [B, f] = wood(id), w = k * 3 + 1, t = k * 3; return cell(16, 18, (g, p, n) => { p([0, 12 - t, w, 11, w, 13, 0, 13], B.x); p([0, 13 - t, w - 1, 11, w - 1, 12, 0, 12], f.m); p([0, 13 - t, w - 2, 11, 0, 11], f.l); n([0, 12, w - 1, 12], f.d); if (k > 1) n([1, 10, w - 3, 10], f.m); if (k > 2) { n([w - 2, 10, w, 7], f.l); n([2, 8, 5, 9], f.m); } if (k > 3) n([0, 14, 7, 14], f.d); }); };
@@ -57155,9 +57483,9 @@ const yew = (n = 0) => { const g = new G(270, 236), B = YEWB, V = YEWL;
   for (const [x, y] of [[44, 82], [26, 110], [70, 104], [112, 34], [150, 32], [92, 66], [174, 60], [200, 88], [230, 108], [186, 122], [130, 62], [66, 130], [220, 140]]) { g.line([[x, y], [x + 3, y - 2]], V.h, V); g.line([[x + 12, y + 10], [x + 15, y + 11]], V.d, V); } g.dots(q(52,96, 53,97, 96,80, 140,74, 141,73, 188,90, 206,144, 84,136, 120,60, 160,46, 240,126, 30,132), P.red.l);
   return g.outline(rim([[B], [V], [CUT]])); };
 
-const BARK = { birch: pal('#ffffff', '#ebe6da', '#c9c3b6', '#8e8983', '#3a3535'), hazel: pal('#d9b184', '#b58b5e', '#8c6846', '#614736', '#33251f'), ash: pal('#d5d2cb', '#aeaaa3', '#86827d', '#5d5a58', '#2f2d2f'), windpine: pal('#cfd0d2', '#a5a7ad', '#7b7e88', '#565963', '#2b2d35'), magic: pal('#b6a9dc', '#8c7dbd', '#675a98', '#473f70', '#241f3c'), cinderbark: pal('#7a6d6c', '#574c4d', '#3f3639', '#2b2528', '#141114'), gloomwood: pal('#8a7090', '#66506e', '#4a3a53', '#33293c', '#18131d'), wraithbark: pal('#ffffff', '#dde1ec', '#b8bfd4', '#858da9', '#3d4259'), yew: YEWB, cedar: pal('#c08a78', '#9b6455', '#75483f', '#50322f', '#281819') };
+const BARK = { mushroom: pal('#fbf1da', '#e6d6b4', '#c2ab88', '#8d765f', '#443730'), birch: pal('#ffffff', '#ebe6da', '#c9c3b6', '#8e8983', '#3a3535'), hazel: pal('#d9b184', '#b58b5e', '#8c6846', '#614736', '#33251f'), ash: pal('#d5d2cb', '#aeaaa3', '#86827d', '#5d5a58', '#2f2d2f'), windpine: pal('#cfd0d2', '#a5a7ad', '#7b7e88', '#565963', '#2b2d35'), magic: pal('#b6a9dc', '#8c7dbd', '#675a98', '#473f70', '#241f3c'), cinderbark: pal('#7a6d6c', '#574c4d', '#3f3639', '#2b2528', '#141114'), gloomwood: pal('#8a7090', '#66506e', '#4a3a53', '#33293c', '#18131d'), wraithbark: pal('#ffffff', '#dde1ec', '#b8bfd4', '#858da9', '#3d4259'), yew: YEWB, cedar: pal('#c08a78', '#9b6455', '#75483f', '#50322f', '#281819') };
 const bark = k => BARK[k] || P.brown;
-const LEAF = { birch: pal('#e6e58c', '#bccb5c', '#8fa845', '#647c38', '#303d22'), hazel: pal('#c7d47a', '#93b050', '#6a8b40', '#4a6635', '#25361f'), ash: pal('#b9cf96', '#86ab6c', '#5f8651', '#43623f', '#223324'), palm: pal('#c5da72', '#86b34c', '#578a3e', '#3a6536', '#1c3320'), willow: pal('#e2e29a', '#bcc266', '#929d4c', '#68753c', '#333c22'), cedar: pal('#a5cdbb', '#6da394', '#4a7c74', '#345958', '#1a2f31'), maple: pal('#ffcf7a', '#f0a049', '#cd6b2f', '#8f4327', '#43201a'), pine: pal('#9cc48a', '#5f9a64', '#3e764e', '#2b553e', '#152d23'), yew: YEWL, mangrove: pal('#c8dc7a', '#8fb850', '#658f40', '#476a36', '#243820'), magic: pal('#eadcff', '#c5a9ee', '#9a7ccc', '#6d5599', '#352a52'), cinderbark: pal('#ffd873', '#f08d3b', '#c14c2a', '#7b2a25', '#38171b'), elder: pal('#f8f0d2', '#b5cc78', '#7ba050', '#557540', '#2a3c24'), windpine: pal('#bcd9dc', '#86b0ba', '#5b8796', '#406372', '#20353f'), gloomwood: pal('#a78fd0', '#7d64a8', '#594582', '#3c2f5d', '#1c1630'), wraithbark: pal('#ffffff', '#cfdbea', '#9db1cc', '#6f84a5', '#364460') };
+const LEAF = { mushroom: pal('#b7dccf', '#6fb3ab', '#43858a', '#2d5d6b', '#142f3b'), birch: pal('#e6e58c', '#bccb5c', '#8fa845', '#647c38', '#303d22'), hazel: pal('#c7d47a', '#93b050', '#6a8b40', '#4a6635', '#25361f'), ash: pal('#b9cf96', '#86ab6c', '#5f8651', '#43623f', '#223324'), palm: pal('#c5da72', '#86b34c', '#578a3e', '#3a6536', '#1c3320'), willow: pal('#e2e29a', '#bcc266', '#929d4c', '#68753c', '#333c22'), cedar: pal('#a5cdbb', '#6da394', '#4a7c74', '#345958', '#1a2f31'), maple: pal('#ffcf7a', '#f0a049', '#cd6b2f', '#8f4327', '#43201a'), pine: pal('#9cc48a', '#5f9a64', '#3e764e', '#2b553e', '#152d23'), yew: YEWL, mangrove: pal('#c8dc7a', '#8fb850', '#658f40', '#476a36', '#243820'), magic: pal('#eadcff', '#c5a9ee', '#9a7ccc', '#6d5599', '#352a52'), cinderbark: pal('#ffd873', '#f08d3b', '#c14c2a', '#7b2a25', '#38171b'), elder: pal('#f8f0d2', '#b5cc78', '#7ba050', '#557540', '#2a3c24'), windpine: pal('#bcd9dc', '#86b0ba', '#5b8796', '#406372', '#20353f'), gloomwood: pal('#a78fd0', '#7d64a8', '#594582', '#3c2f5d', '#1c1630'), wraithbark: pal('#ffffff', '#cfdbea', '#9db1cc', '#6f84a5', '#364460') };
 const leaf = k => LEAF[k] || pal('#c5d47a', '#8fae55', '#648544', '#456337', '#223323');
 const stump = (B = P.brown) => { const g = new G(46, 30); g.poly(q(4,28, 9,20, 9,10, 14,7, 32,6, 37,10, 36,20, 43,28, 32,26, 22,29, 12,26), B.m); g.poly(q(4,28, 9,20, 9,10, 14,8, 16,26, 12,26), B.l, B); g.ell(23, 9, 13, 5, CUT.l); g.ell(22, 8.6, 8, 3, CUT.h); g.ell(22, 8.6, 3, 1.3, CUT.m); g.poly(q(30,6, 34,1, 36,8), CUT.m); return g.outline(rim([[B], [CUT]], '#4a3527')); };
 const whip = k => { const g = new G(92, 62), V = leaf(k), B = bark(k); const s = stump(B); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const c = s.d[y * s.w + x]; if (c) g.px(x + 2, y + 31, c); }
@@ -57185,6 +57513,120 @@ const scene = () => { const SC = A.SCENERY, s = new SC.Scene('willowbrook', {}, 
 const ST = () => Q.standing, node = k => (A.NODE_BIG || {})['wood:' + k], big = k => { const f = node(k) || node('normal'); return f && f.G ? f.G() : null; };
 A.GROVE = { scene: () => ST().pic('grove:scene', scene), tree: (k, n) => (n === 0 ? ST().pic('grove:whip:' + k, () => whip(k)) : ST().pic('grove:tree:' + k, () => big(k), [1, 1, 1.5, 2][n])), coppice: (k, n) => ST().pic(`grove:cop:${k}:${n}`, () => cop(k, n)), old: (w, n, small) => (small ? ST().pic('card:grove:old' + w, () => (w ? yew(0) : oak(0)), .27) : ST().pic(`grove:old${w}:${n}`, () => (w ? yew(n) : oak(n)))),
   stump: () => ST().pic('card:grove:stump', () => stump()), nest: () => ST().pic('grove:nest', nest), card: (what, k) => (what === 'coppice' ? ST().pic('card:grove:poles:' + k, () => poles(k)) : what === 'fell' ? ST().pic('card:log:' + k, () => { const n = Q.data.NODE['wood:' + k], f = n && (A.ITEM_BIG || {})[n.item]; return f && f.G ? f.G() : stump(); }) : ST().pic('card:grove:tree:' + k, () => big(k))) };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE, E = A && A.TOWN_EVENT_ART; if (!H || !E || !E.draw) return;
+const { G, P, rim, pic, pal, item, node } = H, { cv, open, thick, taper, shroom, cry, mammoth, whale } = E.draw, { MF, ST, GI, CAP, CB, CY, CR, CT, CK, RK, GH, GLOW, CL } = E.draw.pal;
+const q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+const box = (g, x0, y0, x1, y1, c, on) => g.poly(q(x0, y0, x1, y0, x1, y1, x0, y1), c, on);
+const lay = (g, ps, f) => { const h = new G(g.w, g.h); f(h); return g.lay(h.outline(rim(ps.map(p => [p, p.x]), ps[0].x))); };
+const it = (id, f) => item(id, () => { const g = new G(64, 64); f(g); return g; });
+const stand = g => { let low = 0; for (let i = 0; i < g.d.length; i++) if (g.d[i]) low = Math.floor(i / g.w); return low === 61 ? g : g.shift(0, 61 - low); };
+const made = (id, f) => { const d = () => { const g = new G(64, 64); f(g); return stand(g); }; pic('decor:' + id, d); item('made_' + id, d); };
+
+it('mammoth_wool', g => { const W = pal('#e6bd8c', '#c4905f', '#9c6643', '#6b4430', '#2c1b18'), B = P.bone;
+  const lock = (x, y, r, f, c = 'm') => lay(g, [W], h => { h.poly(cv([[x - r, y + r * .2], [x - r * .8, y - r * .7], [x, y - r], [x + r * .9, y - r * .6], [x + r, y + r * .3], [x + r * (f > 0 ? 1.25 : .5), y + r * 1.15, 1], [x + r * .1, y + r * .9], [x - r * (f > 0 ? .5 : 1.25), y + r * 1.15, 1]]), W[c]); h.poly(cv([[x - r * .8, y], [x - r * .65, y - r * .6], [x, y - r * .85], [x + r * .4, y - r * .7], [x - r * .2, y - r * .3], [x - r * .5, y + r * .3]]), c === 'd' ? W.m : W.l, W); h.line(open([[x - r * .2 * f, y + r * .7], [x + r * .5 * f, y + r * .35], [x + r * .35 * f, y - r * .25], [x - r * .15 * f, y - r * .1], [x, y + r * .25]]), c === 'd' ? W.x : W.d, W); });
+  for (const a of [[14, 48, 9, -1, 'd'], [50, 48, 9.4, 1, 'd'], [32, 51, 9, 1, 'd'], [22, 18, 9.4, -1], [40, 16, 9.6, 1], [11, 33, 9, -1], [53, 32, 9.4, 1], [31, 30, 11, -1, 'l'], [21, 41, 9.4, 1], [42, 41, 10, -1]]) lock(...a);
+  lay(g, [B], h => { h.poly(q(37, 36, 57, 25, 60, 30, 40, 41), B.m); h.poly(q(37, 36, 57, 25, 58, 27, 38, 38), B.l); for (let i = 0; i < 6; i++) h.poly(q(40 + i * 3.2, 40 - i * 1.8, 42 + i * 3.2, 39 - i * 1.8, 46 + i * 3, 49 - i * 1.8, 45 + i * 3, 49 - i * 1.8), B.m); });
+  lay(g, [P.green], h => { h.line(q(15, 32, 22, 19), P.green.m); for (const [x, y] of [[17, 29], [19, 25], [21, 21]]) { h.line(q(x, y, x - 5, y - 1), P.green.l); h.line(q(x, y, x + 4, y + 2), P.green.l); } }); });
+
+made('mammoth_chair', g => { const W = pal('#dcae7c', '#b98458', '#955f3e', '#66402d', '#2c1b18'), L = P.wood, C = P.teal;
+  lay(g, [L], h => { h.poly(q(13, 52, 18, 52, 17, 61, 13, 61), L.m); h.poly(q(46, 52, 51, 52, 51, 61, 47, 61), L.d); h.poly(q(13, 52, 15, 52, 15, 61, 13, 61), L.l); });
+  lay(g, [W], h => { h.poly(cv([[13, 40], [10, 24], [13, 9], [24, 3], [40, 3], [51, 9], [54, 24], [51, 40]]), W.m); h.poly(cv([[14, 36], [12, 24], [15, 11], [25, 5], [38, 5], [27, 11], [20, 22], [20, 36]]), W.l, W); h.poly(cv([[50, 12], [53, 25], [50, 38], [44, 38], [47, 26]]), W.d, W); for (const p of [[[26, 13], [32, 10], [38, 13]], [[29, 24], [35, 21], [41, 25]], [[22, 28], [26, 31], [31, 30]]]) h.line(open(p), W.d, W); });
+  lay(g, [W], h => { h.poly(cv([[14, 44], [19, 36], [32, 34], [46, 36], [51, 44], [48, 54], [32, 56], [16, 54]]), W.m); h.poly(cv([[16, 42], [21, 37], [32, 35], [44, 37], [40, 41], [26, 42]]), W.l, W); h.line(open([[18, 48], [32, 50], [47, 48]]), W.d, W); });
+  for (const [x, f] of [[9, 1], [55, -1]]) lay(g, [W], h => { h.poly(cv([[x - 6 * f, 34], [x - 1 * f, 28], [x + 7 * f, 30], [x + 9 * f, 38], [x + 8 * f, 55], [x - 5 * f, 56], [x - 7 * f, 44]]), f > 0 ? W.m : W.d); h.poly(cv([[x - 5 * f, 35], [x - 1 * f, 30], [x + 6 * f, 31], [x + 5 * f, 36], [x - 2 * f, 39]]), f > 0 ? W.h : W.l, W); h.line(open([[x - 2 * f, 44], [x + 2 * f, 47], [x, 52]]), f > 0 ? W.d : W.x, W); });
+  lay(g, [C], h => { h.poly(cv([[25, 27, 1], [40, 25, 1], [43, 38, 1], [27, 41, 1]]), C.m); h.poly(q(26, 28, 34, 27, 32, 39, 28, 40), C.l, C); h.line(q(29, 33, 39, 31), P.yellow.l); h.line(q(30, 36, 40, 34), P.yellow.m); });
+   lay(g, [P.red], h => { h.poly(cv([[21, 60], [22, 57], [28, 57], [30, 60, 1], [30, 61, 1], [21, 61, 1]]), P.red.m); h.poly(cv([[32, 60], [33, 57], [39, 57], [41, 60, 1], [41, 61, 1], [32, 61, 1]]), P.red.m); h.line(q(23, 58, 26, 58), P.red.l); h.line(q(34, 58, 37, 58), P.red.l); }); });
+
+const mudline = (g, y) => { const S = P.soil; g.poly(cv([[0, y], [10, y - 3], [30, y - 2], [50, y - 4], [63, y, 1], [63, 63, 1], [0, 63, 1]]), S.m); g.line(open([[1, y], [11, y - 3], [30, y - 2]]), S.l); g.line(q(36, y + 2, 50, y + 1), S.d); };
+node('wood:mushroom', () => { const g = new G(64, 64); mudline(g, 60); shroom(g, 32, 61, 60, 58, CB, { sw: 9, spots: [[-.55, .15, .13], [-.05, .27, .16], [.5, .19, .13]] }); shroom(g, 55, 62, 15, 17, CY, { sw: 2.4 }); shroom(g, 9, 62, 12, 12, CAP, { sw: 2 });
+  lay(g, [P.oak], h => { h.poly(cv([[27, 60, 1], [27, 50], [32, 45], [37, 50], [37, 60, 1]]), P.oak.m); h.poly(cv([[27, 60, 1], [27, 50], [30, 46], [30, 60, 1]]), P.oak.l, P.oak); h.dots(q(35, 54), GLOW.l); }); lay(g, [P.wood, GLOW], h => { h.ell(33, 38, 3.4, 3.4, P.wood.m); h.ell(33, 38, 2.2, 2.2, GLOW.l); h.line(q(33, 36, 33, 40), P.wood.d); }); return g; });
+(H.TALL = H.TALL || {}).mushroom = () => { const g = new G(192, 300), S = ST, C = CB, X = 116;
+  const cap = (cx, y, r, ht, K, spots) => {  lay(g, [K, GI, S], h => { h.poly(cv([[cx - r, y - 2], [cx - r * .6, y + ht * .16], [cx, y + ht * .23], [cx + r * .6, y + ht * .16], [cx + r, y - 2], [cx, y - ht * .1]]), GI.m); h.poly(cv([[cx - r * .97, y - 2], [cx - r * .6, y + ht * .14], [cx - r * .2, y + ht * .2], [cx - r * .12, y - 2]]), GI.l, GI);
+      for (let k = -15; k <= 15; k++) { const u = k / 15.8; h.line(q(cx + u * r * .4, y - 4, cx + u * r * .96, y + ht * .23 * Math.sqrt(1 - u * u) - 2), k % 4 ? GI.d : GI.x, GI); }
+      h.poly(cv([[cx - r, y], [cx - r * .93, y - ht * .4], [cx - r * .58, y - ht * .8], [cx - r * .06, y - ht], [cx + r * .44, y - ht * .86], [cx + r * .86, y - ht * .46], [cx + r, y], [cx + r * .6, y + ht * .05], [cx, y + ht * .08], [cx - r * .6, y + ht * .05]]), K.m); h.poly(cv([[cx - r * .95, y - ht * .12], [cx - r * .89, y - ht * .4], [cx - r * .55, y - ht * .78], [cx - r * .06, y - ht * .97], [cx + r * .2, y - ht * .92], [cx - r * .12, y - ht * .66], [cx - r * .5, y - ht * .4], [cx - r * .76, y - ht * .1]]), K.l, K); h.poly(cv([[cx - r * .9, y], [cx - r * .3, y - ht * .05], [cx + r * .4, y - ht * .12], [cx + r * .8, y - ht * .4], [cx + r, y], [cx + r * .6, y + ht * .05], [cx, y + ht * .08], [cx - r * .6, y + ht * .05]]), K.d, K);
+      for (const [u, v, a] of spots) { const sx = cx + u * r, sy = y - v * ht; h.poly(cv([[sx - a * r, sy], [sx - a * r * .4, sy - a * ht * .8], [sx + a * r * .7, sy - a * ht * .6], [sx + a * r, sy + a * ht * .3], [sx, sy + a * ht * .8]]), S.l, K); h.poly(cv([[sx - a * r * .5, sy + a * ht * .3], [sx + a * r * .9, sy], [sx + a * r * .5, sy + a * ht * .6], [sx, sy + a * ht * .7]]), S.m, S); } }); };
+  lay(g, [S], h => { h.poly(cv([[X - 25, 78, 1], [X + 25, 78, 1], [X + 21, 130], [X + 22, 200], [X + 27, 262], [X + 36, 288], [X + 44, 299, 1], [X - 40, 299, 1], [X - 31, 286], [X - 25, 262], [X - 22, 200], [X - 22, 130]]), S.m); h.poly(cv([[X - 25, 78, 1], [X - 8, 78, 1], [X - 8, 180], [X - 9, 262], [X - 18, 298, 1], [X - 39, 298, 1], [X - 30, 286], [X - 24, 262], [X - 21, 200], [X - 21, 130]]), S.l, S); h.poly(cv([[X + 13, 78, 1], [X + 25, 78, 1], [X + 21, 130], [X + 22, 200], [X + 27, 262], [X + 36, 288], [X + 43, 298, 1], [X + 21, 298, 1], [X + 15, 262], [X + 12, 180]]), S.d, S);
+    for (const p of [[[X - 3, 120], [X - 5, 170], [X - 2, 214]], [[X + 6, 138], [X + 8, 190], [X + 6, 236]], [[X - 15, 150], [X - 14, 196]], [[X + 1, 232], [X - 1, 268], [X - 4, 290]], [[X - 13, 240], [X - 17, 272], [X - 24, 292]], [[X + 17, 210], [X + 20, 258], [X + 27, 288]]]) h.line(open(p), S.d, S); });
+  lay(g, [S], h => { h.poly(cv([[X - 27, 92, 1], [X, 86], [X + 27, 92, 1], [X + 35, 118, 1], [X + 25, 113], [X + 19, 124, 1], [X + 9, 116], [X + 1, 129, 1], [X - 8, 117], [X - 19, 126, 1], [X - 25, 113], [X - 35, 119, 1]]), S.m); h.poly(cv([[X - 26, 92, 1], [X - 6, 89], [X - 9, 116], [X - 19, 125, 1], [X - 25, 113], [X - 34, 118, 1]]), S.h, S); h.poly(cv([[X + 14, 90, 1], [X + 27, 93, 1], [X + 34, 117, 1], [X + 25, 113], [X + 19, 123, 1]]), S.d, S); });
+  cap(X - 20, 82, 91, 74, C, [[-.62, .4, .1], [-.2, .72, .13], [.32, .56, .12], [.72, .24, .07], [-.34, .28, .07], [.08, .3, .06]]);
+  lay(g, [CY, S], h => { h.poly(q(X + 22, 168, X + 34, 160, X + 36, 163, X + 23, 174), S.m); h.poly(cv([[X + 25, 159], [X + 33, 149], [X + 44, 151], [X + 49, 161], [X + 37, 163]]), CY.m); h.poly(cv([[X + 27, 157], [X + 34, 151], [X + 41, 152], [X + 34, 157]]), CY.l, CY); });
+  lay(g, [P.pink, S], h => { h.poly(cv([[X - 5, 146], [X - 4, 136], [X + 6, 136], [X + 7, 147]]), P.pink.m); h.line(open([[X + 4, 144], [X + 1, 139], [X - 1, 143], [X + 2, 144]]), P.pink.d); h.poly(cv([[X - 11, 148], [X - 11, 142], [X - 8, 143], [X - 6, 147], [X + 9, 149], [X - 6, 150]]), P.sand.l); h.line(q(X - 11, 142, X - 14, 138), P.sand.m); h.line(q(X - 9, 142, X - 9, 137), P.sand.m); });
+  shroom(g, X + 54, 298, 34, 40, CAP, { sw: 5, spots: [[-.35, .2, .17], [.35, .16, .17]] }); shroom(g, X + 34, 299, 18, 20, CY, { sw: 3 });
+  g.line(q(80, 299, 170, 299), P.soil.m); return g; };
+
+it('log_mushroom', g => { lay(g, [ST], h => { h.poly(cv([[12, 22, 1], [46, 9, 1], [58, 13], [60, 27], [56, 36, 1], [24, 53, 1], [11, 50], [6, 36]]), ST.m); h.poly(cv([[12, 23, 1], [46, 10, 1], [55, 12], [38, 21], [16, 30]]), ST.h, ST); h.poly(cv([[60, 26], [56, 35, 1], [24, 52, 1], [22, 46], [40, 36]]), ST.d, ST); for (const p of [q(26, 30, 52, 18), q(27, 39, 56, 25), q(30, 24, 44, 18)]) h.line(p, ST.d, ST); });
+  lay(g, [ST, GI], h => { h.ell(15.5, 37, 9.4, 14.6, ST.l); h.ell(15.5, 37, 7, 11.6, ST.h); h.ell(15.8, 37.4, 4.4, 7.6, GI.l); h.poly(cv([[14, 30], [18, 35], [17, 43], [14, 41]]), GI.m); h.line(q(9, 34, 11, 36), ST.m); h.line(q(20, 46, 22, 44), ST.m); });
+  lay(g, [CB, ST], h => { h.poly(cv([[43, 11], [48, 5], [58, 6], [62, 14], [58, 18], [48, 16]]), CB.m); h.poly(cv([[45, 11], [49, 7], [56, 7], [50, 11]]), CB.l, CB); h.ell(55, 11, 2, 1.4, ST.l); }); g.poly(cv([[36, 45, 1], [38, 40], [42, 41], [44, 37], [48, 40, 1], [46, 46], [38, 49]]), null); });
+it('plank_mushroom', g => { const T = pal('#fffaf0', '#f3e8d0', '#dcc8a6', '#b0977a', '#55443a'); for (const [y, a] of [[44, 0], [31, 5], [18, 1]]) lay(g, [T], h => { h.poly(q(3 + a, y + 5, 48 + a, y - 8, 59, y - 4, 14 + a, y + 11), T.l); h.poly(q(3 + a, y + 5, 14 + a, y + 11, 14 + a, y + 16, 3 + a, y + 10), T.h); h.poly(q(14 + a, y + 11, 59, y - 4, 59, y + 1, 14 + a, y + 16), T.m); h.line(q(16 + a, y + 15, 58, y + 1), T.d); h.line(open([[14 + a, y + 5], [28 + a, y + 2], [40, y - 3], [51, y - 5]]), T.m, T); h.line(open([[20 + a, y + 8], [34 + a, y + 3], [44, y]]), T.m, T); h.ell(30 + a, y + 1, 2.6, 1.2, CB.l); });
+  shroom(g, 47, 16, 14, 13, CAP, { dry: 1, sw: 2 }); });
+it('rare_wood_mushroom', g => { shroom(g, 32, 60, 54, 54, CAP, { dry: 1, sw: 11, spots: [[-.6, .14, .12], [-.1, .28, .15], [.48, .18, .13]] }); const D = P.teal; lay(g, [P.stone], h => { h.poly(q(20, 58, 44, 58, 46, 62, 18, 62), P.stone.m); h.poly(q(20, 58, 44, 58, 44, 59.5, 20, 59.5), P.stone.l); });
+  lay(g, [D], h => { h.poly(cv([[25, 58, 1], [25, 46], [32, 39], [39, 46], [39, 58, 1]]), D.m); h.poly(cv([[25, 58, 1], [25, 46], [30, 40], [29, 58, 1]]), D.l, D); h.line(q(32, 41, 32, 57), D.d); h.dots(q(36, 50, 37, 50), GLOW.h); }); box(g, 27, 60, 37, 61.5, P.red.m); for (const x of [23, 41]) lay(g, [P.wood, GLOW], h => { h.ell(x, 36, 2.6, 2.6, GLOW.l); h.line(q(x, 34, x, 38), P.wood.d); }); lay(g, [P.iron], h => { box(h, 45, 6, 49, 15, P.iron.m); box(h, 44, 4, 50, 6.6, P.iron.l); }); });
+made('mushroom_stool', g => { shroom(g, 32, 61, 52, 44, CAP, { dry: 1, sw: 8, spots: [[-.58, .12, .12], [-.08, .26, .16], [.5, .17, .13]] }); lay(g, [P.linen], h => { h.poly(cv([[17, 24], [24, 18], [40, 17], [48, 23], [42, 28], [24, 29]]), P.linen.m); h.poly(cv([[19, 24], [25, 19], [38, 18], [30, 23]]), P.linen.l, P.linen); h.line(q(22, 26, 44, 25), P.red.m); }); });
+made('mushroom_parasol', g => { const W = P.oak; lay(g, [W], h => { h.poly(q(30, 26, 33.6, 26, 33.6, 57, 30, 57), W.m); h.line(q(30, 27, 30, 56), W.l); h.poly(cv([[20, 61, 1], [23, 57], [41, 57], [44, 61, 1]]), W.m); h.line(q(24, 58, 34, 58), W.l); });
+  lay(g, [CB, GI, ST], h => { h.poly(cv([[2, 25], [18, 32], [32, 33], [46, 32], [62, 25], [32, 21]]), GI.m); for (let k = -8; k <= 8; k++) h.line(q(32 + k * 1.4, 23, 32 + k * 3.6, 32 - Math.abs(k) * .7), GI.d, GI); h.poly(cv([[1, 25], [6, 13], [20, 4], [34, 2], [48, 6], [59, 15], [63, 25], [46, 27], [32, 28], [16, 27]]), CB.m); h.poly(cv([[4, 22], [8, 13], [21, 5], [34, 3], [26, 11], [14, 21]]), CB.l, CB); h.poly(cv([[60, 18], [62, 25], [46, 27], [32, 28], [18, 27], [34, 24], [50, 21]]), CB.d, CB); for (const [x, y, a] of [[15, 16, 4], [32, 10, 5], [49, 16, 4], [25, 21, 2.6], [41, 22, 2]]) { h.ell(x, y, a, a * .7, ST.l); h.ell(x + 1, y + 1, a * .5, a * .3, ST.m); } });
+   g.dots(q(6, 32, 6, 33, 58, 36, 58, 37, 10, 42), P.water.l); });
+
+node('mine:crystal', () => { const g = new G(64, 64); for (const a of [[18, 48, 34, 5, -34, CT], [47, 48, 32, 5, 32, CK], [24, 50, 44, 6, -14, CR], [42, 50, 46, 7, 13, CT], [33, 52, 51, 8.4, 0, CR]]) cry(g, ...a);
+  lay(g, [RK], h => { h.poly(q(1, 62, 3, 52, 9, 46, 18, 49, 25, 44, 32, 48, 41, 44, 50, 48, 58, 47, 63, 55, 63, 62), RK.m); h.poly(q(3, 52, 9, 46, 18, 49, 14, 56, 4, 58), RK.l, RK); h.poly(q(25, 44, 32, 48, 29, 55, 20, 53), RK.l, RK); h.poly(q(50, 48, 58, 47, 63, 55, 63, 62, 47, 62, 52, 55), RK.d, RK); h.line(q(32, 48, 36, 55, 33, 61), RK.d); h.line(q(14, 56, 20, 61), RK.d); });
+  for (const a of [[9, 58, 13, 2.6, -24, CK], [54, 60, 16, 3, 18, CR], [47, 60, 9, 2, -12, CT]]) cry(g, ...a); return g; });
+it('ore_crystal', g => { for (const a of [[23, 48, 34, 6, -28, CT], [42, 48, 36, 6, 25, CK], [32, 50, 46, 8.6, -3, CR]]) cry(g, ...a); lay(g, [RK], h => { h.poly(q(8, 53, 14, 43, 25, 41, 33, 45, 44, 41, 54, 46, 57, 55, 45, 61, 20, 61), RK.m); h.poly(q(14, 43, 25, 41, 33, 45, 27, 52, 12, 51), RK.l, RK); h.poly(q(54, 46, 57, 55, 45, 61, 32, 61, 43, 52), RK.d, RK); h.line(q(27, 52, 30, 59), RK.d); }); cry(g, 21, 57, 13, 3, -40, CR); cry(g, 45, 57, 10, 2.4, 36, CT); });
+it('rare_mine_crystal', g => { cry(g, 14, 52, 30, 5, -22, CT); cry(g, 51, 52, 28, 5, 24, CK); lay(g, [CR], h => { h.poly(q(14, 28, 20, 10, 33, 2, 46, 10, 51, 28, 47, 53, 18, 53), CR.l); h.poly(q(14, 28, 20, 10, 33, 2, 26, 14, 22, 30, 24, 53, 18, 53), CR.h, CR); h.poly(q(46, 10, 51, 28, 47, 53, 40, 53, 43, 30, 41, 14), CR.m, CR); h.line(q(26, 14, 41, 14), CR.m); });
+  const S = P.sand; lay(g, [P.orange, S], h => { h.ell(34, 33, 7.6, 7.4, P.orange.m); h.ell(32, 31, 4, 3.6, P.orange.l); h.line(open([[38, 36], [34, 39], [30, 35], [33, 31], [36, 33], [34, 35]]), P.orange.d); h.poly(cv([[25, 43], [23, 36], [20, 34], [21, 30], [25, 31], [27, 37], [34, 41], [44, 41], [42, 44, 1]]), S.l); h.line(q(21, 31, 19, 26), S.m); h.line(q(24, 31, 25, 26), S.m); }); g.dots(q(19, 25, 25, 25, 22, 33), '#33222a');
+  lay(g, [RK], h => { h.poly(q(6, 60, 10, 50, 22, 48, 34, 52, 46, 48, 57, 51, 60, 60), RK.m); h.poly(q(10, 50, 22, 48, 30, 51, 20, 57, 8, 57), RK.l, RK); h.poly(q(57, 51, 60, 60, 42, 60, 48, 53), RK.d, RK); }); });
+it('crystal_charm', g => { const L = P.leather, S = P.silver; for (const p of [[[26, 30], [12, 24], [6, 14], [14, 5], [30, 3]], [[38, 30], [53, 23], [58, 13], [49, 5], [30, 3]]]) { thick(g, open(p, 10), 3.4, L.x); thick(g, open(p, 10), 1.6, L.l); } cry(g, 27, 40, 19, 4, 206, CT); cry(g, 38, 40, 18, 4, 154, CK); lay(g, [CR], h => { h.poly(q(25, 34, 39, 34, 40, 49, 33, 62, 24, 50), CR.m); h.poly(q(25, 34, 31, 34, 30, 50, 33, 62, 24, 50), CR.l, CR); h.poly(q(36, 34, 39, 34, 40, 49, 33, 62, 35, 50), CR.d, CR); h.line(q(27, 38, 26, 48), CR.h); });
+  lay(g, [S], h => { h.poly(q(21, 28, 43, 27, 44, 37, 38, 35, 33, 39, 27, 36, 21, 38), S.m); h.poly(q(21, 28, 43, 27, 43, 30, 21, 31), S.l, S); h.ell(32, 25, 3.6, 3.4, S.m); h.ell(32, 25, 1.6, 1.5, S.x); h.line(q(27, 33, 38, 32), S.d); }); });
+made('crystal_lamp', g => { const M = P.magic, B = P.bronze; cry(g, 26, 42, 28, 5, -20, CT); cry(g, 39, 42, 27, 5, 20, CK); cry(g, 32, 44, 41, 8, 1, CR); lay(g, [B], h => { h.poly(cv([[19, 38, 1], [32, 41], [46, 38, 1], [42, 47], [32, 50], [22, 47]]), B.m); h.poly(cv([[20, 39, 1], [30, 42], [28, 48], [22, 46]]), B.l, B); });
+  lay(g, [M], h => { h.poly(q(29, 49, 36, 49, 35, 56, 47, 61, 17, 61, 30, 56), M.m); h.poly(q(29, 49, 32, 49, 31, 57, 24, 61, 17, 61, 30, 56), M.l, M); });
+  lay(g, [P.red, P.white], h => { h.poly(cv([[44, 47, 1], [51, 46, 1], [51, 54], [59, 57], [59, 61, 1], [47, 61], [44, 56]]), P.red.m); h.poly(q(44, 47, 51, 46, 51, 49, 44, 50), P.white.l); h.line(q(45, 53, 51, 52), P.white.l); h.ell(57, 59, 2, 1.8, P.white.m); }); });
+
+const PL = pal('#c892d0', '#9a5aa8', '#74408a', '#4f2b66', '#25143a');
+it('whale_plum', g => { const V = P.green, W = P.wood; lay(g, [W], h => { thick(h, open([[8, 8], [24, 12], [40, 9], [56, 15]]), 3, W.m); h.line(open([[8, 7], [24, 11], [40, 8], [55, 14]]), W.l); }); for (const [x0, x, y] of [[20, 17, 24], [36, 38, 21], [46, 49, 30], [30, 30, 32]]) g.line(open([[x0, 11], [(x0 + x) / 2 + 2, 16], [x, y]]), W.d);
+  for (const [x, y, r] of [[49, 40, 10.6], [17, 35, 12], [32, 47, 13.4]]) lay(g, [PL], h => { h.poly(cv([[x - r, y], [x - r * .6, y - r * .85], [x, y - r * .75], [x + r * .65, y - r * .85], [x + r, y + r * .05], [x + r * .6, y + r * .85], [x, y + r], [x - r * .65, y + r * .8]]), PL.m); h.poly(cv([[x - r * .85, y + r * .1], [x - r * .55, y - r * .68], [x - r * .05, y - r * .55], [x - r * .4, y + r * .1], [x - r * .55, y + r * .5]]), PL.l, PL); h.poly(cv([[x + r * .9, y], [x + r * .55, y + r * .78], [x, y + r * .92], [x - r * .45, y + r * .78], [x + r * .25, y + r * .5]]), PL.d, PL); h.line(open([[x + r * .1, y - r * .7], [x + r * .3, y - r * .1], [x + r * .15, y + r * .5]]), PL.d, PL); h.line(q(x - r * .5, y - r * .35, x - r * .65, y), PL.h); });
+  lay(g, [V], h => { h.poly(cv([[24, 11, 1], [30, 3], [43, 2, 1], [38, 10], [28, 14]]), V.m); h.poly(cv([[25, 11, 1], [31, 4], [42, 2, 1], [33, 9]]), V.l, V); h.poly(cv([[14, 9, 1], [7, 15], [4, 25, 1], [12, 22], [18, 14]]), V.m); h.line(q(15, 11, 6, 22), V.d); }); });
+it('whale_crumble', g => { const D = P.white, O = pal('#f6dea6', '#dfb468', '#bb8740', '#865a2d', '#40281a'); lay(g, [D, P.blue], h => { h.poly(cv([[3, 31, 1], [61, 31, 1], [56, 49], [46, 56, 1], [18, 56, 1], [8, 49]]), D.m); h.poly(cv([[3, 32, 1], [20, 32, 1], [16, 46], [21, 56, 1], [18, 56, 1], [8, 49]]), D.l, D); h.poly(cv([[52, 32, 1], [60, 32, 1], [55, 49], [46, 55, 1], [38, 55, 1], [48, 47]]), D.d, D); h.line(open([[6, 40], [32, 45], [58, 40]]), P.blue.m); for (const x of [16, 26, 38, 48]) h.ell(x, 49 - Math.abs(32 - x) * .06, 2, 1.4, P.blue.l); });
+  lay(g, [O, PL], h => { h.poly(cv([[4, 32], [8, 23], [20, 18], [33, 15], [47, 18], [57, 23], [60, 32], [46, 36], [32, 37], [17, 36]]), O.m); h.poly(cv([[7, 29], [11, 23], [22, 19], [33, 17], [27, 23], [16, 28]]), O.l, O); h.poly(cv([[58, 29], [55, 34], [32, 37], [16, 35], [34, 33], [49, 30]]), O.d, O); for (const [x, y, a] of [[18, 26, 3], [37, 21, 3.4], [47, 28, 3], [29, 31, 2.6]]) { h.ell(x, y, a, a * .7, PL.m); h.ell(x - .6, y - .6, a * .5, a * .3, PL.l); } for (const [x, y] of [[13, 29], [24, 23], [31, 25], [42, 25], [52, 25], [38, 31], [23, 33]]) { h.line(q(x, y, x + 3, y - 1), O.h, O); h.line(q(x + 1, y + 1, x + 3, y + 1), O.d, O); } h.poly(cv([[50, 33, 1], [55, 33, 1], [56, 41], [53, 44], [51, 40]]), PL.m); h.line(q(52, 35, 53, 41), PL.l); });
+  for (const [x, y] of [[22, 10], [33, 6], [44, 10]]) g.line(open([[x, y + 5], [x + 3, y + 1], [x, y - 3], [x + 2, y - 6]]), D.m); });
+it('rare_sail_whale', g => { const R = P.red, W = P.white, S = P.straw || P.yellow; lay(g, [S], h => { h.poly(cv([[1, 45], [9, 38], [32, 35], [55, 38], [63, 46], [54, 54], [32, 58], [10, 54]]), S.m); h.poly(cv([[3, 45], [10, 39], [32, 36], [46, 37], [22, 43], [10, 49]]), S.l, S); h.poly(cv([[61, 46], [54, 53], [32, 57], [14, 54], [34, 52], [50, 48]]), S.d, S); for (const p of [[[7, 47], [20, 52], [34, 54]], [[40, 53], [52, 50], [59, 46]]]) h.line(open(p), S.x, S); });
+  lay(g, [S], h => { h.poly(cv([[15, 44, 1], [17, 27], [24, 18], [34, 16], [44, 20], [48, 30], [49, 44, 1], [32, 48]]), S.m); h.poly(cv([[17, 42, 1], [18, 28], [25, 19], [34, 17], [27, 27], [26, 45, 1]]), S.l, S); h.poly(cv([[43, 21], [47, 30], [48, 43, 1], [40, 46, 1], [41, 31]]), S.d, S); });
+  lay(g, [R], h => { h.poly(cv([[15, 37, 1], [32, 41], [49, 37, 1], [49.4, 45, 1], [32, 49], [14.6, 45, 1]]), R.m); h.line(open([[16, 38], [32, 42], [48, 38]]), R.l); h.poly(cv([[47, 42, 1], [54, 45], [59, 56, 1], [55, 55], [52, 60, 1], [48, 50]]), R.d); });
+  lay(g, [W, P.yellow], h => { for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; h.ell(24 + Math.cos(a) * 5.4, 36 + Math.sin(a) * 5, 2.8, 2.6, i < 4 ? W.m : W.l); } h.ell(24, 36, 2.8, 2.6, P.yellow.m); }); lay(g, [P.green], h => h.poly(cv([[29, 32, 1], [36, 27], [40, 29, 1], [35, 33]]), P.green.m)); });
+const big = f => { const g = new G(480, 220); whale(g, f); return g; };
+const shrink = (src, x0, y0, w, h, W0, H0) => { const g = new G(W0, H0), s = w / W0; for (let y = 0; y < H0; y++) for (let x = 0; x < W0; x++) { const c = src.d[Math.min(src.h - 1, y0 + ((y + .5) * s | 0)) * src.w + Math.min(src.w - 1, x0 + ((x + .5) * s | 0))]; if (c) g.px(x, y, c); } return g; };
+(H.ISLANDS = H.ISLANDS || {}).whale = () => { const g = new G(64, 64), W = E.draw.pal.WB, B = E.draw.pal.BE, V = E.draw.pal.GR, R = E.draw.pal.RT; lay(g, [CL], h => { for (const [x, y, a, b] of [[14, 53, 12, 6], [34, 55, 16, 6], [50, 53, 12, 6], [24, 58, 16, 4.6], [44, 58, 14, 4.6]]) { h.ell(x, y + 1, a, b, CL.m); h.ell(x - 1, y - 1, a * .8, b * .7, CL.l); } });
+  lay(g, [W, B], h => { h.poly(cv([[3, 37], [6, 28], [17, 23], [33, 24], [46, 29], [53, 27], [51, 20, 1], [58, 23], [62, 19, 1], [61, 28], [54, 35], [42, 44], [25, 48], [10, 46]]), W.m); h.poly(cv([[5, 34], [9, 27], [19, 24], [33, 25], [45, 30], [30, 30], [14, 31]]), W.l, W); h.poly(cv([[4, 38], [16, 41], [32, 40], [42, 41], [36, 46], [24, 48], [10, 46]]), B.l, W); for (const y of [42, 44, 46]) h.line(q(9 + (y - 42), y, 33 - (y - 42), y), B.d, B); h.poly(cv([[24, 41], [32, 41], [38, 51], [30, 50]]), W.d); h.dots(q(12, 36, 13, 36), W.x); h.line(q(5, 39, 11, 40), W.x); });
+  lay(g, [V], h => { h.poly(cv([[14, 25], [20, 20], [33, 21], [42, 27], [30, 26], [20, 26]]), V.m); h.line(q(18, 22, 30, 21), V.l); }); lay(g, [P.linen, R], h => { box(h, 21, 14, 31, 22, P.linen.l); box(h, 28, 14, 31, 22, P.linen.m); h.poly(q(18, 14, 26, 7, 34, 14), R.m); h.poly(q(18, 14, 26, 7, 27, 9, 23, 14), R.l); box(h, 25, 17, 28, 22, P.oak.d); }); lay(g, [P.green, P.wood], h => { box(h, 36, 18, 37.6, 25, P.wood.m); h.ell(37, 14, 4.4, 4.6, P.green.m); h.ell(36, 13, 2.4, 2.4, P.green.l); h.dots(q(38, 16, 35, 15), PL.l); });
+  return g; };
+
+node('thieve:ghost', () => { const g = new G(64, 64), W = GH; lay(g, [W, P.pink], h => { h.poly(cv([[21, 38, 1], [43, 38, 1], [47, 48], [58, 61], [52, 59], [47, 63, 1], [40, 58], [33, 63, 1], [26, 58], [18, 63, 1], [13, 58], [6, 61], [17, 48]]), W.l); h.poly(cv([[41, 39, 1], [47, 48], [57, 60], [51, 58], [47, 62, 1], [41, 57], [42, 48]]), W.m, W); h.poly(cv([[22, 39, 1], [27, 39, 1], [22, 50], [14, 58], [8, 60], [18, 48]]), W.h, W); for (const p of [[[31, 42], [30, 50], [26, 57]], [[36, 42], [38, 50], [40, 56]]]) h.line(open(p), W.m, W); h.poly(cv([[16, 45], [18, 37], [27, 34], [38, 34], [46, 37], [48, 45], [41, 43], [32, 45], [23, 43]]), W.m); h.line(open([[19, 40], [27, 36], [37, 36]]), W.h); });
+  lay(g, [W], h => { h.poly(cv([[29, 28, 1], [36, 28, 1], [37, 36], [28, 36]]), W.m); h.ell(32.5, 21, 9.4, 11, W.l); h.poly(cv([[24, 17], [28, 11], [34, 12], [30, 19], [29, 28], [26, 27]]), W.h, W); h.poly(cv([[17, 24], [15, 13], [22, 4], [34, 1], [45, 5], [50, 14], [48, 25], [43, 21], [41, 13], [33, 13], [26, 13], [22, 20]]), W.m); h.poly(cv([[17, 20], [18, 12], [24, 5], [33, 3], [27, 8], [22, 16]]), W.l, W); h.line(open([[28, 7], [35, 5], [42, 9]]), W.d); h.ell(47, 27, 3, 4, W.m); h.ell(17.4, 26, 3, 4, W.m); });
+  for (const [x, w] of [[28, 1], [37, 1]]) { g.line(q(x - 1, 20, x + 2, 20), W.x); g.px(x + 1, 21, W.x); g.line(q(x - 2, 17, x + 2, 16), W.d); } g.line(q(33, 22, 34, 25), W.m); g.ell(39, 26, 2, 1.2, '#d8b8dc');
+   lay(g, [P.gold, CR], h => { h.poly(cv([[27, 40, 1], [16, 34], [17, 27], [24, 26], [32, 28], [36, 33, 1]]), CR.l); for (const [x, y] of [[17, 31], [20, 27], [25, 26], [31, 28]]) h.line(q(27, 40, x, y), CR.d, CR); h.ell(27, 40, 2.6, 2.4, W.h); }); for (const [x, y] of [[29, 36], [33, 38], [37, 37], [41, 35]]) { g.dots(q(x, y, x + 1, y, x, y + 1, x + 1, y + 1), P.gold.l); g.px(x + 1, y + 1, P.gold.d); } g.ell(33.4, 40.4, 2, 2.2, P.ruby.l); g.line(open([[24, 13], [33, 9.4], [42, 13]]), P.gold.l); g.ell(33, 9, 2, 1.8, P.emerald.l); return g; });
+if (A.MARK_SIDE) { let had = null; A.MARK_SIDE.ghost = () => { if (had) return had; const g = new G(72, 96), W = GH, L = P.leather, Y = P.gold;
+  lay(g, [W], h => {  h.poly(cv([[26, 66, 1], [46, 66, 1], [46, 78], [41, 88], [31, 93], [15, 94, 1], [24, 87], [27, 77]]), W.m); h.poly(cv([[27, 66, 1], [34, 66, 1], [33, 80], [27, 90], [17, 93, 1], [25, 86], [28, 77]]), W.l, W); h.line(open([[41, 70], [40, 80], [34, 89]]), W.d, W); });
+  lay(g, [W], h => {  h.poly(cv([[24, 42, 1], [41, 41, 1], [47, 49], [48, 60], [46, 71, 1], [35, 73], [30, 72], [22, 86, 1], [13, 84, 1], [19, 68], [20, 53]]), W.l); h.poly(cv([[24, 43, 1], [31, 42, 1], [26, 54], [25, 68], [16, 84, 1], [13, 84, 1], [19, 68], [20, 53]]), W.h, W); h.poly(cv([[41, 42, 1], [47, 49], [48, 60], [46, 70, 1], [41, 71, 1], [43, 56]]), W.m, W); h.line(open([[31, 68], [27, 77], [20, 84]]), W.m, W); h.line(q(41, 44, 43, 68), W.d, W); });
+  g.dots(q(44, 52, 45, 52, 45, 58, 46, 58, 45, 64, 46, 64), Y.l);
+  lay(g, [W], h => { h.poly(cv([[32, 36, 1], [42, 36, 1], [44, 46], [31, 46]]), W.m); h.poly(cv([[25, 27], [27, 14], [36, 9], [46, 11], [51, 18], [51, 23, 1], [57, 28], [52, 30, 1], [53, 36], [46, 41], [36, 40], [28, 36]]), W.l); h.poly(cv([[31, 16], [38, 11], [46, 13], [48, 20], [42, 28], [37, 35], [31, 30]]), W.h, W); h.poly(q(46, 39, 52, 35, 53, 37, 46, 41, 37, 40), W.m, W); });
+  g.line(q(46, 23, 50, 23), W.x); g.line(q(45, 19, 50, 18), W.d); g.line(q(48, 34, 52, 33), W.d); g.ell(43, 30, 2.4, 1.6, '#d8b8dc');
+  lay(g, [W], h => {  h.poly(cv([[23, 30], [21, 17], [28, 7], [40, 4], [51, 9], [53, 17], [45, 14], [37, 15], [34, 22], [33, 33], [26, 35]]), W.m); h.poly(cv([[24, 24], [24, 15], [30, 8], [40, 6], [33, 12], [28, 20], [27, 29]]), W.h, W); h.ell(30, 28, 4, 3, W.l); h.ell(30, 33, 3.6, 2.8, W.l); h.line(q(28, 28, 32, 28), W.d); h.line(q(28, 33, 32, 33), W.d); h.poly(cv([[22, 35], [26, 36], [24, 50], [20, 53, 1], [20, 44]]), W.m); });
+  lay(g, [CR], h => { h.poly(q(23, 37, 15, 32, 16, 40), CR.l); h.poly(q(23, 37, 29, 33, 29, 41), CR.m); });
+  lay(g, [W], h => {  h.poly(cv([[29, 46], [38, 45], [47, 53], [56, 49], [60, 53], [50, 61], [41, 60], [32, 55]]), W.l); h.poly(cv([[29, 46], [36, 46], [44, 54], [39, 55], [32, 53]]), W.h, W); h.poly(cv([[57, 48], [63, 44], [68, 45], [66, 50], [60, 54]]), W.h); h.poly(q(54, 48, 59, 47, 62, 53, 57, 56), W.h); h.line(q(56, 50, 59, 54), W.m); }); g.line(q(64, 46, 70, 41), W.h);
+  lay(g, [L, Y], h => { h.poly(cv([[15, 65, 1], [22, 65, 1], [26, 71], [24, 78], [16, 78], [13, 71]]), L.m); h.poly(cv([[15, 66, 1], [19, 66, 1], [18, 77], [15, 76], [14, 71]]), L.l, L); h.line(q(15, 66, 23, 66), Y.l); }); g.line(q(22, 64, 28, 60), Y.m); return had = g; }; }
+it('rare_thieve_ghost', g => { const C = P.paper, R = CR, Y = P.gold; lay(g, [C], h => { h.poly(q(12, 8, 34, 4, 38, 50, 17, 55), C.m); h.poly(q(12, 8, 20, 6.6, 24, 53, 17, 55), C.d, C); }); lay(g, [C], h => { h.poly(q(24, 9, 48, 6, 51, 52, 28, 56), C.l); h.poly(q(24, 9, 27, 8.6, 31, 55.6, 28, 56), C.h, C); }); for (let i = 0; i < 7; i++) { const y = 21 + i * 4.6; g.line(q(30, y + 1, 32, y + 1), R.d); g.line(open([[34, y], [37, y + 1.4], [40, y - .6], [43, y + .6], [46, y - .6]]), i === 6 ? R.d : P.slate.m); } for (let i = 0; i < 4; i++) g.line(open([[35 + i * 3, 50.6], [37 + i * 3, 49.6]]), P.slate.d);
+  lay(g, [R], h => { h.ell(36, 13, 3, 2.8, R.m); h.ell(33, 14.6, 2.4, 2.2, R.l); h.ell(39.4, 14.4, 2.4, 2.2, R.d); }); lay(g, [Y, P.wood], h => { h.poly(q(50, 26, 53, 25, 58, 50, 56, 54, 54, 51), Y.m); h.line(q(51, 27, 55, 50), Y.l); h.poly(q(54, 51, 58, 50, 56.4, 56), P.black.m); }); thick(g, open([[27, 11], [20, 2], [36, 1], [52, 12], [51, 26]]), 1.6, R.d); lay(g, [R], h => { h.poly(cv([[19, 60], [24, 53], [29, 58], [25, 62]]), R.m); h.line(q(25, 55, 27, 46), R.l); }); });
+
+if (H.inkMark) { const mark = (k, f) => H.inkMark(k + ':card', 32, 26, f), F = MF, W = E.draw.pal.WB;
+  mark('mammoth', g => { const I = P.white; g.poly(cv([[2, 24], [1, 13], [6, 7], [14, 7], [18, 2], [25, 3], [27, 9], [27, 15], [25, 24, 1], [20, 24, 1], [19, 19], [11, 19], [10, 24, 1], [4, 24, 1]]), F.m); g.poly(cv([[3, 18], [3, 12], [7, 8], [14, 8], [19, 3], [23, 4], [18, 9], [10, 11], [6, 18]]), F.l); g.poly(q(11, 19, 19, 19, 20, 24, 23, 24, 24, 15, 17, 16), F.d); g.poly(cv([[24, 8], [28, 10], [29, 18], [31, 21, 1], [28, 23], [26, 18], [24, 14]]), F.m); g.line(open([[22, 13], [23, 18], [26, 19], [28, 16]]), I.h); g.dots(q(23, 8), F.x); g.poly(cv([[17, 7], [20, 7], [20, 13], [17, 12]]), F.d); });
+  mark('mushroom', g => { const cap = (x, y, r, h, C) => { g.poly(q(x - r * .28, y, x + r * .28, y, x + r * .4, 25, x - r * .4, 25), ST.l); g.poly(q(x + r * .08, y, x + r * .28, y, x + r * .4, 25, x + r * .1, 25), ST.m); g.poly(cv([[x - r, y + 1], [x - r * .7, y - h * .6], [x, y - h], [x + r * .7, y - h * .6], [x + r, y + 1], [x, y + 2]]), C.m); g.poly(cv([[x - r * .85, y], [x - r * .6, y - h * .6], [x, y - h * .9], [x - r * .2, y - h * .4]]), C.l); }; cap(24, 13, 7, 7, CY); cap(12, 11, 11, 10, CB); g.dots(q(8, 6, 9, 6, 15, 8, 16, 8, 12, 4, 13, 4, 19, 9), ST.h); g.poly(q(11, 19, 14, 19, 14, 25, 11, 25), P.oak.d); cap(28, 20, 4, 4, CAP); });
+  mark('crystal', g => { g.poly(q(0, 25, 3, 14, 8, 8, 13, 10, 19, 5, 25, 9, 29, 17, 31, 25), RK.m); g.poly(q(0, 25, 3, 14, 8, 8, 11, 9, 6, 25), RK.l); g.poly(q(9, 25, 11, 16, 16, 12, 22, 16, 24, 25), CR.x); for (const [x, y, w, C] of [[12, 16, 2, CT], [21, 15, 2, CK], [16.5, 10, 3, CR]]) { g.poly(q(x - w, 25, x - w, y + 3, x, y, x + w, y + 3, x + w, 25), C.m); g.poly(q(x - w, 25, x - w, y + 3, x, y, x, 25), C.l); } });
+  mark('whale', g => { g.poly(cv([[1, 15], [3, 9], [10, 7], [19, 9], [25, 12], [27, 8], [25, 3, 1], [28, 5], [31, 3, 1], [30, 10], [26, 17], [18, 21], [8, 21]]), W.m); g.poly(cv([[2, 13], [5, 9], [11, 8], [19, 10], [10, 12]]), W.l); g.poly(cv([[2, 16], [9, 17], [19, 17], [15, 20], [8, 21]]), P.linen.h); g.poly(q(10, 3, 15, 3, 15, 8, 10, 8), P.linen.l); g.poly(q(9, 4, 12.5, 0, 16, 4), P.red.m); g.dots(q(6, 13), W.x); g.poly(cv([[0, 23], [8, 21], [18, 23], [29, 21], [31, 24], [16, 25]]), CL.l); });
+  mark('ghost', g => { const K = GH; for (const [x, f] of [[9, 1], [22, -1]]) { g.poly(cv([[x - 4, 12], [x + 4, 12], [x + 5, 18], [x + 7, 25, 1], [x + 2, 22], [x - 1, 25, 1], [x - 4, 22], [x - 7, 25, 1], [x - 5, 18]]), f > 0 ? K.l : K.m); g.ell(x, 7.6, 3.8, 4.4, K.h); g.dots(q(x, 7, x + 2 * f, 7), K.x); } g.line(q(12, 14, 19, 14), K.h); g.poly(q(18, 4, 19, 0, 21, 2, 22, 0, 24, 2, 26, 0, 26, 5), P.gold.l); g.poly(cv([[5, 8], [5, 3], [10, 2], [13, 5], [8, 6]]), K.d); }); }
+if (A.VIEWS && A.VIEWS.front) A.VIEWS.front.ghost = H.spr(() => { const b = A.NODE_BIG['thieve:ghost'].G(), g = new G(32, 32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) g.d[y * 32 + x] = b.d[(y + 3) * 64 + x + 17]; return g; }, 32, 32);
+const PIC = A.EVENT_PICS = { mammoth: () => { const g = new G(264, 188); mammoth(g, 108, 185, 1.72, 1, {}); return g; }, whale: () => big(false) }; PIC.mammoth.size = 'width="264" height="188"';
+A.eventPicUrl = id => (PIC[id] && A.fineUrl ? A.fineUrl('eventpic:' + id, 1, () => { const g = PIC[id](); return H.sprOf(g, g.w, g.h); }) : '');
 })();
 
 </script>
@@ -58298,15 +58740,15 @@ let KS_FULL = false;
 installIcons(); document.addEventListener('DOMContentLoaded', () => { if (!KS_FULL) installIcons(); installFull(); });
 
 A.coverage = () => {
-  const miss = [];
+  const miss = [], big = (kind, n) => (A.NODE_BIG || {})[kind + ':' + n.id];
   for (const id of Object.keys(D.ITEMS)) if (!A.itemSprite(id)) miss.push('item:' + id);
   for (const m of D.MONLIST) if (!A.hasCreature(m.id)) miss.push('creature:' + m.id);
   for (const p of D.PETS || []) if (!A.hasCreature(p.id) && !A.hasCreature(p.mon)) miss.push('pet:' + p.id);
-  for (const n of D.NODES.thieve || []) if (!A.hasCreature(n.id)) miss.push('townsfolk:' + n.id);
+  for (const n of D.NODES.thieve || []) if (!A.hasCreature(n.id) && !big('thieve', n)) miss.push('townsfolk:' + n.id);
   for (const a of D.ANIMALS || []) if (!A.hasCreature(a.id)) miss.push('animal:' + a.id);
-  for (const n of D.NODES.fish || []) if (!A.fishLarge(n.id)) miss.push('fish:' + n.id);
-  for (const n of D.NODES.wood || []) if (!A.TREE[n.id]) miss.push('tree:' + n.id);
-  for (const n of D.NODES.mine || []) if (!A.ORE[n.id]) miss.push('rock:' + n.id);
+  for (const n of D.NODES.fish || []) if (!A.fishLarge(n.id) && !A.fishPortrait(n.id)) miss.push('fish:' + n.id);
+  for (const n of D.NODES.wood || []) if (!A.TREE[n.id] && !big('wood', n)) miss.push('tree:' + n.id);
+  for (const n of D.NODES.mine || []) if (!A.ORE[n.id] && !big('mine', n)) miss.push('rock:' + n.id);
   for (const t of D.TOWNS) if (!A.TOWN[t.id]) miss.push('scene:' + t.id);
   for (const s of D.SKILLS) if (!A.iconSprite(s.id)) miss.push('skill-icon:' + s.id);
   for (const c of D.CROPS) for (let st = 0; st <= 3; st++) if (!A.plantStage(st, c.id)) miss.push('plant:' + c.id + ':' + st);
@@ -60172,7 +60614,7 @@ const { esc } = Q;
 const LVL = () => Math.min(...(D.RLIST.farming || []).map(r => r.lvl).concat(99));
 const open = () => Q.skillUnlocked('farming') && Q.lvl('farming') >= LVL();
 const running = () => Q.act && Q.act.kind === 'recipe' && (D.RECIPES[Q.act.id] || {}).skill === 'farming';
-const ready = () => (D.RLIST.farming || []).filter(r => Q.recipeLvlOk(r) && Q.recipeDiscovered(r) && Q.canMake(r)).length;
+const ready = () => (D.RLIST.farming || []).filter(r => !Q.eventShut(r) && Q.recipeLvlOk(r) && Q.recipeDiscovered(r) && Q.canMake(r)).length;
 const button = on => { const lock = !open(), n = ready();
   return `<button class="btn ${on ? 'on' : ''}" data-do="estatesection" data-a="process" aria-pressed="${on}" ${lock ? `aria-disabled="true" data-tip="text:${esc(`Processing opens at Farming ${LVL()}`)}"` : ''}>${Q.itemIco(D.ITEMS.ground_pepper)}<span><b>Processing</b></span>${lock ? `<em class="est-count est-lock">${Q.ico('lock')}<i>Lv ${LVL()}</i></em>` : running() ? '<em class="est-count" aria-label="working"><i>Working</i></em>' : n ? `<em class="est-count" aria-label="${n} ready">${n}<i>ready</i></em>` : ''}</button>`; };
 
@@ -60199,6 +60641,7 @@ UI.DO.estatesection = a => { if (a !== 'process') return sec0(a);
   if (!open()) return Q.toast(`Processing opens at Farming ${LVL()}`, true);
   UI.farmMarket = false; UI.estateSection = 'process'; Q.sfx && Q.sfx('tab'); UI.render(false);
   document.querySelector('.estate-section-tabs [data-a="process"]')?.focus({ preventScroll: true }); };
+if (UI.focusTask) { const f0 = UI.focusTask; UI.focusTask = (p, id, ...r) => { if ((D.RECIPES[id] || {}).skill === 'farming' && open()) { UI.estateSection = 'process'; UI.farmMarket = false; } return f0(p, id, ...r); }; }
 const go0 = Q.go; Q.go = (v, ...r) => { if (v === 'farming' && running() && open()) UI.estateSection = 'process'; return go0(v, ...r); };
 })();
 
@@ -63646,6 +64089,27 @@ Object.assign(Y, { cart, dummy, hut, post });
 </script>
 <script>
 (() => {
+const Q = window.DQ, A = Q && Q.pixelArt, SC = A && A.SCENERY, H = A && A.HANDMADE; if (!SC || !H || !H.G || !SC.places.sail) return;
+const { q, odd, air, places } = SC, { G, P, rim, pal } = H, sail0 = places.sail, W = P.oak, R = P.rope, C = pal('#ffffff', '#eaf0f5', '#d0dce7', '#aabfd3', '#8aa3bd');
+const heap = (s, x, y, w, n, c, d) => { for (let i = 0; i < 5; i++) { const u = (i + .5) / 5, r = w * (.16 + odd(n + i, 3) * .1); s.ell ? s.ell(x + (u - .5) * w, y - Math.sin(u * Math.PI) * w * .1, r, r * .62, c) : s.poly([...Array(14)].map((_, k) => [x + (u - .5) * w + Math.cos(k / 14 * 6.283) * r, y - Math.sin(u * Math.PI) * w * .1 + Math.sin(k / 14 * 6.283) * r * .62]), c); } s.poly(q(x - w * .55, y + w * .04, x + w * .5, y + w * .03, x + w * .6, y + w * .14, x - w * .62, y + w * .14), d); };
+places.sail = (s, L) => { if (!s.o || s.o.island !== 'whale') return sail0(s, L); const K = L.stone, F = L.fence;
+  L.sky(s); if (L.far) L.far(s);
+  s.poly(q(-720, 214, -300, 208, 60, 216, 420, 207, 800, 214, 1440, 208, 1440, 300, -720, 300), C.m); for (let i = 0; i < 17; i++) heap(s, -690 + i * 131 + odd(i, 5) * 40, 216 + odd(i, 6) * 10, 120 + odd(i, 7) * 80, i * 7, C.l, C.m);
+  if (A.EVENT_PICS && A.EVENT_PICS.whale) s.put(A.EVENT_PICS.whale, 372, 262);
+  for (let i = 0; i < 12; i++) heap(s, 380 + i * 96 + odd(i, 8) * 30, 276 + odd(i, 9) * 12, 130 + odd(i, 10) * 70, 90 + i * 5, C.h, C.l); s.poly(q(330, 286, 1440, 284, 1440, 300, 330, 300), C.l);
+  s.poly(q(-720, 262, 330, 262, 344, 270, 338, 284, 352, 300, -720, 300), K.m); s.poly(q(-720, 262, 330, 262, 344, 270, -720, 271), K.l); s.poly(q(300, 271, 344, 270, 338, 284, 352, 300, 312, 300, 316, 286), K.d);
+  for (let i = 0; i < 24; i++) { const x = -710 + i * 44 + odd(i, 12) * 14; s.line(q(x, 272, x + 4, 285), K.d); s.line(q(x + 20, 286, x + 23, 299), K.d); s.line(q(x - 6, 285, x + 30, 285), K.d); if (i % 3 === 0) s.line(q(x + 6, 274, x + 24, 274), K.h); }
+  s.thing(196, 270, 196, 14, g => { g.poly(q(1, 3, 190, 3, 194, 10, 3, 10), W.m); g.poly(q(1, 3, 190, 3, 191, 5, 2, 5), W.l); for (let x = 14; x < 190; x += 17) g.line(q(x, 4, x + 2, 9), W.d); g.poly(q(3, 10, 194, 10, 194, 12, 3, 12), W.d); }, W.x);
+  s.thing(334, 272, 24, 40, g => { g.poly(q(5, 3, 18, 3, 19, 39, 4, 39), W.m); g.poly(q(5, 3, 9, 3, 9, 39, 4, 39), W.l); g.poly(q(3, 1, 20, 1, 20, 5, 3, 5), W.l); for (const y of [15, 19, 23]) { g.line(q(3, y + 1, 19, y), R.l); g.line(q(3, y + 2, 19, y + 1), R.d); } }, rim([[W], [R]]));
+  s.thing(-60, 263, 210, 62, g => { for (const x of [6, 70, 134, 198]) { g.poly(q(x, 10, x + 5, 10, x + 5, 61, x, 61), F.m); g.poly(q(x, 10, x + 2, 10, x + 2, 61, x, 61), F.l); g.ell(x + 2.5, 8, 3.4, 3, F.l); } g.line(q(6, 20, 36, 26, 70, 20, 104, 27, 134, 20, 168, 26, 198, 20), R.l); g.line(q(6, 40, 70, 41, 134, 40, 198, 41), R.m);
+    for (const [x, w, h, c] of [[14, 13, 20, P.red], [31, 16, 15, P.linen], [51, 10, 22, P.yellow], [82, 18, 17, P.teal], [106, 8, 13, P.linen], [116, 8, 13, P.linen], [146, 15, 24, P.purple], [167, 17, 14, P.orange]]) { const y = 25 - Math.abs((x % 64) - 32) * .12; g.poly(q(x, y, x + w, y + 1, x + w - 1, y + h, x + w * .5, y + h - 2, x + 1, y + h), c.m); g.poly(q(x, y, x + w * .4, y, x + w * .4, y + h - 2, x + 1, y + h), c.l); } }, rim([[F], [R], [P.red], [P.linen], [P.yellow], [P.teal], [P.purple], [P.orange]]));
+  s.thing(166, 265, 44, 112, g => { g.poly(q(8, 4, 14, 4, 14, 111, 7, 111), F.m); g.poly(q(8, 4, 10, 4, 10, 111, 7, 111), F.l); g.poly(q(8, 10, 38, 8, 38, 12, 8, 14), F.m); g.line(q(14, 26, 27, 13), F.d); g.line(q(33, 12, 33, 18), R.l); g.poly(q(29, 18, 37, 18, 39, 29, 42, 33, 24, 33, 27, 29), P.gold.m); g.poly(q(29, 18, 32, 18, 31, 29, 28, 33, 24, 33, 27, 29), P.gold.l); g.ell(33, 35, 2, 2, P.gold.d); }, rim([[F], [P.gold], [R]]));
+  s.thing(-170, 266, 84, 54, g => { g.poly(q(2, 53, 2, 22, 38, 22, 38, 53), W.m); g.poly(q(2, 22, 38, 22, 38, 26, 2, 26), W.l); g.line(q(2, 38, 37, 38), W.d); g.line(q(14, 26, 14, 52), W.d); g.poly(q(40, 53, 41, 32, 72, 32, 74, 53), P.leather.m); g.poly(q(41, 32, 72, 32, 72, 36, 41, 36), P.leather.l); g.line(q(56, 36, 57, 52), R.l); g.poly(q(8, 22, 10, 8, 32, 6, 33, 22), P.paper.m); g.poly(q(8, 22, 10, 8, 18, 7, 18, 22), P.paper.l); g.line(q(9, 15, 32, 14), P.red.m); g.line(q(21, 7, 21, 21), P.red.m); }, rim([[W], [P.leather], [P.paper], [P.red]])); };
+})();
+
+</script>
+<script>
+(() => {
 const A = window.DQ && window.DQ.pixelArt, S = A && A.SCENERY; if (!S) return; const { q, air, odd } = S, H = A.HANDMADE, { G, P, rim, pal } = H, mix = A.mix;
 const C = S.C = { x0: 18, x1: 702, b0: 46, b1: 674, fy: 234 }, rooms = S.rooms, own = (...l) => rim(l.map(p => [p]));
 const run = (x, y) => 360 + (x - 360) * (1 + (y - 234) / 66 * .0892);
@@ -66229,7 +66693,7 @@ const arm = (g, side, H, look, dy, o = {}) => {
   return Hh;
 };
 
-const TIP = { axe: [14.6, 3.6], pick: [16.3, 4.8], hammer: [6.6, 2.4], tongs: [8, 0], mallet: [5.5, 2.6], chisel: [4.2, 0], saw: [14, .5], spoon: [12, 0], pestle: [5.6, 0], graver: [3.2, 0], quill: [4.2, 0], hoe: [21, 3.4], stake: [0, 0], staff: [29, 0], spear: [36, 0], rod: [44, 0],
+const TIP = { comb: [8.3, 0], axe: [14.6, 3.6], pick: [16.3, 4.8], hammer: [6.6, 2.4], tongs: [8, 0], mallet: [5.5, 2.6], chisel: [4.2, 0], saw: [14, .5], spoon: [12, 0], pestle: [5.6, 0], graver: [3.2, 0], quill: [4.2, 0], hoe: [21, 3.4], stake: [0, 0], staff: [29, 0], spear: [36, 0], rod: [44, 0],
   sword: [16.5, 0], dagger: [7.5, 0], warhammer: [11, 2.6], knife: [5, 0], crossbow: [11, 0], wand: [6, 0], cutlass: [15, 1] };
 const held = (g, name, B, ...more) => { const d = HM && HM.RIG && HM.RIG[name]; if (d && g.hand) g.hand((q, C) => d(q, C, B, ...more)); };
 const TOOL = Object.fromEntries(Object.entries(TIP).map(([name, [u, v]]) => [name, (g, B, a, ...more) => { held(g, name, B, a, ...more); return at(B, a, u, v); }]));
@@ -66325,6 +66789,9 @@ SPEC.stake = { lean: 'none', beatMs: 1200, beats: [{ at: .4, sfx: 'stake', fx: '
 SPEC.hoe = { lean: 'chop', beatMs: 1600, beats: [{ at: .4, sfx: 'hoe', fx: 'dust' }], wipe: [.84, .98], contact: 'free', stand: 62, rest: .8,
   keys: [K(0, { hx: 12, hy: 12, a: 64, g2: 6 }), K(.26, { hx: 15, hy: 14, a: 12, g2: 6 }, 'io'), K(.31, { hx: 15, hy: 13, a: 6, g2: 6 }, 'out'), K(.4, { hx: 16, hy: 16, a: 40, g2: 5 }, 'in'), K(.48, { hx: 16, hy: 16, a: 40, g2: 5 }, 'hold'), K(.62, { hx: 14, hy: 14, a: 52, g2: 5 }, 'lin'), K(.78, { hx: 12, hy: 12, a: 64, g2: 6 }, 'lin'), K(1, { hx: 12, hy: 12, a: 64, g2: 6 }, 'hold')],
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.hoe(g.front, at(B, p.a, -1), p.a, c.metal); if (!c.wipe) arm(g.front, 'near', B, c.look, 0); arm(g.back, 'far', at(B, p.a, p.g2), c.look, 0); return tip; } };
+SPEC.comb = { lean: 'none', gap: -5 , beatMs: 1800, beats: [{ at: .3, sfx: 'scratch', fx: 'dust' }, { at: .6, sfx: 'scratch' }], wipe: [.84, .98], contact: 'edge', rest: .1,
+  keys: [K(0, { hx: 14, hy: 6, a: -18 }), K(.25, { hx: 17, hy: 7, a: -8 }, 'io'), K(.7, { hx: 16, hy: 19, a: 14 }, 'lin'), K(.8, { hx: 13, hy: 19, a: 8 }, 'out'), K(1, { hx: 14, hy: 6, a: -18 }, 'io')],
+  draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.comb(g.front, B, p.a); if (!c.wipe) arm(g.front, 'near', B, c.look, 0); arm(g.back, 'far', [22, 12], c.look, 0); return tip; } };
 SPEC.haul = { lean: 'pull', beatMs: 1400, beats: [], wipe: null, contact: 'free', stand: 30, rest: 0,
   keys: [K(0, { ny: 12, fy: 19 }), K(.5, { ny: 19, fy: 12 }, 'io'), K(1, { ny: 12, fy: 19 }, 'io')],
   draw(p, g, c) { const N = [16, p.ny], F = [17, p.fy], top = c.mast || [46, -40], hi = N[1] < F[1] ? N : F, lo = hi === N ? F : N;
@@ -66386,7 +66853,7 @@ const specKey = act => {
   if (k === 'sail') return 'haul';
   if (k === 'drill') return String(act.id).startsWith('ranged') ? 'butts' : 'pell';
   if (k === 'course') { const c = D.ATH && D.ATH[String(act.id).split(':')[0]]; return c ? c.spec : null; }
-  if (k === 'recipe') { const r = D.RECIPES[act.id]; if (!r) return null;
+  if (k === 'recipe') { const r = D.RECIPES[act.id]; if (!r) return null; if (r.scene) return r.scene.spec;
     if (r.skill === 'smithing') return /^smelt/.test(r.id) ? 'smelt' : 'forge';
     return { cooking: 'cook', crafting: 'stitch', carpentry: 'saw', magic: 'runes', enchanting: 'engrave', herbalism: 'grind', exploration: 'survey', farming: 'grind'  }[r.skill] || null; }
   return null;
@@ -66682,6 +67149,9 @@ const laid = (g, items, x, y, step, now) => { const made = outOf(ses), k = W().k
 const BULL = { butts: [1, 42], swing: [-20, 46], long: [-18, 46], wind: [-17, 46] };
 const BAG = { sand: '#d8c090', twin: '#d8c090', runed: '#8a7cae', chain: '#9aa3ad', leather: '#b88a5a' };
 const MARK = {
+  comb: { cap: 9,
+    strike(A) { for (let i = 0; i < 2; i++) addBit('fluff', A.C[0] + rand(-8, 6), A.B - rand(0, 2), ['#b98458']); },
+    draw(g, A, items) { bits(g); pyramid(items.length, 4).forEach(([i, row], k) => g.put('fleece', A.C[0] - 44 + i * 5, A.B - row * 2.67, [null, k % 3])); } },
   wood: { cap: 10,
     strike(A) { ses.notch = Math.min(4, (ses.notch || 0) + .34); for (let i = 0; i < 2; i++) addBit('chip', A.C[0] + rand(-12, 6), A.B - rand(0, 2), [outOf(ses)]); },
     draw(g, A, items) { const d = Math.floor(ses.notch || 0), id = outOf(ses); if (d > 0) g.at('notch', A.span[0], Math.round(A.C[1]) - 3, [id, d]);
@@ -66759,7 +67229,7 @@ const MARK = {
 };
 
 const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(/skill-([\w-]+)/) || [])[1] || '';
-  const dk = kind === 'hunt' || kind === 'capture' ? 'train' : kind;
+  const dk = kind === 'hunt' || kind === 'capture' || (D.RECIPES[sc.dataset.task] || {}).scene ? 'train' : kind;
   const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course', 'drill'].includes(dk) || key === 'exploration';
   const magic = kind === 'alch' || key === 'magic' || key === 'enchanting';
   const A = Q.pixelArt || {}, panes = !out && A.SCENERY && A.districtPlace && (A.SCENERY.glass || {})[A.districtPlace(kind, key)], windows = (panes || []).map(r => r.map(v => v / PX));
@@ -66874,6 +67344,7 @@ const lifeFor = (spec, P) => { const id = spec.id;
   if (id === 'haul') return [LIFE.gulls(), LIFE.fishjump([140, 58, 220, 74])];
   if (id === 'thieve') return [LIFE.pigeon(), LIFE.birds(30)];
   if (id === 'hoe') return [LIFE.robin(), LIFE.birds(40)];
+  if (id === 'comb') return [LIFE.birds(40)];
   if (id === 'hunt' || id === 'capture' || id === 'stake') return [LIFE.rabbit(), LIFE.butterfly([70, 66, 190, 88], true), LIFE.fireflies()];
   if (id === 'forge') return [LIFE.ashdoor(166, 75), LIFE.embers(158, 186, 61, 24)];
   if (id === 'smelt') return [LIFE.embers(118, 122, 69, 18), LIFE.steam(120, 66, () => 1, '#8c8488', 20)];
@@ -69347,7 +69818,7 @@ const tips = () => { const out = [], st = S();
   if (g && gq) { const who = giverOf(gq.giver);
     if (g.state === 'ready') out.push({ kind: 'goal', top: true, who: [who], page: 'quests', go: 'Open Quests', text: `“${g.name}” is done, as far as I can tell. Come and hand it in when you are passing.` });
     else if (g.state === 'active' && g.need > 1 && g.have > 0 && g.have < g.need) out.push({ kind: 'goal', who: [who], page: 'quests', go: 'Open Quests', text: `${g.label} for “${g.name}”: ${g.have} of ${g.need} so far.` }); }
-  const nextPerk = sk => { const L = Q.lvl(sk), u = (D.UNL || {})[sk]; if (!u) return null;
+  const nextPerk = sk => { const L = Q.lvl(sk), u = Q.unlockNews ? Q.unlockNews(sk) : (D.UNL || {})[sk]; if (!u) return null;
     for (const lvl of Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)) { const o = { lvl, what: [].concat(u[lvl]).join(', '), sk }; if (UI.unlockShort(o)) return o; }
     return null; };
 
@@ -69524,7 +69995,7 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
 (() => {
 const D = window.DQ.data;
 D.ORDER_POOLS = {
-  logs: /^log_/, fish: /^raw_/, metal: /^ore_(tin|copper|iron|coal|silver|gold|mithril|bogiron|adamant|runite|astralite)$/, stone: /^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|skyglass|voidstone)$/,
+  logs: /^log_/, fish: /^raw_/, metal: /^ore_(tin|copper|iron|coal|silver|gold|mithril|bogiron|adamant|runite|astralite)$/, stone: /^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|crystal|skyglass|voidstone)$/,
   veg: /^crop_(potato|onion|cabbage|oats|wheat|strawberry|pumpkin|rosehead|butterspud|honeyberry|moonmelon|starfruit)$/, greens: /^crop_(potato|onion|cabbage|pumpkin|rosehead|butterspud)$/, flax: /^crop_flax$/, meat: /^raw_/, pelt: /^(fur_pelt|down)$/,
   supper: 'food', bars: /^bar_/, cloth: /^cloth$/, thread: /^(cloth|string)$/, trinket: /_charm$|^(ring|amulet)_/, trap: /^(wooden_trap|live_trap|fowling_net|warded_snare|rope_halter|reinforced_trap|precision_trap|ironjaw_cage|starwoven_net|rune_trap|fish_pot)$/,
   shield: /_shield$/, planks: /^plank_/, potion: 'any', shard: /^shard_/, gem: /^gem_/
@@ -69728,7 +70199,7 @@ Q.orderSwap = i => { if (quiet() || Q.orderSwapWait() > 0) return false; const s
 const ONES = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 Q.numWord = n => n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '') : fmt(n);
 const SAME = /(trout|salmon|mackerel|pike|perch|carp|bream|herring|tuna|fish|grayling|char|flounder|shrimp|cod)$/;
-Q.orderThings = id => { if (WORDS[id]) return WORDS[id]; const it = D.ITEMS[id], n = (it ? it.name : id).toLowerCase(); if (/^ore_/.test(id)) return 'lumps of ' + (/^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|skyglass|voidstone)$/.test(id) ? n.replace(/ ore$/, '') : n);
+Q.orderThings = id => { if (WORDS[id]) return WORDS[id]; const it = D.ITEMS[id], n = (it ? it.name : id).toLowerCase(); if (/^ore_/.test(id)) return 'lumps of ' + (/^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|crystal|skyglass|voidstone)$/.test(id) ? n.replace(/ ore$/, '') : n);
   if (SAME.test(n)) return n; return (/staff$/.test(n) ? n.replace(/staff$/, 'staves') : /s$/.test(n) ? n : Q.countName ? Q.countName(5, n) : n + 's'); };
 Q.orderSays = o => { const n = BY[o.id], t = n && !o.old ? n.say : o.key ? 'I could do with {n} {things}, if you’ve got the time. Would you bring them to me?' : 'Would you see that I get my {n}? You’d already started when I asked.'; return t.replace('{n}', Q.numWord(o.n)).replace('{things}', o.key ? Q.orderThings(o.key) : ''); };
 Q.orderWhat = o => { if (o.key) { const t = Q.orderThings(o.key); return t[0].toUpperCase() + t.slice(1); } const d = DEEDS[o.deed]; const t = o.n === 1 ? d.one : d.many; return t[0].toUpperCase() + t.slice(1); };
@@ -70105,7 +70576,7 @@ const addSpot = o => { SPOT[o.key] = o; return o; };
 for (const kind of ['fish', 'wood', 'mine', 'thieve']) for (const n of (D.NODES && D.NODES[kind]) || []) addSpot({ key: kind + ':' + n.id, kind, id: n.id, skill: n.skill, name: n.name, lvl: n.lvl, item: n.item || null, town: n.town, rare: true });
 for (const id of D.HUNT_GROUND || []) { const m = D.MON && D.MON[id]; if (m) addSpot({ key: 'hunt:' + id, kind: 'hunt', id, skill: 'hunting', name: m.name, lvl: m.hl || m.cl || 1, rare: true }); }
 for (const c of D.CROPS || []) addSpot({ key: 'crop:' + c.id, kind: 'crop', id: c.id, skill: 'farming', name: c.name, lvl: c.lvl, item: 'crop_' + c.id, rare: true });
-for (const v of D.VOYAGES || []) addSpot({ key: 'sail:' + v.id, kind: 'sail', id: v.id, skill: 'sailing', name: v.name, lvl: v.lvl, rare: true });
+for (const v of [...(D.VOYAGES || []), ...Object.values(D.VOYAGE || {}).filter(v => v.event)]) addSpot({ key: 'sail:' + v.id, kind: 'sail', id: v.id, skill: 'sailing', name: v.name, lvl: v.lvl, rare: true });
 for (const s of D.SURVEYS || []) addSpot({ key: 'survey:' + s.town, kind: 'survey', id: s.town, skill: 'exploration', name: (D.TOWN[s.town] || {}).name || s.town, lvl: s.lvl, item: s.material, recipe: 'observe_' + s.town, rare: true });
 DQ.depthSpot = key => SPOT[key] || null;
 
@@ -70462,7 +70933,7 @@ DQ.depthByproductLock = id => {
 
 DQ.depthSys = (sk, id) => { const s = (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthSysStep = (sk, id) => (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
-const PERSON_MARK = new Set(['villager', 'farmer', 'farmhand', 'dockhand', 'dwarf', 'cultist', 'fireguard', 'monk', 'steward']);
+const PERSON_MARK = new Set(['villager', 'farmer', 'farmhand', 'dockhand', 'dwarf', 'cultist', 'fireguard', 'monk', 'steward', 'ghost']);
 const RARE_NAME = {
   fish: s => `Golden ${s.name.toLowerCase()}`,
   wood: s => s.id === 'flax' ? 'Silk-flax sheaf' : s.id === 'normal' ? 'Petrified old-tree heart' : s.id === 'magic' ? 'Petrified magic-tree heart' : `Petrified ${s.name.replace(/ tree$/i, '').toLowerCase()} heart`,
@@ -70895,7 +71366,7 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
       let best = null, bn = 0, tot = 0; for (const [c, q] of n) { tot += q; if (q > bn || (q === bn && lum(c) > lum(best))) { best = c; bn = q; } } out.push(tot >= 2 ? best : null); }
     return out; };
   const baseArr = id => { try { const sp = A.itemSprite(id); return sp ? sp.render().slice(0, W * W) : null; } catch (e) { return null; } };
-  const VOYAGE_BASE = { gull_rock: 'feather', kelp_isle: 'raw_mackerel', smugglers_cay: 'coin_pouch', amber_shoals: 'ore_amber', coral_reach: 'gem_emerald', spice_atoll: 'seed_goldleaf', storm_spire: 'raw_stormray', sunken_crown: 'treasure_chest', worlds_edge: 'ore_astralite', reed_inlet: 'log_birch', cloud_shoal: 'ore_moonstone' };
+  const VOYAGE_BASE = { gull_rock: 'feather', kelp_isle: 'raw_mackerel', smugglers_cay: 'coin_pouch', amber_shoals: 'ore_amber', coral_reach: 'gem_emerald', spice_atoll: 'seed_goldleaf', storm_spire: 'raw_stormray', sunken_crown: 'treasure_chest', worlds_edge: 'ore_astralite', reed_inlet: 'log_birch', cloud_shoal: 'ore_moonstone', whale: 'raw_skyfin' };
   const draw = {
     fish: (s, sd) => glints(recast(baseArr(s.item), R.gold), sd, R.gold.gl, 2),
     crop: (s, sd) => glints(recast(baseArr(s.item), R.crop), sd, R.crop.gl, 3),
@@ -73886,7 +74357,7 @@ UI.DO.voyagefit = fit => {
   const lastTrip = () => { const all = Q.S.shipLast || {}, own = all[hull()?.[0]];
     return own || Object.values(all).filter(o => o && D.VOYAGE[o.id]).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; };
   Q.voyageDefault = () => { const o = lastTrip(); return { id: o && D.VOYAGE[o.id] ? o.id : D.VOYAGES.filter(v => !v.chart).sort((a, b) => a.lvl - b.lvl)[0].id }; };
-  const remember = id => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || Q.forecasting || Q.sim.on) return;
+  const remember = id => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || D.VOYAGE[id].event || Q.forecasting || Q.sim.on) return;
     (Q.S.shipLast ||= {})[ship] = { id, at: Date.now() }; };
   Q.shipReaches = (tier, v) => tier > 0 && (v.boat <= tier || v === D.VOYAGES.filter(o => o.boat === tier + 1).sort((a, b) => a.lvl - b.lvl)[0]);
   const reach = v => Q.shipReaches(sailingTier(), v);
@@ -73909,7 +74380,7 @@ UI.DO.voyagefit = fit => {
   const returned = sail.done;
   sail.done = a => {
     const v = D.VOYAGE[a.id];
-    if (!v || Q.forecasting) return returned(a);
+    if (!v || v.event || Q.forecasting) return returned(a);
     const result = returned(a);
     if (Q.chance(ASHORE)) {
       const town = D.TOWNS[Math.min(D.TOWNS.length-1, Math.floor(v.lvl/12))];
@@ -74032,7 +74503,7 @@ UI.DO.voyagefit = fit => {
   const fleetTab = () => UI.fleetPage && Q.depthSysStep && Q.depthSysStep('sailing', 'fleet');
   UI.V.sailing = () => {
     const step = fleetTab(), fleetOn = !!step && Q.depthSys('sailing', 'fleet'), learned = Q.skillUnlocked('sailing');
-    const tab = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !learned ? 'yard' : UI.tab.sailingDock === 'fleet' && fleetOn ? 'fleet' : 'depart';
+    const tab = !Q.boatTier() && !(Q.eventVoyages && Q.eventVoyages().length) || UI.tab.sailingDock === 'yard' || !learned ? 'yard' : UI.tab.sailingDock === 'fleet' && fleetOn ? 'fleet' : 'depart';
     if (tab === 'depart' && !UI.taskChoice.sailing && !(Q.act?.kind === 'sail')) UI.taskChoice.sailing = Q.voyageDefault().id;
     const lock = `disabled data-tip="text:The fleet opens at Sailing ${step ? step.lvl : 25}"`;
     const tabs = [['yard', 'Shipyard'], ['depart', 'Departures'], ...(step && learned ? [['fleet', 'The fleet']] : [])].map(([key, name]) =>
@@ -74041,6 +74512,7 @@ UI.DO.voyagefit = fit => {
   };
   const locked = UI.lockedPage;
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
+  if (UI.focusTask) { const f0 = UI.focusTask; UI.focusTask = (p, id, ...r) => { if (p === 'sailing' && D.VOYAGE[id]) UI.tab.sailingDock = 'depart'; return f0(p, id, ...r); }; }
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
   UI.DO.yardhull = id => { if (UI.yardBuild) UI.yardBuild = null; UI.tab.shipyardHull = id; UI.tab.shipyardPart = 0; Q.sfx && Q.sfx('tab'); UI.render(false); };
   UI.DO.yardpart = i => { if (UI.yardBuild) { UI.yardBuild.t0 = performance.now() - BUILD_MS; return; } UI.tab.shipyardPart = Number(i) || 0; Q.sfx && Q.sfx('tab'); UI.render(false); };
@@ -75064,7 +75536,7 @@ D.DECOR_LIST = [
   M('writing_desk', 'quarters', 'Writing desk', 'Twelve drawers. You’ve put the good scissors in one of them.'),
   M('draught_harp', 'trophy', 'Wraithbark harp', 'It plays a bit by itself when somebody leaves the door open.')
 ];
-D.DECOR_LIST.push(...Object.values(D.KEEPSAKES || {}));
+D.DECOR_LIST.push(...((D.TOWN_EVENTS || {}).decor || []), ...Object.values(D.KEEPSAKES || {}));
 D.DECOR = {}; for (const p of D.DECOR_LIST) D.DECOR[p.id] = p;
 
 const RW = 144, RH = 48, BOX = 16, SHELF_Y = 6, FLOOR_Y = 26;
@@ -75210,7 +75682,7 @@ const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where
   return `<div class="hfurn decor-card ${owned ? 'placed' : ''} ${isHere ? 'here' : ''}" data-decor="${p.id}"><span class="hf-art">${pieceImg(p.id)}</span><b>${esc(p.name)}</b><small class="hf-now">${esc(p.line)}</small>${state}${btn}</div>`; };
 const at = () => UI.view === 'houses' ? { id: 'house:' + UI.tab.houseTown, slot: UI.tab.houseSpot | 0 } : { id: (D.ROOMS.find(r => r.id === UI.tab.houseRoom) || D.ROOMS[0]).id, slot: UI.tab.decorSlot | 0 };
 UI.decorPanel = (room, extra = null) => { const S0 = slotsOf(room.id), sel = HOUSE.test(room.id) ? UI.tab.houseSpot | 0 : UI.tab.decorSlot | 0, slot = Math.max(0, Math.min(S0.length - 1, sel)), here = DQ.decorRoom(room.id)[slot], z = Z(), keeps = Object.keys(z.owned).filter(id => D.DECOR[id].keep).length, n = Object.keys(z.owned).length - keeps, all = D.DECOR_LIST.filter(p => !p.keep).length;
-  const list = D.DECOR_LIST.filter(p => !p.keep || z.owned[p.id]).sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0) || (b.keep ? 1 : 0) - (a.keep ? 1 : 0));
+  const list = D.DECOR_LIST.filter(p => z.owned[p.id] || !p.keep && !(p.event && !(DQ.townEventOn && DQ.townEventOn(p.event)))).sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0) || (b.keep ? 1 : 0) - (a.keep ? 1 : 0));
   const more = extra && extra.slots.map((p, i) => `<button class="btn sm ${sel === S0.length + i ? 'on' : ''}" data-do="decorslot" data-a="${S0.length + i}" aria-pressed="${sel === S0.length + i}">${esc(p.name)}</button>`).join('') || '';
   const spots = S0.map((p, i) => `<button class="btn sm ${i === sel ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}">${esc(p.name)}</button>`).join('') + more;
   const bar = `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div>`, shut = DQ.decorShut(room.id, slot);
@@ -75572,7 +76044,7 @@ Q.workChoices = sk => { if (!Q.skillUnlocked(sk)) return []; const out = [], add
   for (const list of Object.values(D.NODES || {})) for (const n of list) if (n.skill === sk && Q.lvl(sk) >= n.lvl && Q.nodeHere(n)) add(n.kind, n.id, n.name, n.lvl);
   for (const r of Object.values(D.RECIPES)) if (r.skill === sk && openRecipe(r)) add('recipe', r.id, r.name, r.lvl);
   if (sk === 'hunting' && E.hunt) for (const m of D.MONLIST) if (m.hl && E.hunt.valid && E.hunt.valid(m.id) && openExt('hunt', m.id)) add('hunt', m.id, Q.monName ? Q.monName(m) : m.name, m.hl);
-  if (sk === 'sailing' && E.sail) for (const v of D.VOYAGES || []) if (openExt('sail', v.id)) add('sail', v.id, v.name, v.lvl);
+  if (sk === 'sailing' && E.sail) for (const v of [...(D.VOYAGES || []), ...(Q.eventVoyages ? Q.eventVoyages() : [])]) if (openExt('sail', v.id)) add('sail', v.id, v.name, v.lvl);
   if (sk === 'beastmastery' && E.capture) for (const m of D.MYTHS || []) if (openExt('capture', m.id)) add('capture', m.id, Q.mythName ? Q.mythName(m.id) : m.name, m.bl);
   if (sk === 'athletics' && E.course) for (const c of Object.values(D.ATH || {})) for (const r of c.rows) if (openExt('course', r.id)) add('course', r.id, r.name, r.lvl);
   if (sk === 'athletics' && E.course && D.ATH_FULL && openExt('course', D.ATH_FULL.id)) add('course', D.ATH_FULL.id, D.ATH_FULL.name, D.ATH_FULL.lvl);
@@ -78455,7 +78927,7 @@ const see = (town, label) => ({ label, fn: () => { const U = Q.ui; if (S().town 
 const happen = town => { const e = E.town[town], z = Z(); z.on[town] = GT(); z.p = 0; z.sign = 0;
   if (Q.save && Q.save(false) === false) { delete z.on[town]; z.p = E.wait - E.eve; z.sign = 2; return; }
   if (Q.log) Q.log(`${e.title}. ${e.news}`, 'quest'); if (Q.journal) Q.journal('quest', `${e.title}. ${e.news}`, e.icon);
-  const here = S().town === town; say({ kind: 'event', key: 'townevent:' + town, mark: { willowbrook: 'river:card', mossbarrow: 'giant:card', saltmere: 'ship:card' }[town], icon: e.icon, col: e.col, title: e.title, name: e.title, keepName: true, text: e.news, line: e.news, action: see(town, here ? 'Go and see' : `Go to ${D.TOWN[town].name}`) }); if (Q.emit) Q.emit('townevent', town); };
+  const here = S().town === town; say({ kind: 'event', key: 'townevent:' + town, mark: e.mark, icon: e.icon, col: e.col, title: e.title, name: e.title, keepName: true, text: e.news, line: e.news, action: see(town, here ? 'Go and see' : `Go to ${D.TOWN[town].name}`) }); if (Q.emit) Q.emit('townevent', town); };
 const pass = (ms, live) => { const town = Q.townEventNext(), z = Z(); if (!town) { z.p = 0; z.sign = 0; return; }
   z.p = live ? z.p + ms : Math.max(z.p, Math.min(z.p + ms, E.wait - E.eve));
   const n = z.p >= E.sign[1] ? 2 : z.p >= E.sign[0] ? 1 : 0;
@@ -78465,10 +78937,18 @@ const pass = (ms, live) => { const town = Q.townEventNext(), z = Z(); if (!town)
 Q.townEventSeen = town => { if (!Q.townEventOn(town) || Z().seen[town]) return false; Z().seen[town] = true; if (Q.save) Q.save(false); return true; };
 Q.townEventFresh = town => Q.townEventOn(town) && !Z().seen[town];
 
-const shut = x => !!(x && x.event && !Q.townEventOn(x.event));
+const shut = Q.eventShut = x => !!(x && x.event && !Q.townEventOn(x.event));
 for (const k of ['nodeDiscovered', 'nodeHere']) { const f0 = Q[k]; Q[k] = n => !shut(n) && f0(n); }
 { const g0 = Q.recipeGate; Q.recipeGate = r => (shut(r) ? 'Something you haven’t found yet' : g0(r)); }
 
+{ const s0 = Q.recipeShown; Q.recipeShown = r => !shut(r) && (!s0 || s0(r)); }
+const early = {}; for (const x of [...Object.values(D.NODES).flat(), ...Object.values(D.RECIPES)]) if (x.event) (early[x.skill] = early[x.skill] || []).push(x);
+{ const n0 = Q.unlockNews; Q.unlockNews = sk => { const no = (early[sk] || []).filter(shut).map(x => x.name), book = n0(sk); if (!no.length) return book; return Object.fromEntries(Object.entries(book).map(([l, names]) => [l, names.filter(n => !no.includes(n))]).filter(([, names]) => names.length)); }; }
+
+Q.eventVoyages = () => Object.values(D.VOYAGE || {}).filter(v => v.event && !shut(v));
+{ const sail = Q.KIND_EXT && Q.KIND_EXT.sail; if (sail) { const c0 = sail.check, l0 = sail.label, v = id => D.VOYAGE[id] && D.VOYAGE[id].event ? D.VOYAGE[id] : null;
+  sail.check = id => { const w = v(id); return !w ? c0(id) : shut(w) ? 'Something you haven’t found yet' : Q.lvl('sailing') < w.lvl ? `Needs Sailing ${w.lvl}` : ''; };
+  sail.label = a => (v(a.id) ? 'Riding the whale' : l0(a)); } }
 Q.shipOpen = () => Q.townEventOn(sh.town);
 Q.shipCount = () => (S() ? Z().ship : 0);
 Q.shipAt = (n = Q.shipCount()) => { let i = 0, left = n; while (i < DECKS.length && left >= DECKS[i].need) left -= DECKS[i++].need; return { i, deck: DECKS[Math.min(i, DECKS.length - 1)], n: i < DECKS.length ? left : 0, done: i >= DECKS.length }; };
@@ -78699,9 +79179,17 @@ const time = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60
 let said = null;
 UI.B = UI.B || {}; UI.B.giantwake = el => { const l = Q.giantSleeps(), t = l ? `He’ll be hungry again in ${time(l)}.` : 'He’s awake.'; if (el.textContent !== t) el.textContent = t; if (!l && el.dataset.slept) { delete el.dataset.slept; if (UI.view === 'projects') UI.render(false); } };
 const ORE = o => Object.entries(o).map(([id, n]) => many(n, id)).join(' and ');
+const JOB = {
+  willowbrook: ['fishing', 'withyeel', () => D.NODE['fish:withyeel'].lvl, 'Fish for withy eels', 'See the withy eel', 'Withy eels need'],
+  ironpeak: ['farming', 'proc_mammoth_wool', () => D.RECIPES.proc_mammoth_wool.lvl, 'Comb a mammoth', 'See what the combing takes', 'Combing a mammoth needs'],
+  gloomfen: ['woodcutting', 'mushroom', () => D.NODE['wood:mushroom'].lvl, 'Cut a house mushroom', 'See the house mushroom', 'House mushrooms need'],
+  emberfall: ['mining', 'crystal', () => D.NODE['mine:crystal'].lvl, 'Mine the crystal', 'See the mountain crystal', 'Mountain crystal needs'],
+  skyreach: ['sailing', 'whale', () => D.VOYAGE.whale.lvl, 'Ride the whale', 'See the whale’s trip', 'Riding the whale needs'],
+  hollow: ['thieving', 'ghost', () => D.NODE['thieve:ghost'].lvl, 'Pick a ghost’s pocket', 'See the ghosts at the ball', 'A ghost’s pocket needs']
+};
+const job = town => { const [sk, , lvl, go, look, needs] = JOB[town], open = Q.skillUnlocked(sk) && Q.lvl(sk) >= lvl();
+  return `<div class="btnrow project-actions">${open ? '' : `<small class="hc-why">${esc(needs)} ${esc(D.SK[sk].name)} ${lvl()}.</small>`}<button class="btn" data-do="eventjob" data-a="${town}">${esc(open ? go : look)}</button></div>`; };
 const inside = {
-  willowbrook: () => { const n = D.NODE['fish:withyeel'], open = Q.skillUnlocked('fishing') && Q.lvl('fishing') >= n.lvl;
-    return `<div class="btnrow project-actions">${open ? '' : `<small class="hc-why">Withy eels need Fishing ${n.lvl}.</small>`}<button class="btn" data-do="eventfish">${open ? 'Fish for withy eels' : 'See the withy eel'}</button></div>`; },
   saltmere: () => { const a = Q.shipAt(), lvl = E.ship.lvl, open = Q.skillUnlocked('exploration') && Q.lvl('exploration') >= lvl;
     return `<div class="project-detail"><p class="proj-benefit">${ico('sailing')}${esc(a.done ? 'You’ve searched all five decks, and the hold fills up again with every tide.' : `You’re on ${low(a.deck.name)}: ${a.n} of ${a.deck.need} searches.`)}</p></div><div class="btnrow project-actions">${open ? '' : `<small class="hc-why">Searching the ship needs Exploration ${lvl}.</small>`}<button class="btn" data-do="eventship">Go aboard the ship</button></div>`; },
   mossbarrow: () => { const a = Q.giantAsk(), l = Q.giantSleeps(), n = Q.giantMeals();
@@ -78711,7 +79199,7 @@ const inside = {
     <p class="proj-benefit ev-gives">${ico('mining')}${esc(`He’ll give you ${ORE(out)}${keep ? ' and something for your shelf' : ''}.`)}</p>
     <div class="btnrow project-actions">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn" data-do="giantfeed" ${why ? 'disabled' : ''}>Give Dodd ${a.n} ${esc(Q.countName ? Q.countName(a.n, lc(a.id)) : lc(a.id))}</button>${n ? `<small class="ev-count">${n} ${n === 1 ? 'meal' : 'meals'} so far</small>` : ''}</div>`; }
 };
-const card = town => { const e = E.town[town]; return `<section class="panel project-card town-imp-card town-event-card"><div class="phead"><div><small class="site-now ps-done">${esc(D.TOWN[town].name)}, here to stay</small><h2>${esc(e.name)}</h2></div></div><div class="project-detail"><p class="proj-story">${esc(e.line)}</p>${town === 'mossbarrow' ? '' : `<p class="proj-benefit">${ico('star')}${esc(e.gives)}</p>`}</div>${inside[town]()}</section>`; };
+const card = town => { const e = E.town[town]; return `<section class="panel project-card town-imp-card town-event-card"><div class="phead"><div><small class="site-now ps-done">${esc(D.TOWN[town].name)}, here to stay</small><h2>${esc(e.name)}</h2></div></div><div class="project-detail"><p class="proj-story">${esc(e.line)}</p>${town === 'mossbarrow' ? '' : `<p class="proj-benefit">${ico('star')}${esc(e.gives)}</p>`}</div>${(inside[town] || (() => job(town)))()}</section>`; };
 const panel0 = UI.projectsPanel;
 if (panel0) UI.projectsPanel = (...a) => { const town = S().town, on = Q.townEventOn(town); if (on && Q.townEventFresh(town)) { UI.tab.townImp = 'event'; UI.tab.townSpec = null; }
   let html = panel0(...a); if (!on || !ART()) return html; const at = html.indexOf('<div class="village-scene">'), im = at < 0 ? -1 : html.indexOf('<img', at), sel = UI.tab.townImp === 'event';
@@ -78721,19 +79209,20 @@ if (panel0) UI.projectsPanel = (...a) => { const town = S().town, on = Q.townEve
 
 UI.DO = UI.DO || {};
 UI.DO.eventpick = () => { UI.tab.townImp = 'event'; UI.tab.townSpec = null; said = null; if (Q.sfx) Q.sfx('page'); UI.render(false); };
-UI.DO.eventfish = () => { UI.returnTo = { page: 'projects', label: D.TOWN[S().town].name }; UI.focusTask('fishing', 'withyeel'); };
+UI.DO.eventjob = town => { const [sk, id] = JOB[town]; UI.returnTo = { page: 'projects', label: D.TOWN[S().town].name }; if (D.RECIPES[id]) UI.DO.crossrecipe(id); else UI.focusTask(sk, id); };
 UI.DO.eventship = () => { UI.returnTo = { page: 'projects', label: D.TOWN[S().town].name }; UI.openChart('ship'); };
 UI.DO.giantfeed = () => { const r = Q.giantFeed(); if (!r) return; said = r; if (UI.renderHud) UI.renderHud(); UI.render(false); };
 UI.openTownEvent = town => { UI.tab.townImp = 'event'; UI.tab.townSpec = null; if (UI.view === 'projects') UI.render(false); else Q.go('projects'); };
 
 const T = E.show = { before: 1.1, dark: 1.2, night: 2.6, dawn: 1.8 };
+const NOISE = { willowbrook: ['splash', 'creak'], mossbarrow: ['hit', 'heave'], saltmere: ['hit', 'creak'], ironpeak: ['splash', 'heave'], gloomfen: ['plop', 'creak'], emberfall: ['mine', 'hit'], skyreach: ['swish', 'heave'], hollow: ['cast', 'travel'] };
 let show = null;
 const end = () => { if (!show) return; const s = show; show = null; clearTimeout(s.t); for (const t of s.sounds) clearTimeout(t); s.el.remove(); removeEventListener('keydown', s.key, true); };
 const play = (town, scene) => { const el = document.createElement('div'), url = ev => { const u = Q.townEventAs(town, ev, () => Q.sceneUrl(town)); return u.url || u; }; el.className = 'event-show'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', E.town[town].title);
   el.innerHTML = ['night', 's2'].map(k => `<i style="background-image:url(${url(k)})"></i>`).join(''); scene.append(el); const [night, day] = el.children, ms = v => v * 1000, all = ms(T.before + T.dark + T.night + T.dawn);
   day.animate([{ opacity: 1 }, { opacity: 1, offset: T.before / (T.before + T.dark) }, { opacity: 0 }], { duration: ms(T.before + T.dark), fill: 'forwards', easing: 'linear' });
   night.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(T.dawn), delay: ms(T.before + T.dark + T.night), fill: 'both', easing: 'ease-in-out' });
-  const s = show = { el, town, sounds: [[T.before + .3, 'travel'], [T.before + T.dark + .1, town === 'willowbrook' ? 'splash' : 'hit'], [T.before + T.dark + .7, town === 'mossbarrow' ? 'heave' : 'creak'], [T.before + T.dark + T.night + .5, 'restore']].map(([t, n]) => setTimeout(() => Q.sfx && Q.sfx(n), ms(t))) };
+  const s = show = { el, town, sounds: [[T.before + .3, 'travel'], [T.before + T.dark + .1, NOISE[town][0]], [T.before + T.dark + .7, NOISE[town][1]], [T.before + T.dark + T.night + .5, 'restore']].map(([t, n]) => setTimeout(() => Q.sfx && Q.sfx(n), ms(t))) };
   s.key = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } }; addEventListener('keydown', s.key, true); el.addEventListener('click', e => { e.stopPropagation(); end(); }); s.t = setTimeout(end, all + 60); };
 { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); const town = S() && S().town, scene = UI.view === 'projects' && document.querySelector('#view .village-scene');
   if (show) { if (scene && show.town === town) { if (!show.el.isConnected) scene.append(show.el); } else end(); return r; }
@@ -80907,7 +81396,7 @@ UI.DO.tdmore = (a, b, el) => { UI.tab['tdmore:' + moreKey(a)] = !UI.taskMoreOpen
   if (el) { el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; } };
 const lc = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
 const mainIn = r => { const P = Q.WORK_PROGRESS; return (P && P.mainInput ? P.mainInput(r, D) : null) || Object.keys(r.in || {})[0] || null; };
-UI.recipeAct = (sk, r) => { if (sk !== 'cooking' && sk !== 'farming' || !r || !r.in) return {};
+UI.recipeAct = (sk, r) => { if (sk !== 'cooking' && sk !== 'farming' || !r || !r.in) return {}; if (r.act) return { act: r.act, lead: r.lead || '', ...(r.scene || {}) };
   const v = sk === 'cooking' ? 'Cook' : r.verb, inId = mainIn(r); if (!v || !inId || !D.ITEMS[inId]) return {};
   const outs = Object.keys(r.out || {}).filter(id => D.ITEMS[id]).map(id => lc(D.ITEMS[id].name)), inName = lc(D.ITEMS[inId].name);
   const first = Object.keys(r.out || {})[0], next = first && (D.RLIST[sk] || []).find(x => x !== r && x.verb && mainIn(x) === first && Q.recipeDiscovered && Q.recipeDiscovered(x));

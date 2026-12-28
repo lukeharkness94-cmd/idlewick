@@ -1,5 +1,5 @@
-/* Idlewick: the three great events in the towns, painted into their scenes (owner, 28 Dec 2026: "big world-changing events",
-   "All three", "Permanent"; the rules are js/town_events.js). Withy Green's stream comes over its banks and stays a river, a
+/* Idlewick: the great events in the towns, painted into their scenes (owner, 28 Dec 2026: "big world-changing events",
+   "All three", "Permanent"; the rules are js/town_events.js, the other five towns' drawings js/town_event_art_2.js). Withy Green's stream comes over its banks and stays a river, a
    ship runs aground at Saltmere, and the hill behind Mossbarrow turns out to be a giant.
 
    Every drawing is by hand (docs/hand-art.md) on the scene's own 1280 x 720 pixels, two to a scene pixel. extras.event says
@@ -173,6 +173,18 @@ const sheet=(town,ev)=>{const key=town+':'+ev;if(made[key])return made[key];cons
  for(let i=0;i<g.d.length;i++){const p=g.d[i];if(!p)continue;const v=rgb[p]||(rgb[p]=parseInt(p.slice(1),16)),k=i*4;d[k]=v>>16;d[k+1]=v>>8&255;d[k+2]=v&255;d[k+3]=255;solid[((i/1280|0)>>1)*640+((i%1280)>>1)]=1;}
  x.putImageData(im,0,0);return made[key]={c,solid};};
 
+/* ---------- the other five (js/town_event_art_2.js): each in parts, a part to a row of the town ---------- */
+const MORE={},cut={};
+const parts=(town,ev)=>{const key=town+':'+ev;if(cut[key])return cut[key];const solid=new Uint8Array(640*360),rgb={},list=[];
+ for(const[base,draw,see=1]of MORE[town][ev]()){const g=new G(1280,720);draw(g);let x0=1280,y0=720,x1=-1,y1=-1;for(let i=0;i<g.d.length;i++)if(g.d[i]){const x=i%1280,y=i/1280|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}if(x1<0)continue;x0&=~1;y0&=~1;
+  const w=x1-x0+1,h=y1-y0+1,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=g.d[(y0+j)*1280+x0+i];if(!p)continue;const v=rgb[p]||(rgb[p]=parseInt(p.slice(1),16)),k=(j*w+i)*4;d[k]=v>>16;d[k+1]=v>>8&255;d[k+2]=v&255;d[k+3]=Math.round(see*255);if(see===1)solid[((y0+j)>>1)*640+((x0+i)>>1)]=1;}
+  x.putImageData(im,0,0);list.push([base,c,x0/2,y0/2,w/2,h/2]);}
+ return cut[key]={list,solid};};
+/* the weather of the night itself: a quarter of a scene pixel is as fine as it gets */
+const SKY={snow:[['#eef4fb',.8,260,1.5,1.5]],spores:[['#fbf3b0',.75,150,1,1]],ash:[['#d3a2ee',.6,130,1,1],['#ffb060',.7,60,1,1]],wind:[['#e9f0f4',.35,120,14,.5]]};
+const weather=(x,kind)=>{for(const[c,a,n,w,h]of SKY[kind]||[]){x.globalAlpha=a;x.fillStyle=c;for(let k=0;k<n;k++)x.fillRect(((k*397+(k*k)%53)%1290)/2,((k*211+(k*k)%97)%716)/2,w,h);}x.globalAlpha=1;};
+
 /* ---------- what moves out of the way ---------- */
 const has=ev=>ev==='on'||ev==='night';
 const COTTAGE=[476,226],ISLE=[322,341];
@@ -185,19 +197,19 @@ const change={
   props:(P0.props||[]).map(p=>p.at?{...p,at:p.at.filter(a=>!(a[1]>311))}:p).filter(p=>!(p.base>311||p.y>311))})};
 /* a town's fountain and its speciality stand somewhere dry */
 const moved={saltmere:{spec:[336,346]},willowbrook:{spec:[528,302],well:[250,232]}};
-A.TOWN_EVENT_ART={
- plan:(town,P0,ev)=>{if(!has(ev)||!change[town])return P0;return{...P0,...change[town](P0,ev)};},
- moved:(town,ev)=>has(ev)&&moved[town]||{},
- stand:(K,ev,place)=>{const{town}=K;if(!ev||!DRAW[town])return;const s=sheet(town,ev),n=/^s/.test(ev),base=town==='saltmere'?n?351:353:town==='mossbarrow'?100.5:311;
+A.TOWN_EVENT_ART={MORE,
+ plan:(town,P0,ev)=>{const f=MORE[town]?MORE[town].plan:change[town];if(!has(ev)||!f)return P0;return{...P0,...f(P0,ev)};},
+ moved:(town,ev)=>has(ev)&&(MORE[town]?MORE[town].moved:moved[town])||{},
+ stand:(K,ev,place)=>{const{town}=K;if(!ev)return;if(MORE[town]){for(const[base,c,x,y,w,h]of parts(town,ev).list)K.put(base,()=>K.x.drawImage(c,x,y,w,h));if(ev==='night')K.put(9999,()=>{const x=K.x;x.save();x.fillStyle=town==='hollow'?'rgba(18,26,66,.2)':'rgba(18,26,66,.42)';x.fillRect(0,0,640,360);weather(x,MORE[town].sky);x.restore();});return;}if(!DRAW[town])return;const s=sheet(town,ev),n=/^s/.test(ev),base=town==='saltmere'?n?351:353:town==='mossbarrow'?100.5:311;
   K.put(base,()=>K.x.drawImage(s.c,0,0,640,360));
   if(town==='willowbrook'&&has(ev)){const T=A.TOWN_ART.props.trees,row=ev==='on'?[[33,338,1],[444,343,0],[560,334,1],[302,346,0]]:[[33,338,1],[444,343,0],[560,334,1]];if(T)T(K,{t:'trees',kind:'oak',at:row});
    /* up to their knees in it, but for the one on the island */
    for(const[x,y]of row.slice(0,3))K.put(y+.1,()=>{K.f(W.m,x+5,y-1.5,22,4);K.f(W.h,x+9,y-2,12,.5);});
    if(ev==='on')place(ISLE);}
   if(ev==='night')K.put(9999,()=>{const x=K.x;x.save();x.fillStyle='rgba(18,26,66,.42)';x.fillRect(0,0,640,360);if(town!=='mossbarrow'){x.fillStyle='rgba(190,210,235,.4)';for(let k=0;k<420;k++){const X=((k*397)%1300)/2,Y=((k*211+(k*k)%97)%720)/2;for(let i=0;i<5;i++)x.fillRect(X-i*.5,Y+i,.5,1);}}x.restore();});},
- cull:(META,town,ev)=>{if(!has(ev)||!DRAW[town])return;const s=sheet(town,ev).solid,hid=(x,y)=>!!s[Math.max(0,Math.min(359,Math.round(y)))*640+Math.max(0,Math.min(639,Math.round(x)))];
+ cull:(META,town,ev)=>{if(!has(ev)||!(DRAW[town]||MORE[town]))return;const s=(MORE[town]?parts:sheet)(town,ev).solid,hid=(x,y)=>!!s[Math.max(0,Math.min(359,Math.round(y)))*640+Math.max(0,Math.min(639,Math.round(x)))];
   for(const k of['windows','lamps','chimneys'])META[k]=META[k].filter(a=>a[1]>352||!hid(a[0]+1,a[1]+1));},
- walks:(town,L,ev)=>ev==='on'&&town==='saltmere'?L.map(p=>p[0][1]===268&&p[1][1]===268?[[334,268],[536,268]]:p):L,
+ walks:(town,L,ev)=>ev==='on'&&MORE[town]&&MORE[town].walks?MORE[town].walks(L):ev==='on'&&town==='saltmere'?L.map(p=>p[0][1]===268&&p[1][1]===268?[[334,268],[536,268]]:p):L,
  cottage:COTTAGE,
  spot:{saltmere:[52,200,232,150],mossbarrow:[374,8,166,92],willowbrook:[0,312,640,46]}};
 })();

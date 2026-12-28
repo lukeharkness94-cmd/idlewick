@@ -11,15 +11,15 @@ let checks = 0; const check = (name, fn) => { fn(); checks++; console.log('PASS'
 const colours = spr => spr.render();
 
 check('every item, creature, companion, townsperson, animal, fishing spot, tree, rock, town, skill and crop stage has a design', () => {
-  const miss = [];
+  const miss = [], big = (kind, n) => (A.NODE_BIG || {})[kind + ':' + n.id]; /* a spot a town's event brings has its 64 x 64 drawing and no old small one (28 Dec 2026) */
   for (const id of Object.keys(D.ITEMS)) if (!A.itemSprite(id)) miss.push('item:' + id);
   for (const m of D.MONLIST) if (!A.hasCreature(m.id)) miss.push('creature:' + m.id);
   for (const p of D.PETS || []) if (!A.hasCreature(p.id) && !A.hasCreature(p.mon)) miss.push('pet:' + p.id);
-  for (const n of D.NODES.thieve) if (!A.hasCreature(n.id)) miss.push('townsfolk:' + n.id);
+  for (const n of D.NODES.thieve) if (!A.hasCreature(n.id) && !big('thieve', n)) miss.push('townsfolk:' + n.id);
   for (const a of D.ANIMALS) if (!A.hasCreature(a.id)) miss.push('animal:' + a.id);
-  for (const n of D.NODES.fish) if (!A.fishLarge(n.id)) miss.push('fish:' + n.id);
-  for (const n of D.NODES.wood) if (!A.TREE[n.id]) miss.push('tree:' + n.id);
-  for (const n of D.NODES.mine) if (!A.ORE[n.id]) miss.push('rock:' + n.id);
+  for (const n of D.NODES.fish) if (!A.fishLarge(n.id) && !A.fishPortrait(n.id)) miss.push('fish:' + n.id);
+  for (const n of D.NODES.wood) if (!A.TREE[n.id] && !big('wood', n)) miss.push('tree:' + n.id);
+  for (const n of D.NODES.mine) if (!A.ORE[n.id] && !big('mine', n)) miss.push('rock:' + n.id);
   for (const t of D.TOWNS) if (!A.TOWN[t.id]) miss.push('scene:' + t.id);
   for (const s of D.SKILLS) if (!A.iconSprite(s.id)) miss.push('icon:' + s.id);
   for (const id of Object.keys(Q.ICONS || {})) if (!A.iconSprite(id)) miss.push('ui-icon:' + id);
@@ -41,7 +41,7 @@ check('no two items are pixel-identical, and no sprite is empty', () => {
 });
 check('fish and trees differ in silhouette, not just colour', () => {
   const mask = s => s.render().map(Boolean).join('');
-  const fish = D.NODES.fish.map(n => mask(A.fishLarge(n.id))), trees = D.NODES.wood.map(n => mask(A.treeSprite(n.id)));
+  const fish = D.NODES.fish.map(n => mask(A.fishLarge(n.id) || A.fishPortrait(n.id))), trees = D.NODES.wood.map(n => mask(A.TREE[n.id] ? A.treeSprite(n.id) : A.NODE_BIG['wood:' + n.id]()));
   assert.equal(new Set(fish).size, fish.length, 'every fish has its own outline'); assert.equal(new Set(trees).size, trees.length, 'every tree has its own outline');
 });
 check('every weapon and bundle of arrows is drawn by hand, and each tier of a family has its own shape', () => {

@@ -65,7 +65,7 @@ D.DECOR_LIST = [
   M('draught_harp', 'trophy', 'Wraithbark harp', 'It plays a bit by itself when somebody leaves the door open.')
 ];
 /* what people bring you with their third supper (js/supper_data.js): never sold and never made */
-D.DECOR_LIST.push(...Object.values(D.KEEPSAKES || {}));
+D.DECOR_LIST.push(...((D.TOWN_EVENTS || {}).decor || []), ...Object.values(D.KEEPSAKES || {})); /* and what the towns' events give a carpenter to work with (js/town_events_data.js) */
 D.DECOR = {}; for (const p of D.DECOR_LIST) D.DECOR[p.id] = p;
 
 /* ---------- the rooms' spots: one table, in room-picture pixels (144 x 48). Fittings stand at FIT; no two boxes touch. ---------- */
@@ -233,7 +233,7 @@ const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where
 const at = () => UI.view === 'houses' ? { id: 'house:' + UI.tab.houseTown, slot: UI.tab.houseSpot | 0 } : { id: (D.ROOMS.find(r => r.id === UI.tab.houseRoom) || D.ROOMS[0]).id, slot: UI.tab.decorSlot | 0 };
 /* extra: more spots after the decor's own (a town house's trophy), and what the picked one of those shows */
 UI.decorPanel = (room, extra = null) => { const S0 = slotsOf(room.id), sel = HOUSE.test(room.id) ? UI.tab.houseSpot | 0 : UI.tab.decorSlot | 0, slot = Math.max(0, Math.min(S0.length - 1, sel)), here = DQ.decorRoom(room.id)[slot], z = Z(), keeps = Object.keys(z.owned).filter(id => D.DECOR[id].keep).length, n = Object.keys(z.owned).length - keeps, all = D.DECOR_LIST.filter(p => !p.keep).length;
-  const list = D.DECOR_LIST.filter(p => !p.keep || z.owned[p.id]).sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0) || (b.keep ? 1 : 0) - (a.keep ? 1 : 0));
+  const list = D.DECOR_LIST.filter(p => z.owned[p.id] || !p.keep && !(p.event && !(DQ.townEventOn && DQ.townEventOn(p.event)))).sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0) || (b.keep ? 1 : 0) - (a.keep ? 1 : 0));
   const more = extra && extra.slots.map((p, i) => `<button class="btn sm ${sel === S0.length + i ? 'on' : ''}" data-do="decorslot" data-a="${S0.length + i}" aria-pressed="${sel === S0.length + i}">${esc(p.name)}</button>`).join('') || '';
   const spots = S0.map((p, i) => `<button class="btn sm ${i === sel ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}">${esc(p.name)}</button>`).join('') + more;
   const bar = `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div>`, shut = DQ.decorShut(room.id, slot);

@@ -32,7 +32,7 @@ const tips = () => { const out = [], st = S();
     else if (g.state === 'active' && g.need > 1 && g.have > 0 && g.have < g.need) out.push({ kind: 'goal', who: [who], page: 'quests', go: 'Open Quests', text: `${g.label} for “${g.name}”: ${g.have} of ${g.need} so far.` }); }
   /* a skill one to three levels short of a named perk: the whole unlock book, perks included (UI.nextUnlock leaves
      perks out since 20 Dec 2026, so a letter is now the one place a coming perk is mentioned) */
-  const nextPerk = sk => { const L = Q.lvl(sk), u = (D.UNL || {})[sk]; if (!u) return null;
+  const nextPerk = sk => { const L = Q.lvl(sk), u = Q.unlockNews ? Q.unlockNews(sk) : (D.UNL || {})[sk]; if (!u) return null;
     for (const lvl of Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)) { const o = { lvl, what: [].concat(u[lvl]).join(', '), sk }; if (UI.unlockShort(o)) return o; }
     return null; };
 

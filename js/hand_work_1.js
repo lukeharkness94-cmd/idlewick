@@ -141,6 +141,8 @@ Object.assign(TOOLS, { bow, arrow, rope,
   purse(g, C, B) { const f = pen(g, C, B, 0), T = P.leather; f.p([-3, 1, -1.6, -2, 1.8, -2, 4, 1.4, 3, 5.4, -2, 5.6], T.m); f.p([-3, 1, -1.6, -2, .4, -2, -.6, 1, -1, 5.2, -2, 5.6], T.l); f.n([-1.6, -1.6, 2, -1.6], P.red.m); f.p([-2, -4, 2.4, -4, 1.4, -2, -1.2, -2], T.l); f.n([2, -1.6, 4.4, -.4, 4, 1.6], P.red.l); return [[T], [P.red]]; },
   /* what is about to be coin: a brass cup, held up on the palm */
   cup(g, C, B, a, k = 0) { const f = pen(g, C, B, 0), T = k ? P.gold : P.bronze; f.p([-4, -8, 4, -8, 3, -3.6, .8, -2, .8, -.4, 2.6, .8, -2.6, .8, -.8, -.4, -.8, -2, -3, -3.6], T.m); f.p([-4, -8, -1, -8, -.6, -3, -3, -3.6], T.l); f.n([-4, -7.6, 3.6, -7.6], T.h); if (!k) f.d([2, -5, 3, -5], GREEN); return [[T]]; },
+  /* a comb for something twelve foot high: Brunn's garden rake with the handle sawn off (js/work_rig.js SPEC.comb) */
+  comb(g, C, B, a) { const f = pen(g, C, B, a), W = P.oak, T = P.bone; f.stick([-5, 0, 2, 4, 0, 1.8, 16, 0, 1.8], W); f.wrap(-3, 4, 2.2, P.red, 2); f.p([14, -12, 18, -12, 18, 12, 14, 12], W.m); f.p([14, -12, 15.6, -12, 15.6, 12, 14, 12], W.l); for (let v = -11; v <= 11; v += 4.4) f.p([18, v - 1, 25, v - .4, 25, v + .4, 18, v + 1], T.l); return [[W], [P.red], [T]]; },
   /* a crust, or whatever the beast will come for */
   bait(g, C, B) { const f = pen(g, C, B, 0), T = P.meat; f.p([-3, 0, -2, -3, 2, -3.6, 4, -1, 3, 1.4, -2, 1.6], T.m); f.p([-2, -3, 2, -3.6, 1, -1.6, -2.4, -.8], T.l); f.p([3, -2, 6, -3.4, 7, -1.6, 4, 0], P.bone.l); return [[T], [P.bone]]; },
   /* cloth wound round the knuckles, one end loose */

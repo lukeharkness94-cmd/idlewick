@@ -26,10 +26,10 @@ const FAM = {}; for (const [f, s] of FAMILIES) for (const id of ids(s)) FAM[id] 
 const ARCH = { biped: 'Humanoids', spirit: 'Undead & spirits', flier: 'Birds & sky creatures', crawler: 'Small things', swarm: 'Small things', giant: 'Constructs, giants & elementals', blob: 'Constructs, giants & elementals', plant: 'Plants & fungi' };
 const creature = m => FAM[m.id] || (m.boss ? 'Legends: bosses' : m.mini ? 'Legends: challengers' : (() => { try { const a = Q.COMBAT_MOTION.archetypeOf(m); return ARCH[a && a.arch] || 'Mythic beasts'; } catch (e) { return 'Mythic beasts'; } })());
 const HABITAT = {}; for (const [h, s] of [['Freshwater', 'minnow perch withyeel carp pike trout bream salmon catfish char grayling'], ['Coast', 'shrimp sardine herring mackerel flounder lobster'], ['Deep water', 'tuna swordfish monkfish shark anglerfish'], ['Rare & strange', 'bogpuffer bogray cinderfish basaltjaw skyfin stormray voideel ghostfin']]) for (const id of ids(s)) HABITAT[id] = h;
-const ROCK = {}; for (const [h, s] of [['Ores', 'copper tin iron coal silver gold mithril bogiron adamant runite astralite voidstone'], ['Gems', 'quartz amber jet jade bloodstone moonstone'], ['Stone & crystal', 'flint obsidian skyglass nullite']]) for (const id of ids(s)) ROCK[id] = h;
+const ROCK = {}; for (const [h, s] of [['Ores', 'copper tin iron coal silver gold mithril bogiron adamant runite astralite voidstone'], ['Gems', 'quartz amber jet jade bloodstone moonstone'], ['Stone & crystal', 'flint obsidian crystal skyglass nullite']]) for (const id of ids(s)) ROCK[id] = h;
 const CROP = {}; for (const [h, s] of [['Vegetables', 'potato onion cabbage wheat pumpkin'], ['Fruit', 'strawberry moonmelon starfruit'], ['Herbs & flowers', 'goldleaf sunbloom'], ['Hybrids', 'butterspud rosehead honeyberry']]) for (const id of ids(s)) CROP[id] = h;
 const band = l => l < 30 ? 'Levels 1–29' : l < 60 ? 'Levels 30–59' : 'Levels 60–99', BANDS = ['Levels 1–29', 'Levels 30–59', 'Levels 60–99'];
-const tree = x => x.id === 'flax' ? 'Special timbers' : x.lvl < 30 ? 'Common trees' : x.lvl < 60 ? 'Seasoned trees' : 'Old-growth trees';
+const tree = x => x.id === 'flax' || x.id === 'mushroom' ? 'Special timbers' : x.lvl < 30 ? 'Common trees' : x.lvl < 60 ? 'Seasoned trees' : 'Old-growth trees';
 /* recipes by what they are for, the same split as each skill's own page */
 const RECIPE = {
   cooking: r => r.tab === 'Cook' ? (/^(roast|mutton|venison|beef|bear)\b|steak|chop/i.test(r.name) ? 'Roasts & game' : 'Fish')

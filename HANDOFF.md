@@ -116,12 +116,20 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 ## Recent sessions
 
+### 28 Dec 2026: the other five towns
+
+js/town_event_art_2.js draws the five scenes and exports its painters as `TOWN_EVENT_ART.draw`, which js/hand_events_2.js reuses for cards and
+the whale's landing. js/town_event_ui.js has one table of jobs (`JOB`) and one button (`eventjob`). Combing is a Processing recipe with
+`act`, `lead` and `scene`, so it is worked outdoors with its own rig (`SPEC.comb`); any recipe can now carry those. The whale is only in
+`D.VOYAGE`, so the fleet, orders and the ships' last island never see it. `DQ.eventShut` hides what hasn't happened yet: the Withy eel
+used to be named in Fishing before its river. A voyage's picture shows on the Now card again.
+
 ### 28 Dec 2026: a river, a ship and a giant
 
 js/town_events.js wraps `DQ.advanceTime` for the clock and holds the rules of all three; `DQ.townEventShown(town)` is what a scene shows
 ('', 's1', 's2', 'on') and is part of the scene's cache key (`extras.event`). js/town_event_art.js moves a town's own plan about (`plan`,
 `moved`, `walks`, `cull`) before it is painted, so walkers, boats and animals keep out of the new water. The search of the ship is one
-Exploration recipe whose goods change with the deck (`Q.recipeOut`). Next: drawings for the other five towns, for the owner to pick from.
+Exploration recipe whose goods change with the deck (`Q.recipeOut`).
 
 ### 28 Dec 2026: pockets from behind, and tabs for the two benches
 

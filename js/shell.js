@@ -251,7 +251,7 @@ UI.renderHud = () => {
   /* a fight names the creature on the stage, which waits for the last one's fall (combat_window.js UI.shownFoeId) */
   UI.hudFoe = fight ? fight.id : null;
   const label = fight ? `${fight.boss ? 'Challenging' : 'Fighting'} ${fight.name}` : a ? DQ.actLabel().replace(/ rock$/, '') : '';
-  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
+  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind === 'sail' ? 'island' : a.kind, a.id, 48, '', DQ.actLabel()); })());
   /* a name is never cut off (26 Dec 2026): where "Fighting Lava hound" has no room the card says Lava hound, and a boss goes by
      the short name everybody uses */
   const nowNames = fight ? [label, fight.name, (fight.boss && fight.boss.short) || fight.name.replace(/ of the tower$/, '')] : [label, label.replace(/^\S+ /, '')].map((s, i) => i ? s.charAt(0).toUpperCase() + s.slice(1) : s);

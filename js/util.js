@@ -6,6 +6,8 @@ DQ.$ = (s, r = document) => r.querySelector(s);
 DQ.$$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* the label on a quest's accept button; muse_opening.js names the first job's choice (owner, 18 Dec 2026) */
 DQ.acceptLabel = () => 'Accept quest';
+/* nothing waits on a town's event without js/town_events.js */
+DQ.eventShut = () => false;
 /* 'a' or 'an' before a word, and a count with its noun in the singular at one (19 Dec 2026 polish pass) */
 DQ.aN = w => (/^(hour|honest|heir)/i.test(w) ? 'an' : /^(uni|use|eu|one)/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a') + ' ' + w;
 DQ.nOf = (n, one, many) => `${n} ${+String(n).replace(/,/g, '') === 1 ? one : (many || one + 's')}`;

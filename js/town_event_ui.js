@@ -1,5 +1,5 @@
-/* Idlewick: the towns' great events on the page (rules js/town_events.js). On Town projects the river, the ship and the giant
-   are places to click in the scene, each with its card; the first look at a town after its event plays the night through over
+/* Idlewick: the towns' great events on the page (rules js/town_events.js). On Town projects what happened
+   is a place to click in the scene, with its card; the first look at a town after its event plays the night through over
    the picture, the day before, the night and the morning, and a click finishes it. The ship is a row on Exploration
    (js/chart_page.js asks UI.shipSide and UI.shipMap for its parts). Under calm the town is simply how it is now. */
 (() => {
@@ -13,9 +13,18 @@ const time = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60
 let said = null; /* what the giant said over his last plate, until something else is looked at */
 UI.B = UI.B || {}; UI.B.giantwake = el => { const l = Q.giantSleeps(), t = l ? `He’ll be hungry again in ${time(l)}.` : 'He’s awake.'; if (el.textContent !== t) el.textContent = t; if (!l && el.dataset.slept) { delete el.dataset.slept; if (UI.view === 'projects') UI.render(false); } };
 const ORE = o => Object.entries(o).map(([id, n]) => many(n, id)).join(' and ');
+/* the ones that are a job in a skill: the skill, the thing to pick there, its level, what the button says and what the thing is called */
+const JOB = {
+  willowbrook: ['fishing', 'withyeel', () => D.NODE['fish:withyeel'].lvl, 'Fish for withy eels', 'See the withy eel', 'Withy eels need'],
+  ironpeak: ['farming', 'proc_mammoth_wool', () => D.RECIPES.proc_mammoth_wool.lvl, 'Comb a mammoth', 'See what the combing takes', 'Combing a mammoth needs'],
+  gloomfen: ['woodcutting', 'mushroom', () => D.NODE['wood:mushroom'].lvl, 'Cut a house mushroom', 'See the house mushroom', 'House mushrooms need'],
+  emberfall: ['mining', 'crystal', () => D.NODE['mine:crystal'].lvl, 'Mine the crystal', 'See the mountain crystal', 'Mountain crystal needs'],
+  skyreach: ['sailing', 'whale', () => D.VOYAGE.whale.lvl, 'Ride the whale', 'See the whale’s trip', 'Riding the whale needs'],
+  hollow: ['thieving', 'ghost', () => D.NODE['thieve:ghost'].lvl, 'Pick a ghost’s pocket', 'See the ghosts at the ball', 'A ghost’s pocket needs']
+};
+const job = town => { const [sk, , lvl, go, look, needs] = JOB[town], open = Q.skillUnlocked(sk) && Q.lvl(sk) >= lvl();
+  return `<div class="btnrow project-actions">${open ? '' : `<small class="hc-why">${esc(needs)} ${esc(D.SK[sk].name)} ${lvl()}.</small>`}<button class="btn" data-do="eventjob" data-a="${town}">${esc(open ? go : look)}</button></div>`; };
 const inside = {
-  willowbrook: () => { const n = D.NODE['fish:withyeel'], open = Q.skillUnlocked('fishing') && Q.lvl('fishing') >= n.lvl;
-    return `<div class="btnrow project-actions">${open ? '' : `<small class="hc-why">Withy eels need Fishing ${n.lvl}.</small>`}<button class="btn" data-do="eventfish">${open ? 'Fish for withy eels' : 'See the withy eel'}</button></div>`; },
   saltmere: () => { const a = Q.shipAt(), lvl = E.ship.lvl, open = Q.skillUnlocked('exploration') && Q.lvl('exploration') >= lvl;
     return `<div class="project-detail"><p class="proj-benefit">${ico('sailing')}${esc(a.done ? 'You’ve searched all five decks, and the hold fills up again with every tide.' : `You’re on ${low(a.deck.name)}: ${a.n} of ${a.deck.need} searches.`)}</p></div><div class="btnrow project-actions">${open ? '' : `<small class="hc-why">Searching the ship needs Exploration ${lvl}.</small>`}<button class="btn" data-do="eventship">Go aboard the ship</button></div>`; },
   mossbarrow: () => { const a = Q.giantAsk(), l = Q.giantSleeps(), n = Q.giantMeals();
@@ -25,7 +34,7 @@ const inside = {
     <p class="proj-benefit ev-gives">${ico('mining')}${esc(`He’ll give you ${ORE(out)}${keep ? ' and something for your shelf' : ''}.`)}</p>
     <div class="btnrow project-actions">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn" data-do="giantfeed" ${why ? 'disabled' : ''}>Give Dodd ${a.n} ${esc(Q.countName ? Q.countName(a.n, lc(a.id)) : lc(a.id))}</button>${n ? `<small class="ev-count">${n} ${n === 1 ? 'meal' : 'meals'} so far</small>` : ''}</div>`; }
 };
-const card = town => { const e = E.town[town]; return `<section class="panel project-card town-imp-card town-event-card"><div class="phead"><div><small class="site-now ps-done">${esc(D.TOWN[town].name)}, here to stay</small><h2>${esc(e.name)}</h2></div></div><div class="project-detail"><p class="proj-story">${esc(e.line)}</p>${town === 'mossbarrow' ? '' : `<p class="proj-benefit">${ico('star')}${esc(e.gives)}</p>`}</div>${inside[town]()}</section>`; };
+const card = town => { const e = E.town[town]; return `<section class="panel project-card town-imp-card town-event-card"><div class="phead"><div><small class="site-now ps-done">${esc(D.TOWN[town].name)}, here to stay</small><h2>${esc(e.name)}</h2></div></div><div class="project-detail"><p class="proj-story">${esc(e.line)}</p>${town === 'mossbarrow' ? '' : `<p class="proj-benefit">${ico('star')}${esc(e.gives)}</p>`}</div>${(inside[town] || (() => job(town)))()}</section>`; };
 const panel0 = UI.projectsPanel;
 if (panel0) UI.projectsPanel = (...a) => { const town = S().town, on = Q.townEventOn(town); if (on && Q.townEventFresh(town)) { UI.tab.townImp = 'event'; UI.tab.townSpec = null; }
   let html = panel0(...a); if (!on || !ART()) return html; const at = html.indexOf('<div class="village-scene">'), im = at < 0 ? -1 : html.indexOf('<img', at), sel = UI.tab.townImp === 'event';
@@ -35,20 +44,21 @@ if (panel0) UI.projectsPanel = (...a) => { const town = S().town, on = Q.townEve
 
 UI.DO = UI.DO || {};
 UI.DO.eventpick = () => { UI.tab.townImp = 'event'; UI.tab.townSpec = null; said = null; if (Q.sfx) Q.sfx('page'); UI.render(false); };
-UI.DO.eventfish = () => { UI.returnTo = { page: 'projects', label: D.TOWN[S().town].name }; UI.focusTask('fishing', 'withyeel'); };
+UI.DO.eventjob = town => { const [sk, id] = JOB[town]; UI.returnTo = { page: 'projects', label: D.TOWN[S().town].name }; if (D.RECIPES[id]) UI.DO.crossrecipe(id); else UI.focusTask(sk, id); };
 UI.DO.eventship = () => { UI.returnTo = { page: 'projects', label: D.TOWN[S().town].name }; UI.openChart('ship'); };
 UI.DO.giantfeed = () => { const r = Q.giantFeed(); if (!r) return; said = r; if (UI.renderHud) UI.renderHud(); UI.render(false); };
 UI.openTownEvent = town => { UI.tab.townImp = 'event'; UI.tab.townSpec = null; if (UI.view === 'projects') UI.render(false); else Q.go('projects'); };
 
 /* ---------- the night itself, over the town's own picture ---------- */
 const T = E.show = { before: 1.1, dark: 1.2, night: 2.6, dawn: 1.8 }; /* seconds */
+const NOISE = { willowbrook: ['splash', 'creak'], mossbarrow: ['hit', 'heave'], saltmere: ['hit', 'creak'], ironpeak: ['splash', 'heave'], gloomfen: ['plop', 'creak'], emberfall: ['mine', 'hit'], skyreach: ['swish', 'heave'], hollow: ['cast', 'travel'] };
 let show = null;
 const end = () => { if (!show) return; const s = show; show = null; clearTimeout(s.t); for (const t of s.sounds) clearTimeout(t); s.el.remove(); removeEventListener('keydown', s.key, true); };
 const play = (town, scene) => { const el = document.createElement('div'), url = ev => { const u = Q.townEventAs(town, ev, () => Q.sceneUrl(town)); return u.url || u; }; el.className = 'event-show'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', E.town[town].title);
   el.innerHTML = ['night', 's2'].map(k => `<i style="background-image:url(${url(k)})"></i>`).join(''); scene.append(el); const [night, day] = el.children, ms = v => v * 1000, all = ms(T.before + T.dark + T.night + T.dawn);
   day.animate([{ opacity: 1 }, { opacity: 1, offset: T.before / (T.before + T.dark) }, { opacity: 0 }], { duration: ms(T.before + T.dark), fill: 'forwards', easing: 'linear' });
   night.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(T.dawn), delay: ms(T.before + T.dark + T.night), fill: 'both', easing: 'ease-in-out' });
-  const s = show = { el, town, sounds: [[T.before + .3, 'travel'], [T.before + T.dark + .1, town === 'willowbrook' ? 'splash' : 'hit'], [T.before + T.dark + .7, town === 'mossbarrow' ? 'heave' : 'creak'], [T.before + T.dark + T.night + .5, 'restore']].map(([t, n]) => setTimeout(() => Q.sfx && Q.sfx(n), ms(t))) };
+  const s = show = { el, town, sounds: [[T.before + .3, 'travel'], [T.before + T.dark + .1, NOISE[town][0]], [T.before + T.dark + .7, NOISE[town][1]], [T.before + T.dark + T.night + .5, 'restore']].map(([t, n]) => setTimeout(() => Q.sfx && Q.sfx(n), ms(t))) };
   s.key = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } }; addEventListener('keydown', s.key, true); el.addEventListener('click', e => { e.stopPropagation(); end(); }); s.t = setTimeout(end, all + 60); };
 { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); const town = S() && S().town, scene = UI.view === 'projects' && document.querySelector('#view .village-scene');
   if (show) { if (scene && show.town === town) { if (!show.el.isConnected) scene.append(show.el); } else end(); return r; }

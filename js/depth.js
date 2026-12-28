@@ -57,7 +57,7 @@ const addSpot = o => { SPOT[o.key] = o; return o; };
 for (const kind of ['fish', 'wood', 'mine', 'thieve']) for (const n of (D.NODES && D.NODES[kind]) || []) addSpot({ key: kind + ':' + n.id, kind, id: n.id, skill: n.skill, name: n.name, lvl: n.lvl, item: n.item || null, town: n.town, rare: true });
 for (const id of D.HUNT_GROUND || []) { const m = D.MON && D.MON[id]; if (m) addSpot({ key: 'hunt:' + id, kind: 'hunt', id, skill: 'hunting', name: m.name, lvl: m.hl || m.cl || 1, rare: true }); }
 for (const c of D.CROPS || []) addSpot({ key: 'crop:' + c.id, kind: 'crop', id: c.id, skill: 'farming', name: c.name, lvl: c.lvl, item: 'crop_' + c.id, rare: true });
-for (const v of D.VOYAGES || []) addSpot({ key: 'sail:' + v.id, kind: 'sail', id: v.id, skill: 'sailing', name: v.name, lvl: v.lvl, rare: true });
+for (const v of [...(D.VOYAGES || []), ...Object.values(D.VOYAGE || {}).filter(v => v.event)]) addSpot({ key: 'sail:' + v.id, kind: 'sail', id: v.id, skill: 'sailing', name: v.name, lvl: v.lvl, rare: true });
 for (const s of D.SURVEYS || []) addSpot({ key: 'survey:' + s.town, kind: 'survey', id: s.town, skill: 'exploration', name: (D.TOWN[s.town] || {}).name || s.town, lvl: s.lvl, item: s.material, recipe: 'observe_' + s.town, rare: true });
 DQ.depthSpot = key => SPOT[key] || null;
 
@@ -447,7 +447,7 @@ DQ.depthByproductLock = id => {
 DQ.depthSys = (sk, id) => { const s = (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthSysStep = (sk, id) => (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
 /* ---------- rare things: one per spot ---------- */
-const PERSON_MARK = new Set(['villager', 'farmer', 'farmhand', 'dockhand', 'dwarf', 'cultist', 'fireguard', 'monk', 'steward']);
+const PERSON_MARK = new Set(['villager', 'farmer', 'farmhand', 'dockhand', 'dwarf', 'cultist', 'fireguard', 'monk', 'steward', 'ghost']);
 const RARE_NAME = {
   fish: s => `Golden ${s.name.toLowerCase()}`,
   wood: s => s.id === 'flax' ? 'Silk-flax sheaf' : s.id === 'normal' ? 'Petrified old-tree heart' : s.id === 'magic' ? 'Petrified magic-tree heart' : `Petrified ${s.name.replace(/ tree$/i, '').toLowerCase()} heart`,
@@ -978,7 +978,7 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
       let best = null, bn = 0, tot = 0; for (const [c, q] of n) { tot += q; if (q > bn || (q === bn && lum(c) > lum(best))) { best = c; bn = q; } } out.push(tot >= 2 ? best : null); }
     return out; };
   const baseArr = id => { try { const sp = A.itemSprite(id); return sp ? sp.render().slice(0, W * W) : null; } catch (e) { return null; } };
-  const VOYAGE_BASE = { gull_rock: 'feather', kelp_isle: 'raw_mackerel', smugglers_cay: 'coin_pouch', amber_shoals: 'ore_amber', coral_reach: 'gem_emerald', spice_atoll: 'seed_goldleaf', storm_spire: 'raw_stormray', sunken_crown: 'treasure_chest', worlds_edge: 'ore_astralite', reed_inlet: 'log_birch', cloud_shoal: 'ore_moonstone' };
+  const VOYAGE_BASE = { gull_rock: 'feather', kelp_isle: 'raw_mackerel', smugglers_cay: 'coin_pouch', amber_shoals: 'ore_amber', coral_reach: 'gem_emerald', spice_atoll: 'seed_goldleaf', storm_spire: 'raw_stormray', sunken_crown: 'treasure_chest', worlds_edge: 'ore_astralite', reed_inlet: 'log_birch', cloud_shoal: 'ore_moonstone', whale: 'raw_skyfin' };
   const draw = {
     fish: (s, sd) => glints(recast(baseArr(s.item), R.gold), sd, R.gold.gl, 2),
     crop: (s, sd) => glints(recast(baseArr(s.item), R.crop), sd, R.crop.gl, 3),

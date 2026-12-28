@@ -154,7 +154,7 @@ Q.workChoices = sk => { if (!Q.skillUnlocked(sk)) return []; const out = [], add
   for (const list of Object.values(D.NODES || {})) for (const n of list) if (n.skill === sk && Q.lvl(sk) >= n.lvl && Q.nodeHere(n)) add(n.kind, n.id, n.name, n.lvl);
   for (const r of Object.values(D.RECIPES)) if (r.skill === sk && openRecipe(r)) add('recipe', r.id, r.name, r.lvl);
   if (sk === 'hunting' && E.hunt) for (const m of D.MONLIST) if (m.hl && E.hunt.valid && E.hunt.valid(m.id) && openExt('hunt', m.id)) add('hunt', m.id, Q.monName ? Q.monName(m) : m.name, m.hl);
-  if (sk === 'sailing' && E.sail) for (const v of D.VOYAGES || []) if (openExt('sail', v.id)) add('sail', v.id, v.name, v.lvl);
+  if (sk === 'sailing' && E.sail) for (const v of [...(D.VOYAGES || []), ...(Q.eventVoyages ? Q.eventVoyages() : [])]) if (openExt('sail', v.id)) add('sail', v.id, v.name, v.lvl);
   if (sk === 'beastmastery' && E.capture) for (const m of D.MYTHS || []) if (openExt('capture', m.id)) add('capture', m.id, Q.mythName ? Q.mythName(m.id) : m.name, m.bl);
   if (sk === 'athletics' && E.course) for (const c of Object.values(D.ATH || {})) for (const r of c.rows) if (openExt('course', r.id)) add('course', r.id, r.name, r.lvl);
   if (sk === 'athletics' && E.course && D.ATH_FULL && openExt('course', D.ATH_FULL.id)) add('course', D.ATH_FULL.id, D.ATH_FULL.name, D.ATH_FULL.lvl);
