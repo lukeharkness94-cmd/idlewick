@@ -10,7 +10,7 @@ the numbers do, never whether they feel good.
 | Do coins pile up? | Yes. From about 135 hours of work nothing waits for coins. By 450 hours the hero holds 60 to 70 million, and everything in the game costs 21 million. |
 | Is Scholarship's XP broken? | Yes. 99 takes about 10,300 hours. The other skills measured take 23 to 228. (Fixed in step 5: about 195.) |
 | Is Enchanting hollow at the start? | Yes. Nothing repeats before level 25, and getting there is 760 presses of one button. (Fixed in step 5: shards from level 1.) |
-| Do the first two hours hold together? | Mostly. There is always a next step and nothing breaks, but the road to Grubnash is one long fight, almost nothing gets made, and four of Home's steps send you somewhere you can't do them. |
+| Do the first two hours hold together? | Mostly. There is always a next step and nothing breaks, but the road to Grubnash is one long fight, almost nothing gets made, and four of Home's steps send you somewhere you can't do them. (Since fixed: the steps by 24 Dec, and by 1 Jan the fighting comes in stretches of 2 to 4½ minutes; see The road to Grubnash on 1 January.) |
 | Do quests stall between combat 65 and 80? | Not there in particular. Every stretch from Cold Edge on has 20 to 40 hours of fighting and about half an hour of quest work. |
 
 ## Coins
@@ -366,6 +366,21 @@ script pressing Home's button, so a boss ten minutes either way is luck.
 Both heroes did all four first goes, runes, string, pockets and the handsaw, and went back to fighting after each. Smithing and Crafting
 barely move in level (3 or 4, and 1): the first goes show the bench, they don't train it. Both seeds' old runs, and seed 19's new one, sat for a
 minute or two at "Rest to full health first", whose button only opened the Fishing page; it now starts fishing (found by these runs, fixed after them).
+
+## The road to Grubnash on 1 January
+
+`MIN=50 SEED=7` and `MIN=35 SEED=19`, the kitchen opening, main at e24ad4d. A script pressing Home's button, so a minute either way is luck.
+
+| | Seed 7 | Seed 19 |
+| --- | ---: | ---: |
+| Grubnash beaten, minute | 26 | 30 |
+| Mudling fighting before the challenge | 12–14, 15–18½, 20–23, 25½–26 | 11–13, 14–17, 18½–22, 25–29½ |
+| Longest stretch, minutes | 3½ | 4½ |
+
+Between the stretches come the forge detour and the bronze helm, the flour sack, Hettie's coifs and a hunt, then the gear checklist before
+the challenge. The ten-to-twelve-minute stretch of the December runs is gone. The longest one left is the last, "Grow a little stronger",
+just before the challenge. The owner chose to leave it as it is (1 Jan 2027). In seed 7 Old Tusk's road, minutes 34 to 50, is the same
+shape: fights of one to two minutes between fishing, cooking, a mini-boss, pockets and the handsaw.
 
 ## Crops bought for brewing (26 December, review stage 4)
 
