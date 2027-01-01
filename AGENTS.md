@@ -340,7 +340,12 @@ dated line to the history file.
   no stepped easing or 60 Hz loops; hover lifts use `translate`, not `transform`; everything transform/opacity only and
   off under `html.calm` and `prefers-reduced-motion`. Continuous script animation subscribes to the one clock
   `DQ.frame.add(fn)` (js/util.js; `fn(dt, now)`, return false to stop; paused while hidden, no catch-up), never its own
-  requestAnimationFrame loop or interval, and per-frame work never searches the whole page or measures it. **Small changes stay
+  requestAnimationFrame loop or interval, and per-frame work never searches the whole page or measures it. **A click
+  changes only what it changes** (owner, 1 Jan 2027: "the screen jumps"; `js/steady.js`, loaded last, `tests/steady-clicks.cjs`): a redraw of the page
+  you are on is compared with the page and only the differences are put in, so what stays keeps its elements, scroll, hover and motion, and a
+  scene plays on. A redraw asked for during a redraw waits for it. Whatever measures or moves the finished page after a render goes through
+  `UI.afterSteady`, since both copies are in the page until then. **Nothing shakes, pops or flashes** (owner, 1 Jan 2027: "no jittering"): an effect that is removed when it ends fills both ways, one thing
+  takes another's place with a short fade, a control that lifts out from under the pointer stays flat (`data-edge`, js/ui_feel.js), and a card in the rail keeps its height. **Small changes stay
   small** (26 Dec 2026; `tests/style-cost.cjs`): no `:has()` rule ends in `> *`, `> :not(…)` or `[class*=…]`, since one makes every spark and number restyle
   the whole page; mark what the page holds in js/page_marks.js and read `[data-has~="…"]`. A finished item at a bench changes its counts in
   place (`UI.patchCounts`, js/count_patch.js); a line added to a recipe page after it is drawn needs its own refresh there, as `UI.freshUses` does. Changing page has no
@@ -407,7 +412,7 @@ dated line to the history file.
   page), sales to the purse, harvests and quest rewards to the pack, purse and rail, restoration deliveries to the
   site's sign. A burst is a short stream (`TRAVEL.burst`: same item merged, at most 8,
   under 12 in the air) and the material sound is held until the first arrival. Lists that rebuild glide with stable
-  keys (`TRAVEL.KEYS`: quests, choice cards, backpack and bank tiles, plots, pens, the guide's entries and topics),
+  keys (`TRAVEL.KEYS`: quests (whose list holds still until the page opens again), choice cards, backpack and bank tiles, plots, pens, the guide's entries and topics),
   ease-out about 0.25 s: a moved thing glides from its old place, a new one rises in, one that went fades where it stood;
   keyboard focus (to its key, else the thing now in its place) and scroll positions survive. Changing figures count
   from their old figure (`TRAVEL.rollPlan`: up to three steps turn over, more count, under a second; bound `data-b`
@@ -701,7 +706,9 @@ dated line to the history file.
   stage from "Your fighter" in the header as an edge drawer (Escape or its close button puts it away), so the fight
   keeps the page's width (owner, 16 Dec 2026, restrained desktop polish; it was docked as a column on large pages). The stage is the **Where to fight** window out of combat (areas with their combat
   range, creature portraits that open the field entry and odds) or the fight itself. Select an area or creature
-  and use the shared Explore and Track buttons. In a fight the header carries the area's creatures in a strip, each one
+  and use the shared Explore and Track buttons. Nothing is picked until the player picks it or a quest wants it here; Explore needs no
+  pick. Danger, the food estimate and the boss checklist's read `DQ.combatPick`, and with none the header says "Pick a creature to see how
+  long your food lasts"; a creature's card shows its level and "field guide 2/6", and how often it turns up is in the tooltip (owner, 1 Jan 2027). In a fight the header carries the area's creatures in a strip, each one
   click to track (unmet ones as silhouettes), and an Areas tile that opens Where to fight over the stage while the fight
   carries on; a header that cannot hold the strip shows its reference buttons as icons, then drops the area line, then
   gives the strip its own row. Keep Retreat and Auto-eat anchored during fights. Tracking a creature
@@ -866,7 +873,7 @@ dated line to the history file.
   new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next at
   level 30: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
   what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
-  numbers and detail go in tooltips. An accepted quest raises no toast: its giver's portrait flies to the quest row, which lights steel blue (owner, 27 Dec 2026; `DQ.questTaken`). All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Peg's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
+  numbers and detail go in tooltips. An accepted quest raises no toast and nothing flies: the quest row fades to it once inside a steel blue edge, still under calm (`DQ.questTaken`), and the quest keeps its place in the list, which sorts itself the next time Quests opens (owner, 1 Jan 2027). All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Peg's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
   guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
   automatically" (a trap: "A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.";
   `tests/ui-rules.cjs` R7).
@@ -1082,7 +1089,7 @@ dated line to the history file.
   tells it a piece at a time: the first warrant served in each region brings the next of eight beats (`DQ.rookBeat`) on
   the hand-in pop-up ("Rook says") and as a note on People; otherwise he says a few dry words. One is pinned at a time, as a parchment strip on the Notice board's Wanted tab, with one line in Where to fight, beside Explore and Track, that opens it (`UI.wantedStrip`: giver, line,
   creature, count, tally in fives, coins, Take warrant / Track / Hand in / Drop); the wanted creature wears a Wanted
-  tag, the foe card shows the tally in a fight and each area header has a stamp per warrant paid. Every win against the
+  tag, the foe card shows the tally in a fight and each area header has a button beside it ("0/2 warrants completed here", owner, 1 Jan 2027) that opens this tab, with the way back. Every win against the
   creature from when it was taken counts, any weapon, live or away (read from `S.beast.kills`, so a hero who passed an
   area by can still finish it; each warrant pays once). Handing in pays about three times what the fights drop
   (atomic, rolled back on a failed save) and opens the big-moment pop-up; dropping loses the count and costs nothing.
@@ -1907,4 +1914,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`, and from the 26 Dec review `bell-tag`, `clean-edges`. The programme (docs/programme-2026-12-22.md): `save-safety`, `save-file`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`, `name-the-thing` (Node only), `town-events` (Node only). `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`, and from the 26 Dec review `bell-tag`, `clean-edges`. The programme (docs/programme-2026-12-22.md): `save-safety`, `save-file`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`, `name-the-thing` (Node only), `town-events` (Node only), `steady-clicks` (`PART=1/6` runs a sixth). `ls tests` is the full list.

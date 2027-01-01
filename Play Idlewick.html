@@ -487,6 +487,8 @@ html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs>.btn{p
 :root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.activity-detail{grid-column:1!important;grid-row:2/4!important}
 :root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.depth.beside{grid-column:2!important;grid-row:3!important;align-self:start!important;margin:0!important}
 }
+
+@layer controls{:root [data-edge][data-edge]{translate:none!important}}
 </style>
 <style>
 @layer refinements{
@@ -882,9 +884,10 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root .wt-five i.slash{position:absolute;left:-3px;top:7px;width:22px;height:3px;rotate:-28deg;opacity:0}
 :root .wt-five i.slash.d{opacity:1}
 :root .wt-tally.sm .wt-five{height:12px}:root .wt-tally.sm .wt-five i{height:12px;background:#22262b}:root .wt-tally.sm .wt-five i.slash{top:5px;width:20px;height:2px}
-:root .wt-stamps{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
-:root .wt-stamps i{width:12px;height:12px;border-radius:50%;background:#c9ccd0}
-:root .wt-stamps i.on{background:#b5453a}
+:root:root:root #view .wt-stamps{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 10px!important;min-height:32px}
+:root:root:root #view .wt-stamps.all>span{color:var(--good,#2f6b3a)}
+:root:root:root #view .cx-title>b{gap:0!important}
+:root .cx-pick{white-space:normal}
 :root .cw-mon{position:relative}
 :root .wt-tag{position:absolute;top:-6px;right:-4px;z-index:2;padding:0 6px;border-radius:6px;background:#b5453a;color:#fff!important;font-size:var(--fs-tag);font-weight:var(--fw-strong);pointer-events:none}
 :root .wt-foe{align-items:center;gap:8px}
@@ -1276,11 +1279,14 @@ html.lw-1800:root:root #hud .bellb .bell-pic,html.lw-1800:root:root #hud .bellb 
 :root:root:root .village-scene .site-spot .site-mark>.ic{min-width:22px!important}
 :root:root:root:root #view>.ach-page{padding:2px 2px 8px!important}
 :root:root:root #view .settings-workspace{padding-top:2px!important}
+:root .qr-hold{visibility:hidden}
 :root:root #quest-strip{position:relative}
-:root:root #quest-strip.qt-taken::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--nav-on);opacity:.45;pointer-events:none;box-shadow:inset 0 0 0 3px #3e5a73;animation:qt-taken 1.4s var(--ease-settle) both}
-@keyframes qt-taken{0%{opacity:0}14%{opacity:.6}100%{opacity:0}}
-html.calm:root #quest-strip.qt-taken::after{animation:none!important}
-@media (prefers-reduced-motion:reduce){:root:root:root #quest-strip.qt-taken::after{animation:none!important}}
+:root:root #quest-strip.qt-taken::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 3px var(--nav-on);animation:qt-edge 1.4s var(--ease-settle) both}
+:root:root #quest-strip.qt-taken>*{animation:qt-words var(--t-slow) var(--ease-settle) both}
+@keyframes qt-edge{0%{opacity:0}20%,55%{opacity:1}100%{opacity:0}}
+@keyframes qt-words{from{opacity:.15}to{opacity:1}}
+html.calm:root #quest-strip.qt-taken::after,html.calm:root #quest-strip.qt-taken>*{animation:none!important}
+@media (prefers-reduced-motion:reduce){:root:root:root #quest-strip.qt-taken::after,:root:root:root #quest-strip.qt-taken>*{animation:none!important}}
 :root:root:root .stab .notice-badge.todo:not([hidden]),:root:root:root:root:root #view .nb-cats .lr-c-count.todo{background:var(--ui-action)!important;color:#2b2008!important}
 :root:root:root:root:root #view .nb-cats .lr-c-count{justify-self:start;width:max-content;margin-left:26px;padding:1px 7px!important;border-radius:8px;font-weight:var(--fw-strong)}
 :root:root:root:root:root #view .nb-cats .lr-c-count:not(.todo){background:#dcebf6!important}
@@ -1405,7 +1411,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:14px}
 .btnrow{display:flex;gap:8px;align-items:center}.btnrow.wrap{flex-wrap:wrap}
 .linkbtn{background:none;border:0;color:var(--mute);font-size:var(--fs-tag);padding:0;text-decoration:underline;text-underline-offset:3px}.linkbtn:hover{color:var(--ink)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{background:none;border:1px solid transparent;color:var(--mute);padding:5px 14px;border-radius:99px;font-weight:var(--fw-strong);font-size:var(--fs-label);transition:all var(--t-base) var(--ease-settle)}
+.tab{background:none;border:1px solid transparent;color:var(--mute);padding:5px 14px;border-radius:99px;font-weight:var(--fw-strong);font-size:var(--fs-label);transition:background-color var(--t-base) var(--ease-settle),color var(--t-base) var(--ease-settle),border-color var(--t-base) var(--ease-settle),box-shadow var(--t-base) var(--ease-settle),opacity var(--t-base) var(--ease-settle)}
 .tab:hover{color:var(--ink);background:var(--panel2)}
 .tab.on{background:var(--panel2);color:var(--brass-hi);border-color:var(--line2)}
 .tab b{font-size:var(--fs-tag);color:var(--mute);margin-left:4px}
@@ -1899,7 +1905,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .hubdot.num{display:block;height:auto;padding:0 5px;font:var(--fw-strong) var(--fs-tag)/16px var(--f-mono);background:var(--brass);color:#1b1405;right:10px;top:4px}
 .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .subnav::-webkit-scrollbar{display:none}
-.stab{flex:none;position:relative;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:var(--fw-strong) var(--fs-meta) var(--f-body);transition:all var(--t-fast) var(--ease-settle)}
+.stab{flex:none;position:relative;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:var(--fw-strong) var(--fs-meta) var(--f-body);transition:background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle),border-color var(--t-fast) var(--ease-settle),box-shadow var(--t-fast) var(--ease-settle),opacity var(--t-fast) var(--ease-settle)}
 .stab:hover{color:var(--ink);border-color:var(--line2)}
 .stab.on{color:var(--ink);background:var(--panel2);border-color:var(--c,var(--brass));box-shadow:inset 0 -2px 0 var(--c,var(--brass))}
 .stab .ic{color:var(--c,var(--brass))}.stab b{font-size:var(--fs-tag);color:var(--c,var(--brass-hi))}
@@ -3539,7 +3545,7 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 
 #toastlayer{position:fixed;inset:0;pointer-events:none;z-index:300}
 .toast.at-btn{bottom:auto;transform:translate(-50%,-100%);animation-name:toast-near}
-@keyframes toast-near{0%{opacity:0;margin-top:6px}10%{opacity:1;margin-top:0}85%{opacity:1}100%{opacity:0}}
+@keyframes toast-near{0%{opacity:0;translate:0 6px}10%{opacity:1;translate:0 0}85%{opacity:1}100%{opacity:0}}
 
 #packgrid,.slots{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important;gap:6px!important}
 #packgrid .slot,.slots .slot{min-height:64px}
@@ -5522,6 +5528,7 @@ html:has(.home-glance) #hud .h-stats{display:revert}
 #fx .fl{background:rgba(22,17,12,.82);padding:2px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1px 6px #000;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #fx .fl.over-fighter{translate:0 -100%}
 
+#nowcard .now-go{min-height:44px}
 #nowcard .now-go b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:var(--lh-tight);margin-right:-10px;padding-right:2px}
 
 body:has(.modal) #toastlayer .toast{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto}
@@ -7424,7 +7431,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important;background-color:var(--act-fill)}
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.stand-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}
   @media (prefers-reduced-motion:reduce){:where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}}
   :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
@@ -21899,7 +21906,7 @@ const T = {
   ui: .25,
   glide: { dur: .25, min: 2 },
   appear: .22, leave: .22, settle: .25,
-  flight: { equip: .45, back: .45, bank: .5, sale: .45, reward: .6, deliver: .6, quest: .6, farm: .5, stagger: .06, cap: 8, live: 12 },
+  flight: { equip: .45, back: .45, bank: .5, sale: .45, reward: .6, deliver: .6, farm: .5, stagger: .06, cap: 8, live: 12 },
   sound: { at: 'land' },
   count: { step: .14, turnMax: 3, min: .35, max: .9, perDecade: .15, spend: .35, frames: 12 },
   reward: { pop: .26, stagger: .16, coins: 3 },
@@ -23565,7 +23572,7 @@ const notify = o => {
   const chime = () => { if (o.sound && ['quest', 'boss'].includes(o.kind) && !DQ.forecasting) DQ.sfx(o.sound); };
   if (DQ.ui && DQ.ui.view === DQ.notificationPage(o) && !['unlock','level','adv'].includes(o.kind)) {
     markSilent(o, urgent(o)); chime();
-    if (urgent(o)) {
+    if (urgent(o) && o.key !== 'qnew') {
       DQ.ui.pageNotice = { page: DQ.notificationPage(o), title: String(o.title || ''), text: String(o.text || '') };
       if (DQ.ui.renderPageNotice) DQ.ui.renderPageNotice();
     }
@@ -26227,8 +26234,12 @@ UI.foodChips = () => {
   const foods = DQ.foods();
   return foods.length ? foods.map(id => { const it = D.ITEMS[id]; return `<button class="chip" style="--c:${it.col}" data-do="eat" data-a="${id}" data-tip="item:${id}">${ico(it.ic)}${it.name} <b class="mono" data-b="count:${id}"></b><small class="mono">+${it.heal}</small></button>`; }).join('') : UI.emptyState('plate', 'An empty plate.', 'No food. Cook fish, or buy bread from the shop.', 'row');
 };
-DQ.combatFocus = () => { const town = S().town, mons = D.MONLIST.filter(m => m.town === town); const f = DQ.act && DQ.act.kind === 'fight' && D.MON[DQ.act.id];
-  if (f) return f; const c = D.MON[UI.taskChoice.combat]; return c && c.town === town ? c : mons.find(m => !m.boss) || mons[0]; };
+DQ.combatPick = () => { const town = S().town, here = id => { const m = id && D.MON[id]; return m && m.town === town ? m : null; }; const f = DQ.act && DQ.act.kind === 'fight' && D.MON[DQ.act.id]; if (f) return f;
+  const c = here(UI.taskChoice.combat) || here(UI.cwCreature); if (c) return c;
+  const q = here(DQ.questHuntTarget ? DQ.questHuntTarget() : null), a = q && !q.boss && !q.hl && DQ.areaForMonster && DQ.areaForMonster(q.id); return a && (!UI.cwArea || UI.cwArea === a.id || !(DQ.combatAreas ? DQ.combatAreas(town) : []).some(x => x.id === UI.cwArea)) ? q : null; };
+DQ.combatArea = () => { const areas = DQ.combatAreas ? DQ.combatAreas(S().town) : (D.AREAS || {})[S().town] || [], p = DQ.combatPick(), a = p && DQ.areaForMonster && DQ.areaForMonster(p.id); return areas.find(x => x.id === UI.cwArea) || areas.find(x => a && x.id === a.id) || areas.find(x => x.id === (S().hunt || {}).area) || areas[0] || null; };
+DQ.combatFocus = () => { const p = DQ.combatPick(); if (p) return p; const a = DQ.combatArea(), first = a && a.monsters[0] && D.MON[a.monsters[0].id]; if (first) return first;
+  const mons = D.MONLIST.filter(m => m.town === S().town); return mons.find(m => !m.boss && !m.hl) || mons[0]; };
 DQ.dangerOf = m => { const d = m.cl - DQ.combatLvl(); return d <= 3 ? { key: 'easy', label: 'Low danger', why: `level ${m.cl}, you are combat ${DQ.combatLvl()}` } : d <= 14 ? { key: 'fair', label: 'Moderate danger', why: `level ${m.cl} is above your combat ${DQ.combatLvl()}` } : { key: 'hard', label: 'High danger', why: `level ${m.cl} is far above your combat ${DQ.combatLvl()}` }; };
 UI.V.combat = () => {
   const town = S().town, mons = D.MONLIST.filter(m => m.town === town), boss = mons.find(m => m.boss);
@@ -26492,12 +26503,14 @@ UI.V.quests = () => {
   if (UI.questTab === 'active' || UI.questTab === 'available') UI.questTab = 'current';
   const tab = UI.questTab = groups[UI.questTab] ? UI.questTab : 'current';
   const list = D.QUESTS.filter(groups[tab]).sort((a,b)=>((order[st(a)]??3)-(order[st(b)]??3))||(b.main?1:0)-(a.main?1:0)||(DQ.questRecScore?DQ.questRecScore(a)-DQ.questRecScore(b):0)||a.adv-b.adv);
+  const held=UI.questOrder&&UI.questOrder.tab===tab?UI.questOrder.ids:null;if(held){const at=q=>{const i=held.indexOf(q.id);return i<0?1e4:i;};list.sort((a,b)=>at(a)-at(b));}
+  UI.questOrder={tab,ids:list.map(q=>q.id)};
   const recChips = q => (DQ.questRecParts ? DQ.questRecParts(q) : []).map(r=>`<span class="qrec ${r.ok?'ok':'short'}" data-tip="text:Recommended ${esc(r.n)} level ${r.lvl}">${esc(r.n)} ${r.lvl}</span>`).join('');
   const retained=D.QM[UI.questRevealId];if(retained&&!list.includes(retained))list.push(retained);
   const selected = list.find(q=>q.id===UI.tab.questSelected)||list[0];UI.tab.questSelected=selected?.id;
   const rowOf = q => {
     const s=owedPay(q)?'ready':st(q),p=UI.questProgress(q),on=q.id===selected?.id;
-    return `<button class="qrow ${s} ${q.main?'main':''} ${on?'on':''}" data-do="qselect" data-a="${q.id}" aria-pressed="${on}"><span class="qr-face">${DQ.folkPortrait?.(q.giver,40)||ico(q.main?'star':'quest')}</span><span class="qr-t"><b>${esc(q.name)}</b><small>${esc(q.giver)}</small><span class="qr-objective" data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</span>${['active','ready'].includes(s)?`<span class="bar"><i data-b="qtotal:${q.id}" style="width:${p.pct}%"></i></span>`:''}</span><span class="state ${s}" data-b="qstate:${q.id}">${{new:'New',locked:'Locked',active:p.pct+'%',ready:owedPay(q)?'Choose':'✓ Return',done:'✓ Done'}[s]}</span></button>`;
+    return `<button class="qrow ${s} ${q.main?'main':''} ${on?'on':''}" data-do="qselect" data-a="${q.id}" aria-pressed="${on}"><span class="qr-face">${DQ.folkPortrait?.(q.giver,40)||ico(q.main?'star':'quest')}</span><span class="qr-t"><b>${esc(q.name)}</b><small>${esc(q.giver)}</small><span class="qr-objective" data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</span>${['active','ready'].includes(s)?`<span class="bar"><i data-b="qtotal:${q.id}" style="width:${p.pct}%"></i></span>`:s==='new'?'<span class="bar qr-hold"></span>':''}</span><span class="state ${s}" data-b="qstate:${q.id}">${{new:'New',locked:'Locked',active:p.pct+'%',ready:owedPay(q)?'Choose':'✓ Return',done:'✓ Done'}[s]}</span></button>`;
   };
   const cards = selected ? [selected].map(q=>{
     const s=st(q),p=S().q[q.id],progress=UI.questProgress(q),t=D.TOWN[q.town],sk=q.main&&D.SK[q.unlocks];
@@ -26788,10 +26801,11 @@ addEventListener('keydown', e => {
 
 UI.renderPageNotice = () => {
   const view = $('#view'); if (!view) return;
-  const old = view.querySelector('.page-notice'); if (old) old.remove();
-  const notice = UI.pageNotice;
+  const old = view.querySelector('.page-notice'), notice = UI.pageNotice;
+  if (old && notice && old._notice === notice && notice.page === UI.view) return;
+  if (old) old.remove();
   clearTimeout(UI.pageNoticeTimer);
-  if (notice && notice.page === UI.view && UI.view !== 'projects') { notice.until = notice.until || Date.now() + 9000; UI.pageNoticeTimer = setTimeout(() => { if (UI.pageNotice === notice) UI.DO.dismissnotice(); }, Math.max(0, notice.until - Date.now())); view.insertAdjacentHTML('afterbegin', `<section class="panel page-notice" role="status"><div class="phead"><h2>${esc(notice.title)}</h2><button class="btn sm" data-do="dismissnotice">Dismiss</button></div><p>${esc(notice.text)}</p></section>`); }
+  if (notice && notice.page === UI.view && UI.view !== 'projects') { notice.until = notice.until || Date.now() + 9000; UI.pageNoticeTimer = setTimeout(() => { if (UI.pageNotice === notice) UI.DO.dismissnotice(); }, Math.max(0, notice.until - Date.now())); view.insertAdjacentHTML('afterbegin', `<section class="panel page-notice" role="status"><div class="phead"><h2>${esc(notice.title)}</h2><button class="btn sm" data-do="dismissnotice">Dismiss</button></div><p>${esc(notice.text)}</p></section>`); view.querySelector('.page-notice')._notice = notice; }
 };
 UI.DO.dismissnotice = () => { UI.pageNotice = null; UI.renderPageNotice(); };
 UI.render = fresh => {
@@ -26799,14 +26813,14 @@ UI.render = fresh => {
   const focus = document.activeElement, focusKey = focus && focus.dataset ? { do: focus.dataset.do, a: focus.dataset.a, b: focus.dataset.b } : null;
   const focusId = focus && focus.closest('#view') ? focus.id : null;
   const y = scrollY; DQ.hideTip && DQ.hideTip();
-  const id = UI.view; let html;
+  const id = UI.view; let html; if (fresh || id !== 'quests') UI.questOrder = null;
   try {
     if (D.SK[id] && !DQ.skillUnlocked(id)) html = UI.lockedPage(id);
     else if (['fishing', 'woodcutting', 'mining', 'thieving'].includes(id)) html = UI.V.gather(id);
     else if (['cooking', 'smithing', 'crafting'].includes(id)) html = UI.V.recipes(id);
     else html = UI.V[id]();
   } catch (e) { console.error(e); html = `<section class="panel"><h2>Something went wrong</h2><p class="dim">This page could not be drawn. Your progress is safe.</p></section>`; }
-  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice();
+  const v = UI.drawInto ? UI.drawInto($('#view')) : $('#view'); v.innerHTML = html; UI.renderPageNotice();
   [...v.children].forEach((el, i) => el.style.setProperty('--i', i));
   UI.collectProg(); UI.renderLog(); UI.upd(); if (id === 'activity') UI.chart();
   $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.a === id));
@@ -29075,21 +29089,22 @@ UI.B.hubdot = (e, h) => {
 const GROUP = { mastery: 'skillsummary', achievements: 'skillsummary' };
 UI.journalGroupOf = p => GROUP[p] || p;
 DQ.on && DQ.on('toweropen', () => { if (UI.hubOf(UI.view)?.id === 'combat') subnav(); });
+const putNav = (el, html) => { const nav = el.querySelector(':scope > .subnav'); if (nav && el._nav === html) return false; el._nav = html; for (const c of [...el.children]) if (!c.classList.contains('page-tabs')) c.remove(); if (html) el.insertAdjacentHTML('afterbegin', html); return true; };
 const subnav = () => {
   const h = UI.hubOf(UI.view), el = $('#subnav'); if (!el) return;
-  if (h.pages.length === 1 || UI.view === 'settings') { el.innerHTML = ''; return; }
+  if (h.pages.length === 1 || UI.view === 'settings') { putNav(el, ''); return; }
   if (h.id === 'journal') {
     const main = UI.journalGroupOf(UI.view), tab = (p, cls = '') => `<button class="stab ${cls} ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || 'gear')}<span>${TAB[p]?.[0] || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`;
     const html = ['bestiary', 'museum', 'journal', 'skillsummary'].map((p, i) => tab(p, (p === main ? 'group-on ' : '') + (i ? 'stab-group' : '')) + Object.keys(GROUP).filter(k => GROUP[k] === p).map(k => tab(k, 'stab-sub')).join('')).join('');
-    el.innerHTML = `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`; return;
+    putNav(el, `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`); return;
   }
   const pages = h.pages.filter(p => p !== 'arts' && p !== 'settings' && (p !== 'bellraids' || (DQ.raidsOpen && DQ.raidsOpen())) && ((!(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
-  if(h.id==='skills'){el.innerHTML='';return;}
-  if(h.id==='town'){if(UI.view==='shop'){el.innerHTML='';return;}pages.splice(pages.indexOf('shop'),1);}
+  if(h.id==='skills'){putNav(el,'');return;}
+  if(h.id==='town'){if(UI.view==='shop'){putNav(el,'');return;}pages.splice(pages.indexOf('shop'),1);}
   const tabs = pages.map(p => p === 'tower' && DQ.towerOpen && !DQ.towerOpen()
     ? `<button class="stab" disabled data-a="tower" data-tip="text:Trial tower unlocks at Combat ${D.TOWER_MIN}">${ico('lock')}<span>Trial tower, Combat ${D.TOWER_MIN}</span></button>`
     : `<button class="stab ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || D.SK[p]?.id || 'gear')}<span>${TAB[p]?.[0] || D.SK[p]?.name || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`).join('');
-  el.innerHTML = `<nav class="subnav ${h.id}" aria-label="${h.name} pages">${tabs}</nav>`;
+  if (!putNav(el, `<nav class="subnav ${h.id}" aria-label="${h.name} pages">${tabs}</nav>`)) return;
   const bar = $('.subnav', el), on = $('.stab.on', el); if (bar && on) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   if (bar) { const fade = () => { bar.classList.toggle('fade-l', bar.scrollLeft > 4); bar.classList.toggle('fade-r', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4); }; fade(); bar.addEventListener('scroll', fade, { passive: true }); }
 };
@@ -29107,9 +29122,9 @@ UI.DO.hub = a => {  if (a === 'shop') { const t = menuTarget(['shop']); if (t &&
 const go0=UI.DO.go;UI.DO.go=(page,b,el)=>{if(el?.matches('.dk,.stab')&&UI.openMenuAction(menuTarget([page])))return;return go0(page,b,el);};
 const prevRender = UI.render;
 const PAGE_TABS = '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs';
-const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); if (!t) return;
+const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); const was = el && el.querySelector(':scope > .page-tabs'); if (!t) { if (was) was.remove(); return; }
   const have = new Set($$('.subnav [data-do="go"]', el).map(b => b.dataset.a)); $$('[data-do="go"]', t).forEach(b => { if (have.has(b.dataset.a)) b.remove(); });
-  t.classList.add('page-tabs'); el.appendChild(t); };
+  t.classList.add('page-tabs'); const html = t.outerHTML; if (was && was._html === html) { t.remove(); return; } t._html = html; if (was) was.remove(); el.appendChild(t); };
 UI.render = fresh => {
   prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
@@ -30404,7 +30419,7 @@ function effect(scene,cls,html,x,y){
  const older=scene.querySelectorAll('.scene-effect');if(older.length>12)older[0].remove();return el;
 }
 function fly(el,frames,options){
- const a=animate(el,frames,options);if(!a){el.remove();return;}const finish=a.onfinish,cancel=a.oncancel;
+ const a=animate(el,frames,{fill:'both',...options});if(!a){el.remove();return;}const finish=a.onfinish,cancel=a.oncancel;
  a.onfinish=()=>{finish?.();el.remove();};a.oncancel=()=>{cancel?.();el.remove();};
  return a;
 }
@@ -30437,7 +30452,7 @@ Q.on('workcycle',event=>{
  }else if(event.kind==='thieve')animate(target,[{filter:'brightness(1)'},{filter:'brightness(.8)',offset:.4},{filter:'brightness(1)'}],{duration:400});
 });
 const render=UI.render;
-UI.render=fresh=>{render(fresh);if(calm())for(const a of [...active])a.cancel();else resumeCatch();};
+UI.render=fresh=>{render(fresh);if(calm())for(const a of [...active])a.cancel();else if(UI.afterSteady)UI.afterSteady(resumeCatch);else resumeCatch();};
 new MutationObserver(()=>{if(catchFx)resumeCatch();}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('visibilitychange',()=>{
  document.body.classList.toggle('scene-paused',document.hidden);
@@ -31999,14 +32014,15 @@ UI.DO.pagehelp=()=>{
  Q.modal({title:`${sk?.name||lesson?.title||Q.cap(UI.view)} help`,body,actions:[{label:'Got it',primary:true}]});
 };
 const combat=UI.V.combat;
-UI.V.combat=()=>{
- const html=combat(),m=Q.combatFocus(),known=Q.weakKnown(m),seen=!!(Q.fight&&Q.fight.id===m.id)||(S().beast.kills[m.id]||0)>0,dg=Q.dangerOf(m);
+UI.battleBrief=()=>{
+ const m=Q.combatFocus(),known=Q.weakKnown(m),seen=!!(Q.fight&&Q.fight.id===m.id)||(S().beast.kills[m.id]||0)>0,dg=Q.dangerOf(m);
  const needs=t=>t==='pierce'?'ranged':['fire','frost','storm','aether'].includes(t)?'magic':null;
  const counters=known?Q.weakOf(m).weak.map(t=>{const sk=needs(t),locked=sk&&!Q.skillUnlocked(sk);return `${D.DTYPES[t].name} (${ {stab:'a dagger or knives',slash:'a sword',crush:'a warhammer',pierce:'a bow or crossbow',fire:'a fire spell',frost:'a frost spell',storm:'a storm spell',aether:'an aether spell'}[t]}${locked?`, once you learn ${D.SK[sk].name}`:''})`;}).join(', '):'';
  const tips=known?Q.matchup(m).slice(0,2).map(([kind,line])=>`<span class="${kind==='good'?'ok':kind==='bad'?'bad':'dim'}">${esc(line)}</span>`).join(''):`<span>Beat this creature ${D.STUDY_KILLS} times to learn its weak spots.</span>`;
  const intel=`<section class="panel battle-brief"><div class="phead"><h3>${seen?esc(m.name):'Unknown creature'}: preparation</h3><button class="btn sm" data-do="guide" data-a="${m.id}">Field guide</button></div><p class="danger ${dg.key}"><b>${dg.label}</b>, ${esc(dg.why)}</p><div class="battle-facts"><span>Level <b>${m.cl}</b></span><span>Health <b>${m.hp}</b></span><span>Hits up to <b>${m.max}</b></span></div><div class="battle-advice">${counters?`<span class="ok">Try ${esc(counters)}</span>`:''}${tips}</div><div class="btnrow"><button class="btn sm" data-do="go" data-a="character">Equipment</button></div></section>`;
- return html.replace('<!--battle-brief-->',intel);
+ return intel;
 };
+UI.V.combat=()=>combat().replace('<!--battle-brief-->',()=>UI.battleBrief());
 const render=UI.render;
 UI.render=fresh=>{
  render(fresh);
@@ -32525,7 +32541,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const bossOf = () => (D.MONLIST || []).find(m => m.boss && m.town === S().town);
   const POPS = [
     { key: 'prep', label: 'Prepare', ic: 'info', title: 'Preparation', from: '.combat-side .battle-brief',
-      badge: () => { const m = focus(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null; return d ? { t: d.label, tone: d.key === 'easy' ? 'ok' : d.key === 'deadly' || d.key === 'hard' ? 'bad' : 'warn' } : null; } },
+      badge: () => { const m = DQ.combatPick(), open = m ? null : DQ.combatArea(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null; return d ? { t: d.label, tone: d.key === 'easy' ? 'ok' : d.key === 'deadly' || d.key === 'hard' ? 'bad' : 'warn' } : null; } },
     { key: 'gear', label: 'Equipment', ic: 'bag', title: 'Equipment', go: 'character',
       badge: () => { const slots = ['head', 'body', 'legs', 'shield', 'weapon', 'amulet', 'ring'], n = slots.filter(k => S().equip[k]).length; return { t: `${n}/${slots.length} worn`, tone: n < 4 ? 'warn' : '' }; } },
     { key: 'food', label: 'Food', bar: false, ic: 'heart', title: 'Food', from: '.combat-col .combat-supplies',
@@ -32558,6 +32574,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const dashHas = sel => !!document.querySelector('#view .combat-dashboard ' + sel);
   const foodPill = (heal, tight) => { if (isFinite(DQ.mealsLeft())) return '';  let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
     if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
+    if (!DQ.combatPick()) return `<span class="rl-i cx-pick">${ico('food')} Pick a creature to see how long your food lasts</span>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
     if (e.died) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:${esc(DQ.monName(e.m))} beats you however much you eat. Wear better armour or pick a weaker creature">! ${ico('food')} Too strong</button>`;
     const low = e.minutes < 30, long = DQ.expeditionSpan(e.minutes), said = (/^\d/.test(long) ? 'about ' : '') + long; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ${esc(said)} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} ${esc(said.replace(/^./, c => c.toUpperCase()))}</button>`; };
@@ -32565,10 +32582,10 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     if (a && R.includes(a)) return a; const m = focus(), ar = m && DQ.areaForMonster && DQ.areaForMonster(m.id); if (ar && R.includes(ar.id)) return ar.id;
     const t = S().town; return R.includes(t + ':0') ? t + ':0' : R.includes(t + ':1') ? t + ':1' : null; };
   const header = () => {
-    const m = focus(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null, heal = foodHeal(), slots = ['head', 'body', 'legs', 'shield', 'weapon', 'amulet', 'ring'], worn = slots.filter(k => S().equip[k]).length;
+    const m = DQ.combatPick(), open = m ? null : DQ.combatArea(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null, heal = foodHeal(), slots = ['head', 'body', 'legs', 'shield', 'weapon', 'amulet', 'ring'], worn = slots.filter(k => S().equip[k]).length;
     const fighting = DQ.act && DQ.act.kind === 'fight', fm = fighting && D.MON[DQ.act.id], tm = fm || m;
-    const met = tm && ((S().beast.kills[tm.id] || 0) > 0 || fighting), nm = tm ? (met ? tm.name : 'Unknown creature') : 'Choose where to fight';
-    const area = tm && !tm.boss && !tm.mini && DQ.areaForMonster ? DQ.areaForMonster(tm.id) : null, areaName = fighting && DQ.act.area && D.AREAS ? ((Object.values(D.AREAS).flat().find(x => x.id === DQ.act.area) || {}).name || '') : area ? area.name : '';
+    const met = tm && ((S().beast.kills[tm.id] || 0) > 0 || fighting), nm = tm ? (met ? tm.name : 'Unknown creature') : open ? open.name : 'Choose where to fight';
+    const area = tm ? !tm.boss && !tm.mini && DQ.areaForMonster ? DQ.areaForMonster(tm.id) : null : open, areaName = fighting && DQ.act.area && D.AREAS ? ((Object.values(D.AREAS).flat().find(x => x.id === DQ.act.area) || {}).name || '') : area ? area.name : '';
     const tone = d ? (d.key === 'easy' ? 'ok' : d.key === 'fair' ? 'warn' : 'bad') : '';
     const go = fighting ? `<button class="btn cx-go" data-do="stop">Retreat</button>`
       : tm && (tm.boss || tm.mini || tm.tower) ? (DQ.combatLvl() >= ((tm.boss || tm.mini).req || 0) ? `<button class="btn primary cx-go" data-do="act" data-a="fight" data-b="${tm.id}">Challenge</button>` : `<button class="btn cx-go" disabled>Combat ${(tm.boss || tm.mini).req}</button>`)
@@ -43605,10 +43622,13 @@ draw('athletics', g => { const W = P.wood;
 draw('sailing', g => { const W = P.wood, S = P.white;
   g.poly([[15, 2], [17, 2], [17, 23], [15, 23]], P.oak.d); g.poly([[18, 3], [24, 9], [29, 19], [18, 20]], S.h); g.poly([[24, 9], [29, 19], [22, 20], [23, 14]], S.m); g.poly([[13, 6], [13, 20], [3, 20], [7, 13]], S.l); g.poly([[13, 12], [13, 20], [8, 20]], S.m); g.poly([[18, 11], [22, 11], [23, 16], [18, 16]], P.red.l); g.poly([[15, 1], [8, 2], [11, 4], [15, 5]], P.red.m);
   g.poly([[2, 21], [30, 21], [26, 29], [7, 29]], W.m); g.poly([[2, 21], [30, 21], [29, 23], [3, 23]], W.h); g.poly([[3, 23], [12, 23], [10, 29], [7, 29]], W.l); g.poly([[2, 27], [6, 26], [11, 28], [17, 26], [23, 28], [30, 26], [30, 30], [2, 30]], P.water.m); g.poly([[2, 27], [6, 26], [11, 28], [17, 26], [23, 28], [30, 26], [30, 28], [24, 30], [17, 28], [11, 30], [6, 28], [2, 29]], P.water.l); });
-draw('beastmastery', g => { const F = P.brown, C = P.sand;
-  g.poly([[8, 25], [23, 25], [25, 30], [6, 30]], P.red.m); g.poly([[8, 25], [14, 25], [12, 30], [6, 30]], P.red.l); g.poly([[22, 9], [28, 9], [31, 16], [28, 22], [24, 17]], F.d); g.poly([[4, 11], [4, 3], [8, 2], [13, 7]], F.d); g.poly([[5, 9], [6, 4], [10, 7]], P.pink.m);
-  g.poly([[6, 9], [12, 5], [20, 5], [26, 10], [27, 18], [24, 24], [16, 28], [8, 24], [4, 18]], F.l); g.poly([[20, 5], [26, 10], [27, 18], [24, 24], [19, 26], [22, 16]], F.m); g.poly([[13, 6], [18, 5], [18, 14], [21, 19], [20, 25], [15, 28], [10, 25], [9, 19], [13, 14]], C.h); g.poly([[18, 18], [21, 19], [20, 25], [15, 28], [18, 23]], C.m);
-  g.poly([[12, 17], [18, 17], [18, 20], [15, 22], [12, 20]], K); g.poly([[13, 24], [18, 24], [17, 29], [14, 29]], P.pink.l); g.poly([[8, 12], [11, 12], [11, 16], [8, 16]], K); g.poly([[20, 12], [23, 12], [23, 16], [20, 16]], K); g.dots([[9, 12], [21, 12]], P.white.h); g.poly([[18, 28], [21, 28], [21, 31], [18, 31]], P.gold.l); });
+draw('beastmastery', g => { const W = P.bone, F = P.fox, Y = P.yellow, R = P.red;
+  g.poly([[11,7],[8,1],[6,2],[6,10]],F.d);g.poly([[6,9],[3,14],[4,15],[1,20],[3,21],[1,31],[21,31],[18,22]],F.m);g.poly([[6,9],[3,14],[4,15],[1,20],[3,21],[1,31],[7,31],[8,20]],F.l);
+ g.poly([[17,6],[15,1],[13,1],[11,8]],F.m);
+ g.poly([[6,12],[8,7],[13,5],[19,5],[23,8],[24,14],[20,19],[18,23],[15,21],[13,25],[10,21],[7,22],[5,18]],W.l);g.poly([[6,12],[8,7],[13,5],[17,5],[11,9],[9,18],[5,18]],W.h);g.poly([[22,14],[20,19],[18,23],[15,21],[18,17]],W.m);
+ g.poly([[21,8],[26,8],[30,12],[31,19],[29,21],[27,17],[21,17]],Y.m);g.poly([[21,8],[26,8],[30,12],[25,11],[21,11]],Y.l);g.poly([[21,16],[25,16],[26,18],[22,19]],Y.d);
+ g.poly([[14,9],[20,8],[20,13],[15,13]],F.x);g.poly([[15,10],[19,10],[19,12],[16,12]],P.orange.l);g.poly([[17,10],[19,10],[19,12],[17,12]],K);
+ g.poly([[9,19],[11,20],[13,16],[21,14],[21,13],[12,14]],R.m);g.poly([[11,13],[14,13],[14,16],[11,16]],P.gold.l); });
 draw('paw', g => { const F = P.hide; g.poly([[10, 18], [15, 14], [21, 17], [26, 22], [25, 28], [20, 29], [15, 28], [9, 30], [5, 26], [6, 21]], F.l); g.poly([[19, 19], [26, 22], [25, 28], [20, 29], [15, 28], [21, 25]], F.m);
   for (const [x, y, rx, ry] of [[5, 14, 3, 4], [11, 7, 3.4, 5], [20, 6, 3.4, 5], [27, 13, 3, 4.4]]) { g.ell(x, y, rx, ry, F.l); g.poly([[x + 1, y - ry], [x + rx, y - ry], [x + rx, y + ry], [x - 1, y + ry]], F.m, [F.l]); } });
 
@@ -43933,15 +43953,15 @@ draw('sailing', g => { const W = P.wood, S = P.white, U = P.water;
   g.ell(20, 47, 4, 4, P.linen.h); g.ell(20, 47, 1.8, 1.8, W.d); 
   g.poly([[2, 55], [8, 52], [16, 56], [26, 53], [36, 56], [47, 53], [55, 56], [62, 53], [62, 61], [2, 61]], U.m); g.poly([[2, 55], [8, 52], [16, 56], [26, 53], [36, 56], [47, 53], [55, 56], [62, 53], [62, 56], [55, 59], [47, 56], [36, 59], [26, 56], [16, 59], [8, 55], [2, 58]], U.l); g.line([[2, 55], [8, 52], [16, 56], [26, 53], [36, 56], [47, 53], [55, 56], [61, 53]], U.h);
   g.poly([[24, 9], [27, 4], [32, 2], [37, 2], [39, 5], [38, 9], [34, 12], [28, 12], [18, 12]], S.h); g.poly([[22, 9], [28, 6], [34, 7], [30, 11], [18, 13]], P.slate.l); g.poly([[39, 4], [43, 6], [39, 7]], P.orange.l); g.poly([[35, 3], [37, 3], [37, 5], [35, 5]], K); });
-draw('beastmastery', g => { const F = P.brown, C = P.sand, R = P.red;
-  g.poly([[14, 48], [48, 48], [54, 61], [9, 61]], F.m); g.poly([[14, 48], [28, 48], [24, 61], [9, 61]], F.l); g.poly([[25, 54], [40, 54], [43, 61], [22, 61]], C.h);
-  g.poly([[13, 46], [49, 46], [52, 53], [47, 57], [17, 57], [11, 53]], R.m); g.poly([[13, 46], [28, 46], [26, 57], [17, 57], [11, 53]], R.l); g.poly([[44, 46], [49, 46], [52, 53], [47, 57], [42, 57]], R.d);
-  g.poly([[9, 24], [7, 13], [9, 4], [14, 3], [21, 9], [27, 16]], F.d); g.poly([[11, 20], [10, 12], [12, 7], [20, 14]], P.pink.m); g.poly([[41, 13], [49, 12], [57, 17], [62, 28], [60, 38], [54, 42], [48, 34], [46, 24]], F.d); g.poly([[41, 13], [49, 12], [54, 15], [50, 20], [51, 32], [48, 34], [46, 24]], F.m);
-  g.poly([[10, 21], [16, 12], [22, 10], [25, 6], [28, 10], [33, 7], [34, 11], [42, 13], [49, 22], [51, 34], [47, 45], [38, 52], [24, 52], [14, 46], [8, 35]], F.l); g.poly([[42, 13], [49, 22], [51, 34], [47, 45], [38, 52], [34, 52], [43, 40], [44, 26], [38, 15]], F.m); g.poly([[12, 26], [18, 18], [24, 21], [25, 30], [18, 34], [12, 32]], F.h);
-  g.poly([[26, 11], [28, 10], [33, 7], [34, 11], [34, 24], [40, 33], [40, 44], [36, 51], [25, 52], [18, 46], [18, 35], [25, 26]], C.h); g.poly([[34, 24], [40, 33], [40, 44], [36, 51], [30, 52], [35, 43]], C.m); g.poly([[22, 32], [35, 31], [36, 36], [31, 41], [27, 41], [22, 37]], K); g.line([[29, 41], [29, 45]], C.x); g.line([[21, 44], [25, 46], [29, 45], [34, 46], [38, 43]], C.x); g.poly([[26, 46], [34, 46], [34, 53], [31, 56], [27, 55]], P.pink.l); g.poly([[31, 46], [34, 46], [34, 53], [31, 56]], P.pink.m); 
-  for (const x of [15, 39]) { g.ell(x + 2.5, 27, 3.4, 4, K); g.poly([[x + 1, 24], [x + 3, 24], [x + 3, 26], [x + 1, 26]], P.white.h); } g.line([[13, 20], [18, 18]], F.x); g.line([[39, 19], [44, 22]], F.x); g.dots([[21, 41], [23, 43], [37, 40], [36, 42]], C.d);
-  over(g, [[41, 42], [48, 38], [57, 38], [62, 42], [55, 47], [46, 48], [38, 45]], P.white.h, P.white.x, [...Object.values(F), ...Object.values(C), ...Object.values(R)]); g.poly([[38, 45], [50, 43], [62, 42], [55, 47], [46, 48]], P.white.m); g.line([[36, 45], [50, 43], [60, 42]], P.white.d); g.poly([[56, 38], [62, 42], [57, 46], [54, 42]], P.blue.l);
-  g.ell(30, 58, 3.6, 3.6, P.gold.l); g.poly([[30, 55], [34, 58], [31, 61]], P.gold.m); });
+draw('beastmastery', g => { const W = P.bone, F = P.fox, Y = P.yellow, R = P.red;
+ g.poly([[24,10],[18,1],[14,3],[13,14],[17,21]],F.d);g.poly([[21,11],[18,5],[16,6],[16,13],[19,18]],P.pink.d);
+ g.poly([[13,18],[6,26],[9,28],[2,37],[7,38],[1,49],[7,49],[3,61],[43,61],[40,50],[34,40]],F.m);g.poly([[13,18],[6,26],[9,28],[2,37],[7,38],[1,49],[7,49],[3,61],[15,61],[14,46],[17,34]],F.l);g.poly([[36,46],[40,50],[43,61],[33,61]],F.d);
+ g.poly([[34,10],[31,2],[26,3],[23,12],[29,17]],F.m);g.poly([[31,11],[29,6],[27,6],[26,12]],P.pink.m);
+ g.poly([[12,24],[16,14],[24,9],[36,9],[44,14],[47,22],[45,32],[38,39],[36,46],[29,43],[26,49],[21,43],[15,46],[15,38],[10,37]],W.l);g.poly([[12,24],[16,14],[24,9],[33,9],[24,15],[19,24],[18,36],[15,38],[10,37]],W.h);g.poly([[45,26],[45,32],[38,39],[36,46],[29,43],[32,38],[39,34]],W.m);
+ g.poly([[41,15],[50,15],[58,20],[62,28],[61,38],[57,41],[55,34],[49,32],[42,33],[40,24]],Y.m);g.poly([[41,15],[50,15],[58,20],[60,24],[50,20],[41,21]],Y.l);g.poly([[55,31],[61,31],[61,38],[57,41]],Y.d);g.poly([[41,31],[49,31],[53,36],[46,38],[41,36]],Y.d);g.line([[41,30],[49,30],[55,33]],Y.x);g.line([[50,20],[52,21]],Y.x);g.line([[50,21],[52,22]],Y.x);
+ g.poly([[28,18],[37,17],[40,20],[36,26],[29,25]],F.x);g.poly([[30,20],[37,20],[36,25],[30,24]],P.orange.l);g.poly([[33,20],[36,20],[36,24],[33,24]],K);g.poly([[26,16],[38,14],[41,18],[30,18]],F.d);
+ g.poly([[20,37],[24,39],[27,30],[41,27],[41,23],[25,26]],R.m);g.poly([[20,37],[22,38],[26,28],[41,25],[41,23],[25,26]],R.l);g.ell(26,28,3.2,3.2,P.gold.m);g.ell(25.5,27.5,1.4,1.4,P.gold.h);
+ for(const l of [[[8,52],[13,49]],[[16,55],[21,52]],[[25,55],[30,52]],[[12,42],[15,41]]])g.line(l,F.d); });
 })();
 
 </script>
@@ -61046,7 +61066,7 @@ const dryRun = monId => {
   return res;
 };
 Q.expedition = () => {
-  const m = Q.combatFocus && Q.combatFocus(); if (!m || m.town !== S().town || Q.forecasting) return null;
+  const m = Q.combatPick && Q.combatPick(); if (!m || m.town !== S().town || Q.forecasting) return null;
   const s = S(), have = meals(), who = JSON.stringify([m.id, s.equip, s.ammo && s.ammo.id, Q.foods ? Q.foods() : [], s.abilities, s.style, s.spell, s.defPace, s.settings, s.town]), key = who + JSON.stringify([Q.combatLvl(), Q.maxHp()]);
   let c = rates.get(who);
   if (!c || c.key !== key && Date.now() - c.at > 2500) { c = { key, at: Date.now(), res: null }; try { c.res = dryRun(m.id); } catch (e) {} rates.delete(who); rates.set(who, c); if (rates.size > 12) rates.delete(rates.keys().next().value); }
@@ -61300,8 +61320,8 @@ const beastSide = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.pe
   const active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id), find = Q.beastFind(id), home = Q.homeFor(id), housed = Q.homeOf(id) === home, out = Q.goesOut(id), job = Q.beastJob && Q.beastJob(id), cur = S().pets.active, cards = [];
   if (find && housed) { const off = !out && Q.outInstead(id), it = D.ITEMS[find.item];
     cards.push(Q.standing.card({ act: 'beastout', a: id, on: out, name: out ? 'Goes out for you' : `Send ${esc(D.PET[id].name)} out`, pic: A.hasItemBig && A.hasItemBig(find.item) ? Q.artImage('item', find.item, 64) : Q.itemIco(it), line: out ? `It brings back ${lots(find)} every half hour.` : `It’d bring back ${lots(find)} every half hour${off ? `, in ${esc(the(off))}’s place` : active || second ? ' instead of coming with you' : ''}.` })); }
-  cards.push(Q.standing.card({ act: active ? 'returnpet' : 'setpet', a: id, on: active, name: active ? `${esc(D.PET[id].name)} is with you` : `Take ${esc(D.PET[id].name)} with you`, pic: Q.artImage('skill', 'beastmastery', 64), html: active ? `Pick this again to leave ${esc(D.PET[id].name)} at home.` : job && cur && cur !== id && Q.beastCompare ? Q.beastCompare(id) : cur && cur !== id && D.PET[cur] ? `It comes along instead of ${esc(the(cur))}.` : 'It comes along and helps with whatever you’re doing.' }));
-  if (!active && cur && Q.secondSlotOpen && Q.secondSlotOpen()) cards.push(Q.standing.card({ act: 'setpet2', a: second ? '' : id, on: second, name: second ? `${esc(D.PET[id].name)} is with you too` : `Take ${esc(D.PET[id].name)} along as well`, pic: Q.artImage('skill', 'beastmastery', 64), line: second ? `Pick this again to leave ${esc(D.PET[id].name)} at home.` : `Its bonus counts as well as ${the(cur)}’s.` }));
+  cards.push(Q.standing.card({ act: active ? 'returnpet' : 'setpet', a: id, on: active, name: active ? `${esc(D.PET[id].name)} is with you` : `Take ${esc(D.PET[id].name)} with you`, pic: Q.petSprite(D.PET[id], 64), html: active ? `Pick this again to leave ${esc(D.PET[id].name)} at home.` : job && cur && cur !== id && Q.beastCompare ? Q.beastCompare(id) : cur && cur !== id && D.PET[cur] ? `It comes along instead of ${esc(the(cur))}.` : 'It comes along and helps with whatever you’re doing.' }));
+  if (!active && cur && Q.secondSlotOpen && Q.secondSlotOpen()) cards.push(Q.standing.card({ act: 'setpet2', a: second ? '' : id, on: second, name: second ? `${esc(D.PET[id].name)} is with you too` : `Take ${esc(D.PET[id].name)} along as well`, pic: Q.petSprite(D.PET[id], 64), line: second ? `Pick this again to leave ${esc(D.PET[id].name)} at home.` : `Its bonus counts as well as ${the(cur)}’s.` }));
   const stay = !find ? 'It stays close to home and doesn’t go out looking for things.' : !housed ? `It’s sharing the burrows until ${first(HOME[home].name).replace(/^warm/, 'the warm')} ${home === 'pools' ? 'are' : 'is'} built, and it won’t go out from there.` : '';
   return `<div class="hb-head"><button class="lr-portrait rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? '. ' + p.lore : ''))}">${Q.petSprite(p, 64)}</button><div class="hb-who"><h2>${esc(nameOf(id))}</h2><span class="hb-bond" data-tip="text:${esc(lv >= MAX ? 'You two are as close as it gets.' : `Its bonus grows at bond 2, 4, 6 and 8, and at 10 it changes shape. ${fmt(o.bondXp)} of ${fmt(next)} bond XP.`)}">Bond ${lv} of ${MAX}${job ? ', ' + esc(lc(job.role)) : ''}</span><span class="bar" role="progressbar" aria-label="Bond" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span></div></div>
     <p class="stand-say">${esc(Q.beastPassiveText(id))}${stay ? ' ' + esc(stay) : ''}</p><div class="stand-cards">${cards.join('')}</div>${drillHtml(id)}`; };
@@ -61335,7 +61355,7 @@ Object.assign(UI.DO, {
 UI.openPen = k => { UI.farmPen = +k; UI.farmSel = (Q.penLayout()[+k] || [])[0] ?? null; UI.farmMarket = false; Q.go('farming'); UI.estateSection = 'pens'; UI.estateTab = 'animals'; UI.render(false); document.querySelector(`#view [data-do="farmpen"][data-a="${+k}"]`)?.focus({ preventScroll: true }); };
 const calm = () => !!(S().settings.reduceFx || document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches));
 const px = v => v / (Q.zoom || 1);
-const float = (x, y, text, cls) => { const e = document.createElement('div'); e.className = 'yard-float ' + cls; e.textContent = text; e.style.cssText = `position:fixed;left:${px(x)}px;top:${px(y)}px;z-index:430;pointer-events:none`; document.body.appendChild(e); e.animate([{ transform: 'translate(-50%,0)', opacity: 0 }, { transform: 'translate(-50%,-14px)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-64px)', opacity: 0 }], { duration: 1600, easing: 'ease-out' }).onfinish = () => e.remove(); };
+const float = (x, y, text, cls) => { const e = document.createElement('div'); e.className = 'yard-float ' + cls; e.textContent = text; e.style.cssText = `position:fixed;left:${px(x)}px;top:${px(y)}px;z-index:430;pointer-events:none`; document.body.appendChild(e); e.animate([{ transform: 'translate(-50%,0)', opacity: 0 }, { transform: 'translate(-50%,-14px)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-64px)', opacity: 0 }], { duration: 1600, easing: 'ease-out', fill: 'both' }).onfinish = () => e.remove(); };
 UI.DO.beastfeed = id => { const food = chosenFood(), t = Q.beastTraining(id, food); if (!t.ok) { Q.toast && Q.toast(t.reason, true); return; }
   const ok = Q.trainBeast(id, food); UI.render(false); if (!ok || calm()) return;
   requestAnimationFrame(() => { const im = document.querySelector(`#view .home-beast[data-a="${CSS.escape(id)}"]>img`); if (!im) return; const r = im.getBoundingClientRect(), x = r.left + r.width / 2; if (Q.personality && Q.personality.hop) Q.personality.hop(im);
@@ -61367,6 +61387,7 @@ const step = sc => dt => { if (!sc.isConnected || live !== sc || calm()) { if (l
   return true; };
 const wake = () => { const sc = box(); if (!sc || live === sc || !Q.frame) return; live = sc; Q.frame.add(step(sc)); };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); if (UI.view === 'beastmastery') { try { fit(); } catch (e) { console.error('homes', e); } } return r; }; }
+if (Q.on) Q.on('steady', () => { if (UI.view === 'beastmastery') { try { fit(); } catch (e) { console.error('homes', e); } } });
 for (const [ev, on] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) document.addEventListener(ev, e => { const el = UI.view === 'beastmastery' && e.target.closest && e.target.closest('.home-beast'), g = el && el.parentElement.querySelector(`.home-sign[data-for="${CSS.escape(el.dataset.a)}"]`); if (g) g.classList.toggle('look', !!on); });
 addEventListener('resize', () => { if (UI.view === 'beastmastery') requestAnimationFrame(() => { try { fit(); } catch (e) {  } }); });
 })();
@@ -66569,7 +66590,7 @@ function celebrate(id, gained, from) {
     { translate: '0 0', scale: '1', opacity: 1 },
     { translate: `${dx * .5}px ${dy * .5 + lift}px`, scale: '1.15', opacity: 1, offset: .45 },
     { translate: `${dx}px ${dy}px`, scale: '.45', opacity: .85 }
-  ], { duration: 650, easing: 'cubic-bezier(.4,.1,.3,1)' });
+  ], { duration: 650, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'both' });
   anim.onfinish = anim.oncancel = () => fly.remove();
 }
 const chimes = () => (DQ.audioStats ? DQ.audioStats().played.buy || 0 : 0);
@@ -67005,7 +67026,7 @@ const burst = (rig, kind) => {
   const cols = FX[kind], n = kind === 'ripple' ? 2 : 5, up = kind === 'dust' || kind === 'chips' ? 1 : -1;
   for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.background = cols[i % cols.length]; if (kind === 'ripple' || kind === 'splash') s.classList.add('wide');
     rig.fx.appendChild(s); const dx = (i - n / 2) * (kind === 'sparks' ? 4 : 3) * (kind === 'ripple' ? 3 : 1), dy = kind === 'ripple' ? 0 : -(6 + (i % 3) * 5);
-    try { s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px)`, opacity: .9, offset: .35 }, { transform: `translate(${dx * 1.6}px,${dy + 18 * (up > 0 ? 1 : .4)}px)`, opacity: 0 }], { duration: 420 + i * 40, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => s.remove(), () => s.remove()); } catch (e) { s.remove(); } }
+    try { s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px)`, opacity: .9, offset: .35 }, { transform: `translate(${dx * 1.6}px,${dy + 18 * (up > 0 ? 1 : .4)}px)`, opacity: 0 }], { duration: 420 + i * 40, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).finished.then(() => s.remove(), () => s.remove()); } catch (e) { s.remove(); } }
   const tgt = rig.sc.querySelector(rig.spec.station ? '.work-station' : '.scene-target');
   if (tgt && (kind === 'chips' || kind === 'sparks' || kind === 'dust')) try { tgt.animate([{ translate: '0 0' }, { translate: '2px 0' }, { translate: '-1px 0' }, { translate: '0 0' }], { duration: 160, composite: 'add' }); } catch (e) {  }
 };
@@ -67893,8 +67914,9 @@ const met = id => (S().beast.kills[id] || 0) > 0;
 const questMon = () => { const id = DQ.questHuntTarget ? DQ.questHuntTarget() : null, m = id && D.MON[id]; return m && m.town === S().town && !m.boss ? id : null; };
 const tone = (lo, hi) => { const c = DQ.combatLvl(); return c >= hi ? 'ok' : c >= lo ? 'warn' : 'bad'; };
 const monTile = (x, qt, area, selected) => { const m = x.monster, k = met(x.id), nm = k ? m.name : '???';
-  const entry = `<b>${esc(nm)}</b><small>Lv ${m.cl}, ${x.pct}%</small>`;
-  return `<div class="cw-mon ${qt === x.id ? 'quest' : ''} ${selected ? 'selected' : ''}">${UI.wantedTag ? UI.wantedTag(x.id) : ''}<button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, level ${m.cl}, ${x.pct >= 45 ? 'Common' : x.pct >= 20 ? 'Uncommon' : 'Rare'}, ${x.pct}% of encounters. Open this creature’s field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')}, Lv ${m.cl}, ${x.pct}% of encounters">${DQ.monSprite(m, 40, k ? '' : 'sil')}</button><div class="cw-legacy-pick">${entry}<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" data-b="${esc(area)}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button></div><button type="button" class="cw-creature-choice" data-do="cwchoose" data-a="${esc(area)}" data-b="${x.id}" aria-pressed="${selected}" aria-label="Select ${esc(k ? m.name : 'unknown creature')}, level ${m.cl}, ${x.pct}% of encounters">${entry}</button></div>`; };
+  const r = DQ.research(m), all = r.T.length, guide = `${r.rank} of ${all} field guide entries`, who = k ? m.name : 'Unknown creature', meets = `${k ? m.name : 'This creature'} turns up in ${x.pct}% of fights when you explore here`;
+  const entry = `<b>${esc(nm)}</b><small>Lv ${m.cl}, field guide ${r.rank}/${all}</small>`;
+  return `<div class="cw-mon ${qt === x.id ? 'quest' : ''} ${selected ? 'selected' : ''}">${UI.wantedTag ? UI.wantedTag(x.id) : ''}<button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(who)}, level ${m.cl}, ${guide}. ${esc(meets)}. Open this creature’s field entry." data-tip="text:${esc(who)}, level ${m.cl}. ${esc(meets)}. ${guide}.">${DQ.monSprite(m, 40, k ? '' : 'sil')}</button><div class="cw-legacy-pick">${entry}<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" data-b="${esc(area)}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button></div><button type="button" class="cw-creature-choice" data-do="cwchoose" data-a="${esc(area)}" data-b="${x.id}" aria-pressed="${selected}" aria-label="Select ${esc(k ? m.name : 'unknown creature')}, level ${m.cl}, ${guide}" data-tip="text:${esc(who)}, level ${m.cl}. ${esc(meets)}. ${guide}.">${entry}</button></div>`; };
 const huntTile = x => { const m = x.monster, k = met(x.id), ok = DQ.canHunt ? DQ.canHunt(m) : true, nm = k ? m.name : '???';
   return `<div class="cw-mon ${ok ? '' : 'cw-locked'}"><button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, ${ok ? `level ${m.cl}, ${x.pct}% of encounters` : `needs Hunting ${m.hl}`}. Open this creature’s field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')}, ${ok ? `Lv ${m.cl}, ${x.pct}%` : `Hunting ${m.hl}`}">${DQ.monSprite(m, 40, k && ok ? '' : 'sil')}</button><b>${esc(ok ? nm : '???')}</b><small>${ok ? `Lv ${m.cl}, ${x.pct}%` : `Hunting ${m.hl}`}</small>${ok ? `<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button>` : `<button type="button" class="btn sm" disabled>${ico('lock')}Lv ${m.hl}</button>`}</div>`; };
 const huntCard = g => { if (!DQ.skillUnlocked('hunting')) return `<article class="cw-area cw-hunt-locked"><div class="cw-area-h"><div><b>${esc(g.name)}</b><small>Learn Hunting to hunt animals here</small></div><button type="button" class="btn" data-do="go" data-a="hunting">${ico('paw')}Hunting</button></div><div class="cw-mons">${DQ.encounterOdds(g).map(x => `<div class="cw-mon cw-locked"><span class="cw-mon-art">${DQ.monSprite(x.monster, 40, 'sil')}</span><b>???</b><small>Hunting ${x.monster.hl}</small></div>`).join('')}</div></article>`;
@@ -67932,15 +67954,14 @@ const windowHtml = () => {
   const areas = (DQ.combatAreas ? DQ.combatAreas(town) : D.AREAS[town] || []), qt = questMon(), qm = qt && D.MON[qt];
   const wtabs = ground && DQ.skillUnlocked('hunting') ? `<div class="cw-tabs"><button type="button" class="btn sm" data-do="huntground" data-tip="text:Hunt animals on the Hunting page">${ico('paw')}Hunting ground</button></div>` : '';
   if (UI.cwTab === 'hunt' && ground) return `<div class="cw-window cw-window-hunt" role="region" aria-label="Hunting ground"><div class="cw-head">${wtabs}</div><div class="cw-areas">${huntCard(ground)}</div></div>`;
-  const area = areas.find(a => a.id === UI.cwArea) || areas.find(a => a.id === S().hunt.area) || areas[0];
-  const selected = area && (area.monsters.find(x => x.id === UI.cwCreature) || area.monsters.find(x => x.id === qt) || area.monsters[0]);
+  const area = DQ.combatArea(), pick = DQ.combatPick(), selected = area && pick && area.monsters.find(x => x.id === pick.id);
   const cards = areas.map(a => { const odds = DQ.encounterOdds(a), lv = odds.map(x => x.monster.cl), lo = Math.min(...lv), hi = Math.max(...lv), on = a === area;
-    const heading = `<b>${esc(a.name)}</b>${UI.wantedStamp ? UI.wantedStamp(a.id) : ''}<small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small>`;
-    return `<article class="cw-area ${on ? 'selected' : ''}"><div class="cw-area-h"><div class="cw-legacy-pick">${heading}</div><button type="button" class="btn primary cw-legacy-pick" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button><button type="button" class="cw-area-choice" data-do="cwchoose" data-a="${a.id}" aria-pressed="${on}">${heading}</button>${UI.champChip ? UI.champChip(a) : ''}</div><div class="cw-mons">${odds.map(x => monTile(x, qt, a.id, on && selected?.id === x.id)).join('')}</div></article>`; }).join('');
+    const heading = `<b>${esc(a.name)}</b><small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small>`;
+    return `<article class="cw-area ${on ? 'selected' : ''}"><div class="cw-area-h"><div class="cw-legacy-pick">${heading}</div><button type="button" class="btn primary cw-legacy-pick" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button><button type="button" class="cw-area-choice" data-do="cwchoose" data-a="${a.id}" aria-pressed="${on}">${heading}</button>${UI.wantedStamp ? UI.wantedStamp(a.id) : ''}${UI.champChip ? UI.champChip(a) : ''}</div><div class="cw-mons">${odds.map(x => monTile(x, qt, a.id, on && selected?.id === x.id)).join('')}</div></article>`; }).join('');
   const route = routedFight(), needsSupply = !!(DQ.openingCombatNeed?.() || DQ.fightSupplyNeed());
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ', challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
   const champ = UI.champControls ? UI.champControls(area, needsSupply) : '';
-  const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button>${UI.afterPick && met(selected.id) ? UI.afterPick(selected.id) : ''}</div>` : '');
+  const controls = champ || (area ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button>${selected ? `<button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button>` : ''}${selected && UI.afterPick && met(selected.id) ? UI.afterPick(selected.id) : ''}</div>` : '');
   const low = !quest && controls && document.documentElement.classList.contains('short'), line = (low ? wtabs : '') + (UI.boardLine ? UI.boardLine('wanted') : ''), foot = controls && line ? controls.replace(/<\/div>$/, line + '</div>') : controls + line;
   return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${low ? '' : wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? '' : UI.wantedStrip ? UI.wantedStrip() : ''}${foot}</div>`;
 };
@@ -67966,15 +67987,17 @@ const foeHtml = id => {
 };
 UI.DO.cwtab = t => { UI.cwTab = t === 'hunt' ? 'hunt' : 'areas'; document.querySelector('#view .cw-window')?.remove(); UI.render(false); };
 UI.DO.huntground = () => { UI.cwTab = 'hunt'; document.querySelector('#view .cw-window')?.remove(); if (UI.view === 'combat') UI.render(false); else DQ.go('combat'); };
+const windowTitle = x => { const t = x.querySelector('.cx-title'); if (t) t.innerHTML = `<b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'} in ${esc(D.TOWN[S().town].name)}</b>`; x.querySelector('.cx-go')?.remove(); };
 UI.DO.cwchoose = (area, id) => {
   UI.cwArea = area;
-  UI.cwCreature = id || null;
+  UI.cwCreature = id || null; UI.taskChoice.combat = null;
   const win = document.querySelector('#view .cw-window');
   if (!win) return;
   const scroll = win.querySelector('.cw-areas').scrollTop;
   win.outerHTML = windowHtml();
   const next = document.querySelector('#view .cw-window');
   next.querySelector('.cw-areas').scrollTop = scroll;
+  if (UI.updateCombatHeader) UI.updateCombatHeader(); windowTitle(document.getElementById('view')); const brief = document.querySelector('#view .battle-brief'); if (brief && UI.battleBrief) brief.outerHTML = UI.battleBrief(); if (UI.prepareControlLanguage) UI.prepareControlLanguage();
   next.querySelector(`${id ? '.cw-creature-choice' : '.cw-area-choice'}[aria-pressed="true"]`)?.focus({preventScroll: true});
 };
 UI.DO.hunttrack = (id, area) => {
@@ -68017,8 +68040,7 @@ const shape = () => {
     if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : (S().towns[S().town] || {}).boss ? 'Town boss' : 'Next boss';
     if (where && body && !body.contains(where)) { if (where.querySelector('.wh-minis')) body.prepend(where); else where.remove(); }
     if (arena && !arena.querySelector('.cw-window') && !outro) arena.insertAdjacentHTML('beforeend', windowHtml());
-    const title = x.querySelector('.cx-title'); if (title) title.innerHTML = `<b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'} in ${esc(D.TOWN[S().town].name)}</b>`;
-    x.querySelector('.cx-go')?.remove();
+    windowTitle(x);
   }
   if (boss && body && !body.contains(boss)) body.append(boss);
   if (!act && body && !body.querySelector('.boss-foot,.where,.cw-route-fight')) {
@@ -69066,7 +69088,7 @@ Q.bossAbility = () => {
 };
 Q.bossFood = () => {
   const have = (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0), auto = S().settings.autoEat !== false;
-  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown && !e.died) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
+  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown && !e.died) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)} against ${(Q.monName(e.m) || '').toLowerCase()}`; } catch (e) {}
   const plan = Q.mealPlan && boss() ? Q.mealPlan(boss()) : null;
   return { done: (plan ? plan.n >= plan.cap : have > 0) && auto, have, auto, lasts, plan };
 };
@@ -69752,7 +69774,8 @@ const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : d
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
   const walking = !!(Q.hearthWalk && Q.hearthWalk.active());
   if (key + walking !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true, noHero: true, k: kf }); st.key = key + walking; st.roomK = kf; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
-  const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
+  if (!H.isConnected) { const now = document.querySelector('.home-scene .hearth'); if (now && now !== H) { st.H = now; return refresh(); } return; }
+  const img = H.querySelector('.hearth-room'); if (img && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
   const cv = H.querySelector('.hearth-pet'), beds = keep.filter(e => e.row === 'bed' && !e.more), bedKey = beds.map(e => e.key).join(',');
   if (cv && (cv !== pl.cv || pet !== pl.id || bedKey !== pl.bedKey)) { const id = pet || null; pl.cv = cv; pl.id = id; pl.bedKey = bedKey;
     const [im, ...ims] = await Promise.all([id ? load(petArt(id)) : null, ...beds.map(e => load(petArt(e.id)))]);
@@ -69783,7 +69806,7 @@ const fineImage = () => { if (!pl.id || !pl.im || !st.place || !A.creatureFineCa
 Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: fineImage, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1), rect: petRect,
   depths: () => [...(pl.beds || []).map(({ e }) => ({ x0: e.x, x1: e.x + ROWS.bed.w, ground: e.y + 26 })), ...((r => r ? [{ x0: r.x, x1: r.x + r.w, ground: RUG.ground }] : [])(petRect()))] };
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
-  if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
+  { const li = H.querySelector('.hearth-lights'); if (st.cxC !== li) { st.cxC = li; st.cx = li.getContext('2d'); } } lights(st.cx, st.t, st.dark || 0, moving, true);
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
 Q.hearthPlace = place;
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
@@ -69791,7 +69814,7 @@ Q.hearthRoomKey = () => st.key || '';
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: (document.querySelector('.home-next') || {}).innerText || '', src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };
 
 const render0 = UI.render;
-UI.render = (...a) => { const r = render0(...a); try { if (S() && S().settings) delete S().settings.homeView; if (UI.view === 'overview' && document.querySelector('#view .hearth')) start(); } catch (e) { console.error('hearth', e); } return r; };
+UI.render = (...a) => { const r = render0(...a); try { if (S() && S().settings) delete S().settings.homeView; if (UI.view === 'overview' && document.querySelector('#view .hearth')) (UI.afterSteady ? UI.afterSteady(start) : start()); } catch (e) { console.error('hearth', e); } return r; };
 let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(place); });
 })();
 
@@ -71950,7 +71973,7 @@ Object.assign(UI.DO, {
   grovenext: (i, id) => { if (Q.groveNext(+i, id)) { Q.sfx && Q.sfx('tab'); UI.render(false); } },
 });
 let seen = ''; const sig = () => { const z = grove(); return z.t.map(p => (p ? p.k + stage(p) + p.p : '-')).join() + z.old.n + Math.floor(z.old.g / Q.groveOldNeed() * 3); };
-if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'woodcutting' && ST.on('woodcutting') && document.querySelector('.stand-grove')) { const n = sig(); if (seen && n !== seen) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
+if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'woodcutting' && ST.on('woodcutting') && document.querySelector('.stand-grove')) { const n = sig(); if (seen && n !== seen && !UI.drawing) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
 })();
 
 </script>
@@ -72030,7 +72053,7 @@ Object.assign(UI.DO, {
   mineore: (i, id) => { if (Q.mineOre(+i, id)) { Q.sfx && Q.sfx('tab'); UI.render(false); } },
 });
 let seen = ''; const sig = () => { const z = mine(); return z.f.length + ':' + z.seam + ':' + Math.floor(z.g / Q.mineNext().need * 3); };
-if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'mining' && ST.on('mining') && document.querySelector('.stand-mine')) { const n = sig(); if (seen && n !== seen) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
+if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'mining' && ST.on('mining') && document.querySelector('.stand-mine')) { const n = sig(); if (seen && n !== seen && !UI.drawing) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
 })();
 
 </script>
@@ -72321,7 +72344,8 @@ const loop = now => {
   if (n.job === 'burgle') { const B = Q.burgleInfo(n.id), lay = S.lay; paint(T, compose(S, B.done.map(k => lay.rooms.findIndex(R => R.r === B.rooms[k])).sort()), 'b|' + B.done.join(','));
     const to = spotOf(lay, B.room); let pos = { x: to.x, y: to.y, dir: 1 }, walking = false;
     if (act && w && !still) { const spec = rig && rig.spec, c = spec && Q.workCycle ? Q.workCycle(act, spec) : null, tw = (spec && spec.walk) || .3, t = c ? c.elapsed / Math.max(1, act.dur - (act.rest || 0)) : 1;
-      if (t < tw) { const from = B.step === 0 ? entryOf(lay, Q.thiefWay('burgle').id, B.room) : spotOf(lay, B.rooms[B.step - 1]); pos = along(pathOf(lay, from, to), Math.min(1, t / tw * 1.08)); walking = t / tw < .93; } }
+      if (t < tw) { const from = T.was && T.wasAct === act ? T.was : B.step === 0 ? entryOf(lay, Q.thiefWay('burgle').id, B.room) : spotOf(lay, B.rooms[B.step - 1]); pos = along(pathOf(lay, from, to), Math.min(1, t / tw * 1.08)); walking = from !== to && Math.hypot(from.x - to.x, from.y - to.y) > .05 && t / tw < .93; }
+      else { T.was = to; T.wasAct = act; } }
     const cam = camTo(T, sc, S, pos.x * MPX, now, still);
     const want = Math.max(0, GROUND + to.y * MPX + 31 + 4 - sc.clientHeight / PX); T.camY = T.camY == null || still ? want : T.camY + (want - T.camY) * Math.min(1, ((now - (T.camYT || now)) / 1000) * 3); T.camYT = now;
     const dy = Math.round(T.camY * PX); T.el.style.bottom = -dy + 'px';
@@ -73086,7 +73110,7 @@ const parse = key => { const p = String(key || '').split(':'), kind = p[0], a = 
   if (kind === 'tower') { const T = (D.TOWERS || {})[a]; return T && { kind, town: a, name: T.name }; }
   return null; };
 const pickHere = p => {
-  if (p.kind === 'area' || p.kind === 'mon') { UI.cwArea = p.area; UI.cwCreature = p.kind === 'mon' ? p.id : null; UI.cwTab = 'areas'; close(false);
+  if (p.kind === 'area' || p.kind === 'mon') { UI.cwArea = p.area; UI.cwCreature = p.kind === 'mon' ? p.id : null; UI.taskChoice.combat = null; UI.cwTab = 'areas'; close(false);
     if (fightAct()) { UI.cwPeek = true; UI.render(false); } else if (document.querySelector('#view .cw-window')) UI.DO.cwchoose(p.area, UI.cwCreature); else UI.render(false);
     const win = document.querySelector('#view .cw-window'), el = win && win.querySelector(`${p.kind === 'mon' ? '.cw-creature-choice' : '.cw-area-choice'}[aria-pressed="true"]`); if (el) el.focus({ preventScroll: true });
     return true; }
@@ -74785,7 +74809,8 @@ UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantPr
 const payTip = w => { const r = DQ.regionWarrants(w.town), it = r.piece && D.ITEMS[r.piece], town = (D.TOWN[w.town] || {}).name || w.town;
   return `Paid on hand-in, and the ${w.areaName} gets a stamp.${it && !r.got ? ` Serve every ${town} warrant (${r.done} of ${r.n}) for ${it.name}: ${it.unique.text}.` : ''}`; };
 UI.wantedStamp = area => { const s = DQ.areaStamps(area); if (!s.length || !DQ.wantedOpen()) return '';
-  const n = s.filter(Boolean).length; return `<span class="wt-stamps ${n === s.length ? 'all' : ''}" data-tip="text:Warrants paid here: ${n} of ${s.length}">${s.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>`; };
+  const n = s.filter(Boolean).length; return `<button type="button" class="btn sm wt-stamps ${n === s.length ? 'all' : ''}" data-do="wantedboard" data-tip="text:Rook’s warrants are taken and handed in on the Notice board">${ico('quest')}<span>${n}/${s.length} warrants completed here</span></button>`; };
+UI.DO.wantedboard = () => { if (UI.placeName) UI.returnTo = { page: 'combat', label: UI.placeName('combat') }; UI.DO.noticeopen('wanted'); };
 UI.wantedTag = mon => { const p = DQ.warrantProgress(); return p && p.w.mon === mon ? '<span class="wt-tag" aria-hidden="true">Wanted</span>' : ''; };
 UI.wantedFoeRow = mon => { const p = DQ.warrantProgress(); if (!p || p.w.mon !== mon) return '';
   return `<div class="cw-ft-row wt-foe"><span class="cw-chip-k">Warrant</span><b>${p.got} / ${p.w.n}</b>${tally(p.got, p.w.n, 'sm')}</div>`; };
@@ -79482,7 +79507,7 @@ const light = (scene, at, col, scale) => {
   Object.assign(el.style, { left: Math.round((a.left + a.width / 2 - r.left) / z - w / 2) + 'px', top: Math.round((a.top + a.height * .62 - r.top) / z - h / 2) + 'px', width: w + 'px', height: h + 'px', backgroundImage: `url("${glowUrl(col)}")` });
   scene.appendChild(el); stats.lights++;
   const peak = T.find.lightPeak / T.find.light;
-  const anim = el.animate([{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1', offset: peak }, { opacity: 0, scale: '1.08' }], { duration: ms(T.find.light), easing: 'cubic-bezier(.16,1,.3,1)' });
+  const anim = el.animate([{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1', offset: peak }, { opacity: 0, scale: '1.08' }], { duration: ms(T.find.light), easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' });
   anim.onfinish = anim.oncancel = () => el.remove(); track(anim);
 };
 const answerFind = (f, where) => {
@@ -79541,7 +79566,7 @@ const flushSale = () => {
     Object.assign(c.style, { left: x0 + 'px', top: y0 + 'px' }); document.body.appendChild(c); stats.coins++;
     const dx = x1 - x0, dy = y1 - y0, lift = Math.min(-36, dy * .3 - 36) - (i % 3) * 6;
     const anim = c.animate([{ translate: '0 0', opacity: 0 }, { translate: `0 -8px`, opacity: 1, offset: .12 }, { translate: `${dx * .5}px ${dy * .5 + lift}px`, opacity: 1, offset: .5 }, { translate: `${dx}px ${dy}px`, opacity: 1 }],
-      { duration: ms(T.sale.flight), delay: ms(i * T.sale.stagger), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'backwards' });
+      { duration: ms(T.sale.flight), delay: ms(i * T.sale.stagger), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
     const land = () => { c.remove(); if (i === 0 && to.isConnected && !calm()) { to.classList.remove('lw-take'); void to.offsetWidth; to.classList.add('lw-take'); setTimeout(() => to.classList.remove('lw-take'), ms(T.sale.take) + 40); } };
     anim.onfinish = land; anim.oncancel = () => c.remove(); track(anim);
   }
@@ -80009,6 +80034,11 @@ const arrive = (f, now) => {
   drawFoe(f, pose); place(f, pose, f.s);
   if (!f.seenAt && M.foeShown().visible) f.seenAt = now;
 };
+const swapFade = f => { const el = f.el, cv = f.cv || el.querySelector('canvas'); if (!cv || !cv.width || !el.parentElement) return;
+  const ar = el.offsetParent || el.parentElement, a = ar.getBoundingClientRect(), r = cv.getBoundingClientRect(), z = Q.zoom || 1, g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height; g.getContext('2d').drawImage(cv, 0, 0);
+  g.className = 'cm-swap'; g.setAttribute('aria-hidden', 'true'); g.style.cssText = `position:absolute;pointer-events:none;image-rendering:pixelated;left:${(r.left - a.left) / z}px;top:${(r.top - a.top) / z}px;width:${r.width / z}px;height:${r.height / z}px`;
+  ar.appendChild(g); g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'both' }).finished.then(() => g.remove(), () => g.remove());
+  cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); };
 const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
   if (Q.fight && !calm() && (!f.el || f.id !== Q.fight.id)) {
@@ -80018,6 +80048,7 @@ const heroAttack = (p, t0, w) => {
   if (Q.fight && !calm() && (!f.el || !f.ready || f.id !== Q.fight.id)) { M.stats.held = (M.stats.held || 0) + 1; return; }
   const arriveBy = SHOT.has(mv) ? t0 + H.release * 1000 - 40 : imp - 120;
   if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
+    swapFade(f);
     f.queue.length = 0;
     f.deadUntil = t0;
     begin(f, 'approach', t0, { revive: true, blend: 0, k: 3.5, from: 12 });
@@ -80557,7 +80588,7 @@ const launch = (id, n, ev, tier) => {
     { translate: '0 -14px', scale: '1', opacity: 1, offset: .14 },
     { translate: `${dx * .45}px ${dy * .45 + lift}px`, scale: '1', opacity: 1, offset: .55 },
     { translate: `${dx}px ${dy}px`, scale: '.5', opacity: .9 }
-  ], { duration: Math.round(((DQ.WEIGHT && DQ.WEIGHT.T.find.flight) || .76) * 1000), easing: 'cubic-bezier(.45,.05,.35,1)' });
+  ], { duration: Math.round(((DQ.WEIGHT && DQ.WEIGHT.T.find.flight) || .76) * 1000), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
   let landed = false; const land = () => { if (landed) return; landed = true; fly.remove(); if (!quiet()) gulp(packTarget()); };
   anim.onfinish = land; anim.oncancel = () => { landed = true; fly.remove(); };
   if (tier && tier.glint && DQ.weight) DQ.weight.track(anim);
@@ -80628,7 +80659,7 @@ DQ.flowXp = (sk, amount, fromEl) => {
       ...round,
       { translate: `calc(-50% + ${dx * .9}px) ${dy * .9}px`, scale: '.7', opacity: .95, offset: .86 },
       { translate: `calc(-50% + ${dx}px) ${dy}px`, scale: '.55', opacity: 0 }
-    ], { duration: 1150, easing: 'ease-in-out' });
+    ], { duration: 1150, easing: 'ease-in-out', fill: 'both' });
     const end = ok => { f.remove(); finish(); if (ok && !quiet()) arrive(railRow(sk)); };
     anim.onfinish = () => end(true); anim.oncancel = () => end(false);
     setTimeout(() => { if (f.isConnected) end(true); }, 2400);
@@ -80761,6 +80792,11 @@ DQ.on('shop', () => setTimeout(mark, 0));
     if (document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver && localStorage['idlewick.sweep'] !== '1') return;
     const r = b.getBoundingClientRect(), z = DQ.zoom || 1, s = document.createElement('i'); s.className = 'lw-sweep'; s.setAttribute('aria-hidden', 'true');
     s.style.cssText = `left:${r.left / z}px;top:${r.top / z}px;width:${r.width / z}px;height:${r.height / z}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 400); }, true);
+let edge = null; const NEAR = 4, beside = (el, e) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left - NEAR && e.clientX <= r.right + NEAR && e.clientY >= r.top - NEAR && e.clientY <= r.bottom + NEAR; };
+const flat = el => { if (edge && edge !== el) edge.removeAttribute('data-edge'); edge = el; if (el) el.setAttribute('data-edge', ''); };
+document.addEventListener('pointerout', e => { const el = e.target && e.target.closest && e.target.closest('button,[data-do],[role=button],.illustrated-card,.qrow,.slot,.eq,.btn');
+  if (!el || el === edge || (e.relatedTarget && el.contains(e.relatedTarget)) || !beside(el, e)) return; flat(el); }, { passive: true });
+document.addEventListener('pointermove', e => { if (edge && !(edge.isConnected && beside(edge, e))) flat(null); }, { passive: true });
 })();
 
 </script>
@@ -81180,7 +81216,7 @@ const lines = (box, W, H) => { const k = W + 'x' + H; if (box.dataset.laid === k
 const place = (box, now) => { const still = calm(), W = box.offsetWidth, H = box.offsetHeight; if (!W) return; lines(box, W, H); for (const im of box.querySelectorAll('.fleet-ship')) { const p = Q.fleetAt(im.dataset.ship); if (!p) continue; const [x, y] = at(p.to, p.f, W, H), bob = still ? 0 : Math.sin(now / 700 + im.width + x * .01) * 1.5; im.style.transform = `translate(${(x - 32).toFixed(1)}px,${(-y + 6 + bob).toFixed(1)}px) scaleX(${p.back ? -1 : 1})`; } };
 const start = () => { const box = document.querySelector('.fleet-sea'); if (!box || live === box) return; live = box; place(box, 0); Q.frame && Q.frame.add((dt, now) => { if (!box.isConnected || live !== box) { if (live === box) live = null; return false; } place(box, now || performance.now()); return true; }); };
 let was = ''; const sig = () => Q.fleetOut().map(id => route(id).n).join() + ':' + (Q.fleetWreck() ? fleet().w.n + '.' + Math.floor(fleet().w.g / 60000) : '');
-if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'sailing' && document.querySelector('.stand-fleet')) { start(); const n = sig(); if (was && n !== was) UI.render(false); was = n; } else was = ''; return r; }; }
+if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'sailing' && document.querySelector('.stand-fleet')) { start(); const n = sig(); if (was && n !== was && !UI.drawing) UI.render(false); was = n; } else was = ''; return r; }; }
 if (UI.render) { const r0 = UI.render; UI.render = (...a) => { was = '' ; const r = r0(...a); start(); return r; }; }
 })();
 
@@ -81513,13 +81549,8 @@ const fly = o => { if (travel.off.flights) return null;
 travel.fly = fly;
 
 let lit = 0;
-const lightRow = () => { const row = q1('#quest-strip'); if (!row) return; row.classList.remove('qt-taken'); void row.offsetWidth; row.classList.add('qt-taken'); clearTimeout(lit); lit = setTimeout(() => row.classList.remove('qt-taken'), ms(T.taken)); };
-DQ.questTaken = id => { const q = D.QM[id], g = gate(); if (!q || g === 'drop') return;
-  const face = [q1(`#q-${esc(id)} .portrait, #q-${esc(id)} img[data-folk]`), q1(`#view .qrow[data-a="${esc(id)}"] .qr-face`)].find(shown), from = face ? box(face.getBoundingClientRect()) : pressRect();
-  const t = document.createElement('template'); t.innerHTML = DQ.folkPortrait ? DQ.folkPortrait(q.giver, 40) : ''; const src = t.content.querySelector('img')?.getAttribute('src');
-  requestAnimationFrame(() => { const to = [q1('#quest-strip .qt-emblem'), q1('#quest-strip')].find(shown); let f = null;
-    if (g === 'show' && src && from && to) { const lg = (DQ.pixelArt?.logicalOf && DQ.pixelArt.logicalOf(src)) || pngSize(src) || [32, 32], k = R.scaleFor(lg[0], 48); f = fly({ from, to, art: { src, w: lg[0] * k, h: lg[1] * k }, dur: T.flight.quest, kind: 'quest', id, onLand: lightRow }); }
-    if (!f) lightRow(); }); };
+DQ.questTaken = id => { if (!D.QM[id] || gate() === 'drop') return;
+  requestAnimationFrame(() => { const row = q1('#quest-strip'); if (!row) return; row.classList.remove('qt-taken'); void row.offsetWidth; row.classList.add('qt-taken'); clearTimeout(lit); lit = setTimeout(() => row.classList.remove('qt-taken'), ms(T.taken)); }); };
 
 let held = null;
 const sound0 = DQ.itemSound;
@@ -81741,11 +81772,12 @@ UI.render = (fresh, ...rest) => {
   if (same) { try { before = measure(); } catch (e) { before = null; } }
   else if (fresh || UI.view !== lastView) { forget(); claimed.clear(); }
   const r = render0(fresh, ...rest);
-  try {
-    lastView = UI.view;
+  lastView = UI.view;
+  const move = () => { try {
     if (before) { if (g === 'show') glide(before); else claimed.clear(); refocus(before); }
     if (travel.enabled) scanStatic();
-  } catch (e) { console.error('travel', e); }
+  } catch (e) { console.error('travel', e); } };
+  if (UI.afterSteady) UI.afterSteady(move); else move();
   return r;
 };
 DQ.on && DQ.on('settings', () => { if (calm()) hurry(); });
@@ -82857,6 +82889,106 @@ UI.patchCounts = () => {
   if (html === drawn.html) return true;
   const list = compare(drawn.html, html); if (!list || list.length > 24 || !apply(list)) return false;
   drawn.html = html; UI.countPatches = (UI.countPatches || 0) + 1; return true;
+};
+})();
+
+</script>
+<script>
+(() => {
+const DQ = window.DQ, UI = DQ && DQ.ui; if (!UI || !UI.render || typeof document === 'undefined') return;
+const SCENES = ['activity-scene', 'encounter-arena', 'hearth', 'village-scene'];
+const WHOLE = e => e.classList && (SCENES.some(c => e.classList.contains(c)) || e.tagName === 'svg' || e.tagName === 'CANVAS');
+
+const memo = new WeakMap(); let salt = 0;
+const mix = (h, s) => { let a = h[0], b = h[1]; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } h[0] = a ^ b >>> 15; h[1] = b ^ a >>> 13; };
+const passing = c => c.nodeType === 1 && c.classList.contains('scene-effect');
+const record = (n, inScene) => {
+  if (n.nodeType === 3) { const r = { key: '#text', sum: n.nodeValue, text: n.nodeValue }; memo.set(n, r); return r.sum; }
+  if (n.nodeType !== 1) { memo.set(n, { key: '#' + n.nodeType, sum: '' }); return ''; }
+  const attrs = {}, h = [3735928559, 1103547991], d = n.dataset || {}; for (const a of n.attributes) { attrs[a.name] = a.value;
+    mix(h, a.name + '=' + (inScene && a.name === 'style' ? a.value.replace(/margin-bottom:[^;]*;?\s*/, '').trim() : a.value) + ';'); }
+  if (n.tagName === 'CANVAS' && !inScene) mix(h, '#' + ++salt);
+  const scene = inScene || WHOLE(n) && n.tagName !== 'CANVAS'; for (const c of n.childNodes) if (!passing(c)) mix(h, '>' + record(c, scene));
+  const key = [n.tagName, n.id, (attrs.class || '').trim().split(/\s+/)[0], d.do, d.a, d.b, d.task, d.taskId, d.i, n.tagName === 'IMG' ? attrs.src : ''].join('|');
+  const r = { key, attrs, kids: [...n.childNodes], sum: n.tagName + (h[0] >>> 0).toString(36) + (h[1] >>> 0).toString(36) }; memo.set(n, r); return r.sum;
+};
+
+const pairs = (a, b) => {
+  const A = a.map(n => memo.get(n)), B = b.map(n => memo.get(n)), n = a.length, m = b.length, W = m + 1, t = new Uint16Array((n + 1) * W);
+  const same = (i, j) => A[i] && A[i].key === B[j].key ? A[i].sum === B[j].sum ? 3 : 2 : 0;
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) { const s = same(i, j); t[i * W + j] = Math.max(t[(i + 1) * W + j], t[i * W + j + 1], s ? s + t[(i + 1) * W + j + 1] : 0); }
+  const out = new Map(); let i = 0, j = 0;
+  while (i < n && j < m) { const s = same(i, j); if (s && t[i * W + j] === s + t[(i + 1) * W + j + 1]) { out.set(b[j], a[i]); i++; j++; } else if (t[(i + 1) * W + j] >= t[i * W + j + 1]) i++; else j++; }
+  return out;
+};
+const words = s => (s || '').split(/\s+/).filter(Boolean);
+const attributes = (o, from, to) => {
+  for (const k in from) if (!(k in to)) { if (k === 'class') o.classList.remove(...words(from[k])); else o.removeAttribute(k); }
+  for (const k in to) { if (from[k] === to[k]) continue;
+    if (k === 'class') { const was = words(from[k]), now = words(to[k]); o.classList.remove(...was.filter(x => !now.includes(x))); o.classList.add(...now.filter(x => !was.includes(x))); }
+    else { o.setAttribute(k, to[k]); if (k === 'value' && 'value' in o) o.value = to[k]; } }
+};
+const HANDLERS = ['onclick', 'oninput', 'onchange', 'onscroll', 'onkeydown'];
+const change = (o, n, went) => {
+  const a = memo.get(o), b = memo.get(n); went.set(n, o);
+  if (a.sum === b.sum) { memo.set(o, b); return; }
+  if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; memo.set(o, b); return; }
+  attributes(o, a.attrs, b.attrs); for (const k of HANDLERS) if (n[k] && !o[k]) o[k] = n[k];
+  children(o, n, went); memo.set(o, b);
+};
+const children = (o, n, went) => {
+  const olds = [...o.childNodes], news = [...n.childNodes];
+  if (!news.every(c => memo.has(c))) { o.replaceChildren(...news); return; }
+  const kept = pairs(olds, news), stay = new Set();
+  for (const [c, m] of kept) if (c.nodeType === 1 && WHOLE(c) && memo.get(c).sum !== memo.get(m).sum) kept.delete(c); else stay.add(m);
+  const kids = (memo.get(o) || {}).kids, whole = !!kids && kids.every(k => stay.has(k));
+  for (const c of olds) if (!stay.has(c) && !(whole && !memo.has(c))) c.remove();
+  let at = o.firstChild;
+  for (const c of news) { const m = kept.get(c); if (m) { change(m, c, went); at = m.nextSibling; } else o.insertBefore(c, at); }
+};
+
+let old = null, watch = null, drawn = null, again = null, depth = 0;
+UI.drawInto = page => {
+  if (!UI.steady || old || !page) return page;
+  const c = getComputedStyle(page), n = page.cloneNode(false); old = page; old._style = page.getAttribute('style');
+  watch = new MutationObserver(() => {}); 
+  page.style.width = c.width; page.style.height = c.height; page.style.position = 'absolute';
+  page.before(n);
+  watch.observe(page, { childList: true, subtree: true, attributes: true, attributeOldValue: true, characterData: true, characterDataOldValue: true });
+  return n;
+};
+const undo = list => { for (const m of list.reverse()) {
+  if (m.type === 'attributes') { if (m.oldValue === null) m.target.removeAttribute(m.attributeName); else m.target.setAttribute(m.attributeName, m.oldValue); }
+  else if (m.type === 'characterData') m.target.nodeValue = m.oldValue;
+  else { for (const n of m.addedNodes) n.remove(); for (const n of m.removedNodes) m.target.insertBefore(n, m.nextSibling); } } };
+const settle = () => {
+  const page = old, n = page && page.previousElementSibling; old = null; if (!page) return;
+  undo(watch.takeRecords()); watch.disconnect(); watch = null;
+  if (page._style === null) page.removeAttribute('style'); else page.setAttribute('style', page._style); delete page._style;
+  const focus = document.activeElement, mine = n.contains(focus) && focus !== n, went = new Map();
+  record(n); n.remove();
+  const was = memo.get(page), now = memo.get(n);
+  if (was) { attributes(page, was.attrs, now.attrs); children(page, n, went); memo.set(page, now); } else page.replaceChildren(...n.childNodes);
+  if (mine) { const f = went.get(focus) || focus; if (f.isConnected && f !== document.activeElement) f.focus({ preventScroll: true }); }
+  if (UI.markPage) UI.markPage();
+};
+const later = [];
+UI.afterSteady = fn => { if (UI.drawing) later.push(fn); else fn(); };
+const render0 = UI.render;
+UI.render = (fresh, ...rest) => {
+  if (UI.drawing) { again = { fresh: fresh || (again && again.fresh) }; return; }
+  const page = document.getElementById('view');
+  UI.drawing = true; UI.steady = !fresh && !UI.steadyOff && drawn === UI.view && !!page && memo.has(page);
+  const steady = UI.steady; let r;
+  try { r = render0(fresh, ...rest); }
+  finally { try { settle(); } finally { UI.drawing = false; UI.steady = false; } }
+  drawn = UI.view;
+  const v = document.getElementById('view'); if (v && !steady) record(v);
+  for (const fn of later.splice(0)) { try { fn(); } catch (e) { console.error('steady', e); } }
+  if (steady && DQ.emit) DQ.emit('steady');
+  if (again && depth < 3) { const a = again; again = null; depth++; try { UI.render(a.fresh); } finally { depth--; } }
+  again = null;
+  return r;
 };
 })();
 

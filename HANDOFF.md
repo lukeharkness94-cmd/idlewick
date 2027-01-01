@@ -116,6 +116,23 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 ## Recent sessions
 
+### 1 Jan 2027: the owner's play notes, and every animation checked
+
+js/steady.js wraps the whole of `UI.render`: one draw at a time (a draw inside a draw was how the Grove lost its menu), then the new page is
+drawn into a second `#view` and the old one is changed into it. Scenes are kept or replaced whole. `UI.steadyOff = true` turns it off.
+Anything that measures after a render must use `UI.afterSteady`: js/travel.js once measured with both copies in the page and threw the
+backpack 183 px. `DQ.combatPick` is what the player picked (null for nothing), `DQ.combatFocus` still always names a creature.
+Opening `Play Idlewick.html` straight from disk in the test browser can lose its storage on a reload (a blank page does it too, 2 in 12;
+over http never), so scripts that reload should serve it.
+
+Every page, 130 kinds of work and about 65 creatures were recorded frame by frame on a fake clock. What was wrong and is fixed: a redraw rebuilt the
+work scene whenever a catch was in the air or a tree had been stood on the ground late (`.scene-effect` and a scene's `margin-bottom` are now
+left out of the fingerprint); the hearth was dressed before it was recorded, so it never matched (`UI.afterSteady` now waits on a fresh page
+too); with the pointer on a control's bottom edge the hover lift shook it every frame, in the published game as well (`data-edge`,
+js/ui_feel.js); effects flashed back for a frame as they ended (`fill: 'both'` on anything removed when it finishes); a burglar starting
+again was at the door in one frame; a creature beaten in one blow was swapped for the next in one frame (`swapFade`); the Now card grew with
+a two-line name and pushed the rail down.
+
 ### 28 Dec 2026: the other five towns
 
 js/town_event_art_2.js draws the five scenes and exports its painters as `TOWN_EVENT_ART.draw`, which js/hand_events_2.js reuses for cards and
