@@ -294,7 +294,9 @@ const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : d
      the fire: the room is drawn without them */
   const walking = !!(Q.hearthWalk && Q.hearthWalk.active());
   if (key + walking !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true, noHero: true, k: kf }); st.key = key + walking; st.roomK = kf; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
-  const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
+  /* the page was drawn again while the room was being painted: carry on with the room that is on it now */
+  if (!H.isConnected) { const now = document.querySelector('.home-scene .hearth'); if (now && now !== H) { st.H = now; return refresh(); } return; }
+  const img = H.querySelector('.hearth-room'); if (img && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
   /* the sleeper on the rug, on its own layer */
   const cv = H.querySelector('.hearth-pet'), beds = keep.filter(e => e.row === 'bed' && !e.more), bedKey = beds.map(e => e.key).join(',');
   if (cv && (cv !== pl.cv || pet !== pl.id || bedKey !== pl.bedKey)) { const id = pet || null; pl.cv = cv; pl.id = id; pl.bedKey = bedKey;
@@ -342,7 +344,7 @@ Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.c
   depths: () => [...(pl.beds || []).map(({ e }) => ({ x0: e.x, x1: e.x + ROWS.bed.w, ground: e.y + 26 })), ...((r => r ? [{ x0: r.x, x1: r.x + r.w, ground: RUG.ground }] : [])(petRect()))] };
 /* one subscriber on the shared clock (DQ.frame, js/util.js): elapsed time at native refresh, paused while hidden */
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
-  if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
+  { const li = H.querySelector('.hearth-lights'); if (st.cxC !== li) { st.cxC = li; st.cx = li.getContext('2d'); } } lights(st.cx, st.t, st.dark || 0, moving, true);
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
 Q.hearthPlace = place;
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
@@ -351,6 +353,6 @@ Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); 
 
 /* Home's scene card is the room (js/hearthside.js draws UI.hearth into it); an old save's Home view choice is dropped */
 const render0 = UI.render;
-UI.render = (...a) => { const r = render0(...a); try { if (S() && S().settings) delete S().settings.homeView; if (UI.view === 'overview' && document.querySelector('#view .hearth')) start(); } catch (e) { console.error('hearth', e); } return r; };
+UI.render = (...a) => { const r = render0(...a); try { if (S() && S().settings) delete S().settings.homeView; if (UI.view === 'overview' && document.querySelector('#view .hearth')) (UI.afterSteady ? UI.afterSteady(start) : start()); } catch (e) { console.error('hearth', e); } return r; };
 let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(place); });
 })();

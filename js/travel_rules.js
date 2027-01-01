@@ -16,7 +16,7 @@ const T = {
   appear: .22, leave: .22, settle: .25,
   /* flights: an item from where it was to where it is kept (0.35 to 0.7 s); a burst leaves one after another, at most
      cap at once (Bank all is a short stream, never one flight per item), and never more than live in the air */
-  flight: { equip: .45, back: .45, bank: .5, sale: .45, reward: .6, deliver: .6, quest: .6, farm: .5, stagger: .06, cap: 8, live: 12 },
+  flight: { equip: .45, back: .45, bank: .5, sale: .45, reward: .6, deliver: .6, farm: .5, stagger: .06, cap: 8, live: 12 },
   /* the item's material sound (js/audio.js DQ.itemSound) lands with the first flight's arrival */
   sound: { at: 'land' },
   /* a changing figure: up to turnMax steps turn over one by one (the new figure rises in), more count up with an
@@ -25,7 +25,7 @@ const T = {
   /* a quest's rewards (js/quest_claim.js): each tile pops in after the one before, and its reward leaves for where it
      goes as it pops */
   reward: { pop: .26, stagger: .16, coins: 3 },
-  /* a quest accepted: how long the quest row stays lit in steel blue once its giver's portrait lands there */
+  /* a quest accepted: how long the quest row keeps its steel blue edge */
   taken: 1.4,
   /* restoration deliveries: at most this many items fly to the site's sign */
   deliver: { cap: 6 },

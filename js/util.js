@@ -110,7 +110,7 @@ DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's pictu
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
 DQ.boardOffers = () => 0;             // notice_board.js: warrants pinned up that nobody has taken
-DQ.questTaken = () => {};            // travel.js: a quest just accepted flies up to the quest row
+DQ.questTaken = () => {};            // travel.js: the quest row fades to a quest just accepted
 DQ.gatherBonus = () => {};           // modular_tools.js: a fitted handle's extra log or ore
 DQ.orderTick = () => {};              // orders.js: a lift, a study or a try at a beast, for whoever asked
 DQ.orderFor = () => null;             // orders.js: the note on the board that wants this skill's work

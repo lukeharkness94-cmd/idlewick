@@ -167,12 +167,16 @@ UI.V.quests = () => {
   if (UI.questTab === 'active' || UI.questTab === 'available') UI.questTab = 'current';
   const tab = UI.questTab = groups[UI.questTab] ? UI.questTab : 'current';
   const list = D.QUESTS.filter(groups[tab]).sort((a,b)=>((order[st(a)]??3)-(order[st(b)]??3))||(b.main?1:0)-(a.main?1:0)||(DQ.questRecScore?DQ.questRecScore(a)-DQ.questRecScore(b):0)||a.adv-b.adv);
+  /* while you stay on the page every quest keeps its place, so accepting one never shuffles the rest (owner, 1 Jan 2027);
+     the order is worked out afresh the next time the page or a tab is opened */
+  const held=UI.questOrder&&UI.questOrder.tab===tab?UI.questOrder.ids:null;if(held){const at=q=>{const i=held.indexOf(q.id);return i<0?1e4:i;};list.sort((a,b)=>at(a)-at(b));}
+  UI.questOrder={tab,ids:list.map(q=>q.id)};
   const recChips = q => (DQ.questRecParts ? DQ.questRecParts(q) : []).map(r=>`<span class="qrec ${r.ok?'ok':'short'}" data-tip="text:Recommended ${esc(r.n)} level ${r.lvl}">${esc(r.n)} ${r.lvl}</span>`).join('');
   const retained=D.QM[UI.questRevealId];if(retained&&!list.includes(retained))list.push(retained);
   const selected = list.find(q=>q.id===UI.tab.questSelected)||list[0];UI.tab.questSelected=selected?.id;
   const rowOf = q => {
     const s=owedPay(q)?'ready':st(q),p=UI.questProgress(q),on=q.id===selected?.id;
-    return `<button class="qrow ${s} ${q.main?'main':''} ${on?'on':''}" data-do="qselect" data-a="${q.id}" aria-pressed="${on}"><span class="qr-face">${DQ.folkPortrait?.(q.giver,40)||ico(q.main?'star':'quest')}</span><span class="qr-t"><b>${esc(q.name)}</b><small>${esc(q.giver)}</small><span class="qr-objective" data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</span>${['active','ready'].includes(s)?`<span class="bar"><i data-b="qtotal:${q.id}" style="width:${p.pct}%"></i></span>`:''}</span><span class="state ${s}" data-b="qstate:${q.id}">${{new:'New',locked:'Locked',active:p.pct+'%',ready:owedPay(q)?'Choose':'✓ Return',done:'✓ Done'}[s]}</span></button>`;
+    return `<button class="qrow ${s} ${q.main?'main':''} ${on?'on':''}" data-do="qselect" data-a="${q.id}" aria-pressed="${on}"><span class="qr-face">${DQ.folkPortrait?.(q.giver,40)||ico(q.main?'star':'quest')}</span><span class="qr-t"><b>${esc(q.name)}</b><small>${esc(q.giver)}</small><span class="qr-objective" data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</span>${['active','ready'].includes(s)?`<span class="bar"><i data-b="qtotal:${q.id}" style="width:${p.pct}%"></i></span>`:s==='new'?'<span class="bar qr-hold"></span>':''}</span><span class="state ${s}" data-b="qstate:${q.id}">${{new:'New',locked:'Locked',active:p.pct+'%',ready:owedPay(q)?'Choose':'✓ Return',done:'✓ Done'}[s]}</span></button>`;
   };
   const cards = selected ? [selected].map(q=>{
     const s=st(q),p=S().q[q.id],progress=UI.questProgress(q),t=D.TOWN[q.town],sk=q.main&&D.SK[q.unlocks];
@@ -482,13 +486,15 @@ addEventListener('keydown', e => {
 /* ---------- Render and navigation ---------- */
 UI.renderPageNotice = () => {
   const view = $('#view'); if (!view) return;
-  const old = view.querySelector('.page-notice'); if (old) old.remove();
-  const notice = UI.pageNotice;
+  const old = view.querySelector('.page-notice'), notice = UI.pageNotice;
+  /* the same notice is already up: it stays as it is, without sliding in again */
+  if (old && notice && old._notice === notice && notice.page === UI.view) return;
+  if (old) old.remove();
   /* the Village shows a finished project in its own card; a banner above the scene would push it down */
   /* notices float over the page (Nov 2026, from the player: nothing that appears may move the page); they fade
      on their own after a while and can be dismissed */
   clearTimeout(UI.pageNoticeTimer);
-  if (notice && notice.page === UI.view && UI.view !== 'projects') { notice.until = notice.until || Date.now() + 9000; UI.pageNoticeTimer = setTimeout(() => { if (UI.pageNotice === notice) UI.DO.dismissnotice(); }, Math.max(0, notice.until - Date.now())); view.insertAdjacentHTML('afterbegin', `<section class="panel page-notice" role="status"><div class="phead"><h2>${esc(notice.title)}</h2><button class="btn sm" data-do="dismissnotice">Dismiss</button></div><p>${esc(notice.text)}</p></section>`); }
+  if (notice && notice.page === UI.view && UI.view !== 'projects') { notice.until = notice.until || Date.now() + 9000; UI.pageNoticeTimer = setTimeout(() => { if (UI.pageNotice === notice) UI.DO.dismissnotice(); }, Math.max(0, notice.until - Date.now())); view.insertAdjacentHTML('afterbegin', `<section class="panel page-notice" role="status"><div class="phead"><h2>${esc(notice.title)}</h2><button class="btn sm" data-do="dismissnotice">Dismiss</button></div><p>${esc(notice.text)}</p></section>`); view.querySelector('.page-notice')._notice = notice; }
 };
 UI.DO.dismissnotice = () => { UI.pageNotice = null; UI.renderPageNotice(); };
 UI.render = fresh => {
@@ -496,14 +502,14 @@ UI.render = fresh => {
   const focus = document.activeElement, focusKey = focus && focus.dataset ? { do: focus.dataset.do, a: focus.dataset.a, b: focus.dataset.b } : null;
   const focusId = focus && focus.closest('#view') ? focus.id : null;
   const y = scrollY; DQ.hideTip && DQ.hideTip();
-  const id = UI.view; let html;
+  const id = UI.view; let html; if (fresh || id !== 'quests') UI.questOrder = null;
   try {
     if (D.SK[id] && !DQ.skillUnlocked(id)) html = UI.lockedPage(id);
     else if (['fishing', 'woodcutting', 'mining', 'thieving'].includes(id)) html = UI.V.gather(id);
     else if (['cooking', 'smithing', 'crafting'].includes(id)) html = UI.V.recipes(id);
     else html = UI.V[id]();
   } catch (e) { console.error(e); html = `<section class="panel"><h2>Something went wrong</h2><p class="dim">This page could not be drawn. Your progress is safe.</p></section>`; }
-  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice();
+  const v = UI.drawInto ? UI.drawInto($('#view')) : $('#view'); v.innerHTML = html; UI.renderPageNotice(); /* js/steady.js */
   [...v.children].forEach((el, i) => el.style.setProperty('--i', i));
   UI.collectProg(); UI.renderLog(); UI.upd(); if (id === 'activity') UI.chart();
   $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.a === id));

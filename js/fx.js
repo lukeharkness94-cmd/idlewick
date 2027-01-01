@@ -449,7 +449,7 @@ const notify = o => {
   const chime = () => { if (o.sound && ['quest', 'boss'].includes(o.kind) && !DQ.forecasting) DQ.sfx(o.sound); };
   if (DQ.ui && DQ.ui.view === DQ.notificationPage(o) && !['unlock','level','adv'].includes(o.kind)) {
     markSilent(o, urgent(o)); chime(); /* an urgent note shows in the page's own notice: seen, not unread */
-    if (urgent(o)) {
+    if (urgent(o) && o.key !== 'qnew') { /* the Quests page lists its new quests itself: no notice over the quest row (owner, 1 Jan 2027) */
       DQ.ui.pageNotice = { page: DQ.notificationPage(o), title: String(o.title || ''), text: String(o.text || '') };
       if (DQ.ui.renderPageNotice) DQ.ui.renderPageNotice();
     }

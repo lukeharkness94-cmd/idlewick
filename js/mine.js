@@ -88,5 +88,5 @@ Object.assign(UI.DO, {
   mineore: (i, id) => { if (Q.mineOre(+i, id)) { Q.sfx && Q.sfx('tab'); UI.render(false); } },
 });
 let seen = ''; const sig = () => { const z = mine(); return z.f.length + ':' + z.seam + ':' + Math.floor(z.g / Q.mineNext().need * 3); };
-if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'mining' && ST.on('mining') && document.querySelector('.stand-mine')) { const n = sig(); if (seen && n !== seen) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
+if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'mining' && ST.on('mining') && document.querySelector('.stand-mine')) { const n = sig(); if (seen && n !== seen && !UI.drawing) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
 })();

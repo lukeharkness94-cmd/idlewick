@@ -88,7 +88,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:14px}
 .btnrow{display:flex;gap:8px;align-items:center}.btnrow.wrap{flex-wrap:wrap}
 .linkbtn{background:none;border:0;color:var(--mute);font-size:var(--fs-tag);padding:0;text-decoration:underline;text-underline-offset:3px}.linkbtn:hover{color:var(--ink)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{background:none;border:1px solid transparent;color:var(--mute);padding:5px 14px;border-radius:99px;font-weight:var(--fw-strong);font-size:var(--fs-label);transition:all var(--t-base) var(--ease-settle)}
+.tab{background:none;border:1px solid transparent;color:var(--mute);padding:5px 14px;border-radius:99px;font-weight:var(--fw-strong);font-size:var(--fs-label);transition:background-color var(--t-base) var(--ease-settle),color var(--t-base) var(--ease-settle),border-color var(--t-base) var(--ease-settle),box-shadow var(--t-base) var(--ease-settle),opacity var(--t-base) var(--ease-settle)}
 .tab:hover{color:var(--ink);background:var(--panel2)}
 .tab.on{background:var(--panel2);color:var(--brass-hi);border-color:var(--line2)}
 .tab b{font-size:var(--fs-tag);color:var(--mute);margin-left:4px}
@@ -603,7 +603,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .hubdot.num{display:block;height:auto;padding:0 5px;font:var(--fw-strong) var(--fs-tag)/16px var(--f-mono);background:var(--brass);color:#1b1405;right:10px;top:4px}
 .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .subnav::-webkit-scrollbar{display:none}
-.stab{flex:none;position:relative;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:var(--fw-strong) var(--fs-meta) var(--f-body);transition:all var(--t-fast) var(--ease-settle)}
+.stab{flex:none;position:relative;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:var(--fw-strong) var(--fs-meta) var(--f-body);transition:background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle),border-color var(--t-fast) var(--ease-settle),box-shadow var(--t-fast) var(--ease-settle),opacity var(--t-fast) var(--ease-settle)}
 .stab:hover{color:var(--ink);border-color:var(--line2)}
 .stab.on{color:var(--ink);background:var(--panel2);border-color:var(--c,var(--brass));box-shadow:inset 0 -2px 0 var(--c,var(--brass))}
 .stab .ic{color:var(--c,var(--brass))}.stab b{font-size:var(--fs-tag);color:var(--c,var(--brass-hi))}
@@ -2457,7 +2457,7 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 /* Short messages (Nov 2026): at the bottom, or just above the button that was pressed, and always above pop-ups */
 #toastlayer{position:fixed;inset:0;pointer-events:none;z-index:300}
 .toast.at-btn{bottom:auto;transform:translate(-50%,-100%);animation-name:toast-near}
-@keyframes toast-near{0%{opacity:0;margin-top:6px}10%{opacity:1;margin-top:0}85%{opacity:1}100%{opacity:0}}
+@keyframes toast-near{0%{opacity:0;translate:0 6px}10%{opacity:1;translate:0 0}85%{opacity:1}100%{opacity:0}}
 
 /* Compact item tiles (Nov 2026): shop stock as small tiles (48px picture, name, price on one line) and backpack/bank
    slots at 64px, so a full pack or a long shop list fits without huge cards */
@@ -4695,6 +4695,8 @@ html:has(.home-glance) #hud .h-stats{display:revert}
 
 /* Now card label (Part C Task 24 B): the activity wraps to a second line instead of cutting off ("Fighting Mudling",
    "Fishing shrimp" read in full at 1440 × 900); same font size */
+/* always two lines tall, so the rail under it never moves as the creature changes (1 Jan 2027) */
+#nowcard .now-go{min-height:44px}
 #nowcard .now-go b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:var(--lh-tight);margin-right:-10px;padding-right:2px}
 
 /* while a pop-up is open, toasts drop in from the top so they never cover its Continue / Decide later footer (Part C Task 25) */
@@ -7097,7 +7099,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important;background-color:var(--act-fill)}
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.stand-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}
   @media (prefers-reduced-motion:reduce){:where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}}
   /* selected, current and pressed: a brass-tinted fill and a soft brass glow */

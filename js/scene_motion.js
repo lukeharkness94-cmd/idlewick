@@ -16,7 +16,7 @@ function effect(scene,cls,html,x,y){
  const older=scene.querySelectorAll('.scene-effect');if(older.length>12)older[0].remove();return el;
 }
 function fly(el,frames,options){
- const a=animate(el,frames,options);if(!a){el.remove();return;}const finish=a.onfinish,cancel=a.oncancel;
+ const a=animate(el,frames,{fill:'both',...options});/* it stays gone until it is taken away */if(!a){el.remove();return;}const finish=a.onfinish,cancel=a.oncancel;
  a.onfinish=()=>{finish?.();el.remove();};a.oncancel=()=>{cancel?.();el.remove();};
  return a;
 }
@@ -55,7 +55,7 @@ Q.on('workcycle',event=>{
  }else if(event.kind==='thieve')animate(target,[{filter:'brightness(1)'},{filter:'brightness(.8)',offset:.4},{filter:'brightness(1)'}],{duration:400});
 });
 const render=UI.render;
-UI.render=fresh=>{render(fresh);if(calm())for(const a of [...active])a.cancel();else resumeCatch();};
+UI.render=fresh=>{render(fresh);if(calm())for(const a of [...active])a.cancel();else if(UI.afterSteady)UI.afterSteady(resumeCatch);else resumeCatch();};
 /* partial redraws replace the scene without UI.render: pick the catch up on whichever scene is now showing */
 new MutationObserver(()=>{if(catchFx)resumeCatch();}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('visibilitychange',()=>{

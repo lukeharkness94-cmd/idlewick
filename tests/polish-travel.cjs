@@ -13,7 +13,7 @@
       the material sound lands with the first arrival, not before
    2  the save (JSON) is identical before and after every effect plays, and no effect draws from Math.random
    3  nothing waits: a second click mid-flight acts at once and finishes the flights; a key finishes them too
-   4  lists glide with stable keys: a quest moving from active to Ready, a choice card opening ahead of the locked ones,
+   4  lists glide with stable keys (the quest list holds still until the page opens again): a choice card opening ahead of the locked ones,
       backpack tiles when a stack appears or goes; keyboard focus and the list's scroll position survive the rebuild
    5  figures count from their old figure: a quest objective turns over (0 / 5 to 1 / 5), a backpack stack counts, a rail
       level turns over, the purse counts down on a spend
@@ -215,19 +215,22 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     /* ---- 4: lists glide with stable keys; focus and scroll survive ---- */
     await p.evaluate(() => { DQ.S.q = {}; DQ.go('quests'); DQ.ui.questTab = 'current'; DQ.ui.render(true); });
     const qs = await p.evaluate(() => { const D = DQ.data, rows = [...document.querySelectorAll('#view .qlist .qrow')].map(e => e.dataset.a); return rows; });
-    /* fixture: every quest in the Current list in progress; the last of one section then becomes ready, so it moves up */
+    /* fixture: every quest in the Current list in progress; the last of one section then becomes ready, so it belongs further up; the list
+       keeps its order while you are on it (owner, 1 Jan 2027) and sorts itself the next time the page opens */
     const target = await p.evaluate(rows => { const D = DQ.data; rows.forEach(id => { DQ.S.q[id] = { s: 'active', p: D.QM[id].obj.map(() => 0) }; }); DQ.ui.render(false);
       const now = [...document.querySelectorAll('#view .qlist .qrow')].map(e => e.dataset.a), main = now.filter(id => D.QM[id].main), side = now.filter(id => !D.QM[id].main);
       const sec = main.length > 1 ? main : side.length > 1 ? side : null; return sec ? sec[sec.length - 1] : null; }, qs);
     if (target) {
       const before = await p.evaluate(id => { const el = document.querySelector(`#view .qrow[data-a="${id}"]`), list = document.querySelector('#view .qlist'); el.focus(); return { i: [...document.querySelectorAll('#view .qrow')].indexOf(el), y: el.getBoundingClientRect().top, scroll: list.scrollTop }; }, target);
       s0 = await stats(p);
-      const after = await untouched('a quest gliding to Ready', id => { const q = DQ.data.QM[id], st = DQ.S.q[id]; st.p = q.obj.map(o => o.n); st.s = 'ready'; DQ.ui.render(false);
+      const after = await untouched('a quest turning Ready', id => { const q = DQ.data.QM[id], st = DQ.S.q[id]; st.p = q.obj.map(o => o.n); st.s = 'ready'; DQ.ui.render(false);
         const el = document.querySelector(`#view .qrow[data-a="${id}"]`), list = document.querySelector('#view .qlist');
         return { i: [...document.querySelectorAll('#view .qrow')].indexOf(el), ready: el.classList.contains('ready'), anim: el.getAnimations().some(a => a.effect && a.effect.getKeyframes().some(k => /translate/.test(k.transform || ''))), focus: document.activeElement === el, scroll: list.scrollTop }; }, target);
-      assert.ok(after.ready, 'fixture: the quest is ready'); assert.ok(after.i < before.i, `it moved up the Current list (${before.i} to ${after.i})`);
-      assert.ok(after.anim, 'it glides from its old place'); assert.ok((await stats(p)).glides > s0.glides);
+      assert.ok(after.ready, 'fixture: the quest is ready'); assert.equal(after.i, before.i, 'it keeps its place while you look at the list');
+      assert.ok(!after.anim, 'and nothing in the list moves');
       assert.ok(after.focus, 'keyboard focus stays on it'); assert.equal(after.scroll, before.scroll, 'the list keeps its scroll position');
+      const later = await p.evaluate(id => { DQ.go('overview'); DQ.go('quests'); return [...document.querySelectorAll('#view .qrow')].findIndex(e => e.dataset.a === id); }, target);
+      assert.ok(later < before.i, `opening the page again sorts it up the list (${before.i} to ${later})`);
     } else console.log('note: no second new quest for the glide fixture');
     /* a choice card opening ahead of the locked ones */
     await p.evaluate(() => { DQ.go('woodcutting'); DQ.ui.render(true); });

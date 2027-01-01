@@ -97,5 +97,5 @@ Object.assign(UI.DO, {
 });
 /* a tree that has reached its next size is drawn again; so is the page when one comes down */
 let seen = ''; const sig = () => { const z = grove(); return z.t.map(p => (p ? p.k + stage(p) + p.p : '-')).join() + z.old.n + Math.floor(z.old.g / Q.groveOldNeed() * 3); };
-if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'woodcutting' && ST.on('woodcutting') && document.querySelector('.stand-grove')) { const n = sig(); if (seen && n !== seen) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
+if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'woodcutting' && ST.on('woodcutting') && document.querySelector('.stand-grove')) { const n = sig(); if (seen && n !== seen && !UI.drawing) { seen = n; UI.render(false); } seen = n; } else seen = ''; return r; }; }
 })();

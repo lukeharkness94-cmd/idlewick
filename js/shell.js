@@ -93,23 +93,26 @@ UI.B.hubdot = (e, h) => {
 const GROUP = { mastery: 'skillsummary', achievements: 'skillsummary' };
 UI.journalGroupOf = p => GROUP[p] || p;
 DQ.on && DQ.on('toweropen', () => { if (UI.hubOf(UI.view)?.id === 'combat') subnav(); });
+/* the bar's tabs are only rebuilt when they differ, so a click on the page never makes them blink or lose the pointer
+   (owner, 1 Jan 2027). The page's own tabs are swapped by hoistTabs, which follows every call. */
+const putNav = (el, html) => { const nav = el.querySelector(':scope > .subnav'); if (nav && el._nav === html) return false; el._nav = html; for (const c of [...el.children]) if (!c.classList.contains('page-tabs')) c.remove(); if (html) el.insertAdjacentHTML('afterbegin', html); return true; };
 const subnav = () => {
   const h = UI.hubOf(UI.view), el = $('#subnav'); if (!el) return;
-  if (h.pages.length === 1 || UI.view === 'settings') { el.innerHTML = ''; return; } /* Settings is reached by its own button: no backpack tabs over it (owner, 22 Dec 2026) */
+  if (h.pages.length === 1 || UI.view === 'settings') { putNav(el, ''); return; } /* Settings is reached by its own button: no backpack tabs over it (owner, 22 Dec 2026) */
   if (h.id === 'journal') {
     const main = UI.journalGroupOf(UI.view), tab = (p, cls = '') => `<button class="stab ${cls} ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || 'gear')}<span>${TAB[p]?.[0] || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`;
     /* every Journal page is a tab all the time (owner, 18 Dec 2026): a group's second pages sit beside their main one */
     const html = ['bestiary', 'museum', 'journal', 'skillsummary'].map((p, i) => tab(p, (p === main ? 'group-on ' : '') + (i ? 'stab-group' : '')) + Object.keys(GROUP).filter(k => GROUP[k] === p).map(k => tab(k, 'stab-sub')).join('')).join('');
-    el.innerHTML = `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`; return;
+    putNav(el, `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`); return;
   }
   const pages = h.pages.filter(p => p !== 'arts' && p !== 'settings' && (p !== 'bellraids' || (DQ.raidsOpen && DQ.raidsOpen())) && ((!(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
-  if(h.id==='skills'){el.innerHTML='';return;}
+  if(h.id==='skills'){putNav(el,'');return;}
   /* desktop: Shop has its own place in the top bar, so it is not also a Town tab and shows no Town tabs (owner, 4 Dec) */
-  if(h.id==='town'){if(UI.view==='shop'){el.innerHTML='';return;}pages.splice(pages.indexOf('shop'),1);}
+  if(h.id==='town'){if(UI.view==='shop'){putNav(el,'');return;}pages.splice(pages.indexOf('shop'),1);}
   const tabs = pages.map(p => p === 'tower' && DQ.towerOpen && !DQ.towerOpen()
     ? `<button class="stab" disabled data-a="tower" data-tip="text:Trial tower unlocks at Combat ${D.TOWER_MIN}">${ico('lock')}<span>Trial tower, Combat ${D.TOWER_MIN}</span></button>`
     : `<button class="stab ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || D.SK[p]?.id || 'gear')}<span>${TAB[p]?.[0] || D.SK[p]?.name || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`).join('');
-  el.innerHTML = `<nav class="subnav ${h.id}" aria-label="${h.name} pages">${tabs}</nav>`;
+  if (!putNav(el, `<nav class="subnav ${h.id}" aria-label="${h.name} pages">${tabs}</nav>`)) return;
   /* centre the active tab by scrolling the tab strip sideways only, never the page */
   const bar = $('.subnav', el), on = $('.stab.on', el); if (bar && on) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   if (bar) { const fade = () => { bar.classList.toggle('fade-l', bar.scrollLeft > 4); bar.classList.toggle('fade-r', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4); }; fade(); bar.addEventListener('scroll', fade, { passive: true }); }
@@ -131,10 +134,10 @@ const prevRender = UI.render;
    page's own tabs (Surveys / Atlas, The yard / Capture, a style's book and yard...) join the page bar after any group tabs,
    with the pinned quest on the right, and nothing behind them */
 const PAGE_TABS = '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs';
-const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); if (!t) return;
+const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); const was = el && el.querySelector(':scope > .page-tabs'); if (!t) { if (was) was.remove(); return; }
   /* a page tab that only opens a page the group tabs already offer (the style pages' Fight) is said once */
   const have = new Set($$('.subnav [data-do="go"]', el).map(b => b.dataset.a)); $$('[data-do="go"]', t).forEach(b => { if (have.has(b.dataset.a)) b.remove(); });
-  t.classList.add('page-tabs'); el.appendChild(t); };
+  t.classList.add('page-tabs'); const html = t.outerHTML; if (was && was._html === html) { t.remove(); return; } t._html = html; if (was) was.remove(); el.appendChild(t); };
 UI.render = fresh => {
   prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
