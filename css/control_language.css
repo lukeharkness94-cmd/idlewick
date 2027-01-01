@@ -439,3 +439,6 @@ html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs>.btn{p
 :root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.activity-detail{grid-column:1!important;grid-row:2/4!important}
 :root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.depth.beside{grid-column:2!important;grid-row:3!important;align-self:start!important;margin:0!important}
 }
+
+/* a control that lifted out from under the pointer stays flat until the pointer leaves (js/ui_feel.js) */
+@layer controls{:root [data-edge][data-edge]{translate:none!important}}

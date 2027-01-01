@@ -523,7 +523,7 @@ const burst = (rig, kind) => {
   const cols = FX[kind], n = kind === 'ripple' ? 2 : 5, up = kind === 'dust' || kind === 'chips' ? 1 : -1;
   for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.background = cols[i % cols.length]; if (kind === 'ripple' || kind === 'splash') s.classList.add('wide');
     rig.fx.appendChild(s); const dx = (i - n / 2) * (kind === 'sparks' ? 4 : 3) * (kind === 'ripple' ? 3 : 1), dy = kind === 'ripple' ? 0 : -(6 + (i % 3) * 5);
-    try { s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px)`, opacity: .9, offset: .35 }, { transform: `translate(${dx * 1.6}px,${dy + 18 * (up > 0 ? 1 : .4)}px)`, opacity: 0 }], { duration: 420 + i * 40, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => s.remove(), () => s.remove()); } catch (e) { s.remove(); } }
+    try { s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px)`, opacity: .9, offset: .35 }, { transform: `translate(${dx * 1.6}px,${dy + 18 * (up > 0 ? 1 : .4)}px)`, opacity: 0 }], { duration: 420 + i * 40, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).finished.then(() => s.remove(), () => s.remove()); } catch (e) { s.remove(); } }
   const tgt = rig.sc.querySelector(rig.spec.station ? '.work-station' : '.scene-target');
   if (tgt && (kind === 'chips' || kind === 'sparks' || kind === 'dust')) try { tgt.animate([{ translate: '0 0' }, { translate: '2px 0' }, { translate: '-1px 0' }, { translate: '0 0' }], { duration: 160, composite: 'add' }); } catch (e) { /* older browsers: no give */ }
 };

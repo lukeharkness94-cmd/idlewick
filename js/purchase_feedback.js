@@ -35,7 +35,7 @@ function celebrate(id, gained, from) {
     { translate: '0 0', scale: '1', opacity: 1 },
     { translate: `${dx * .5}px ${dy * .5 + lift}px`, scale: '1.15', opacity: 1, offset: .45 },
     { translate: `${dx}px ${dy}px`, scale: '.45', opacity: .85 }
-  ], { duration: 650, easing: 'cubic-bezier(.4,.1,.3,1)' });
+  ], { duration: 650, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'both' });
   anim.onfinish = anim.oncancel = () => fly.remove();
 }
 const chimes = () => (DQ.audioStats ? DQ.audioStats().played.buy || 0 : 0);

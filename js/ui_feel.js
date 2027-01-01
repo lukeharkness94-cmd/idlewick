@@ -101,7 +101,7 @@ const launch = (id, n, ev, tier) => {
     { translate: '0 -14px', scale: '1', opacity: 1, offset: .14 },
     { translate: `${dx * .45}px ${dy * .45 + lift}px`, scale: '1', opacity: 1, offset: .55 },
     { translate: `${dx}px ${dy}px`, scale: '.5', opacity: .9 }
-  ], { duration: Math.round(((DQ.WEIGHT && DQ.WEIGHT.T.find.flight) || .76) * 1000), easing: 'cubic-bezier(.45,.05,.35,1)' });
+  ], { duration: Math.round(((DQ.WEIGHT && DQ.WEIGHT.T.find.flight) || .76) * 1000), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
   let landed = false; const land = () => { if (landed) return; landed = true; fly.remove(); if (!quiet()) gulp(packTarget()); };
   anim.onfinish = land; anim.oncancel = () => { landed = true; fly.remove(); };
   if (tier && tier.glint && DQ.weight) DQ.weight.track(anim);
@@ -180,7 +180,7 @@ DQ.flowXp = (sk, amount, fromEl) => {
       ...round,
       { translate: `calc(-50% + ${dx * .9}px) ${dy * .9}px`, scale: '.7', opacity: .95, offset: .86 },
       { translate: `calc(-50% + ${dx}px) ${dy}px`, scale: '.55', opacity: 0 }
-    ], { duration: 1150, easing: 'ease-in-out' });
+    ], { duration: 1150, easing: 'ease-in-out', fill: 'both' });
     const end = ok => { f.remove(); finish(); if (ok && !quiet()) arrive(railRow(sk)); };
     anim.onfinish = () => end(true); anim.oncancel = () => end(false);
     setTimeout(() => { if (f.isConnected) end(true); }, 2400); /* a backstop: the bar is never held for long */
@@ -332,4 +332,13 @@ DQ.on('shop', () => setTimeout(mark, 0));
     if (document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver && localStorage['idlewick.sweep'] !== '1') return;
     const r = b.getBoundingClientRect(), z = DQ.zoom || 1, s = document.createElement('i'); s.className = 'lw-sweep'; s.setAttribute('aria-hidden', 'true');
     s.style.cssText = `left:${r.left / z}px;top:${r.top / z}px;width:${r.width / z}px;height:${r.height / z}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 400); }, true);
+/* ---------- a lift never shakes (owner, 1 Jan 2027: "no jittering") ----------
+   A control rises a pixel or two under the pointer. With the pointer on its bottom edge it rose away from it, dropped back
+   and rose again for as long as the pointer stayed there. One that slips out from under the pointer like that stays flat
+   ([data-edge], css/control_language.css) until the pointer has really left. */
+let edge = null; const NEAR = 4, beside = (el, e) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left - NEAR && e.clientX <= r.right + NEAR && e.clientY >= r.top - NEAR && e.clientY <= r.bottom + NEAR; };
+const flat = el => { if (edge && edge !== el) edge.removeAttribute('data-edge'); edge = el; if (el) el.setAttribute('data-edge', ''); };
+document.addEventListener('pointerout', e => { const el = e.target && e.target.closest && e.target.closest('button,[data-do],[role=button],.illustrated-card,.qrow,.slot,.eq,.btn');
+  if (!el || el === edge || (e.relatedTarget && el.contains(e.relatedTarget)) || !beside(el, e)) return; flat(el); }, { passive: true });
+document.addEventListener('pointermove', e => { if (edge && !(edge.isConnected && beside(edge, e))) flat(null); }, { passive: true });
 })();

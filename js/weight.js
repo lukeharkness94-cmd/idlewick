@@ -112,7 +112,7 @@ const light = (scene, at, col, scale) => {
   Object.assign(el.style, { left: Math.round((a.left + a.width / 2 - r.left) / z - w / 2) + 'px', top: Math.round((a.top + a.height * .62 - r.top) / z - h / 2) + 'px', width: w + 'px', height: h + 'px', backgroundImage: `url("${glowUrl(col)}")` });
   scene.appendChild(el); stats.lights++;
   const peak = T.find.lightPeak / T.find.light;
-  const anim = el.animate([{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1', offset: peak }, { opacity: 0, scale: '1.08' }], { duration: ms(T.find.light), easing: 'cubic-bezier(.16,1,.3,1)' });
+  const anim = el.animate([{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1', offset: peak }, { opacity: 0, scale: '1.08' }], { duration: ms(T.find.light), easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' });
   anim.onfinish = anim.oncancel = () => el.remove(); track(anim);
 };
 const answerFind = (f, where) => {
@@ -173,7 +173,7 @@ const flushSale = () => {
     Object.assign(c.style, { left: x0 + 'px', top: y0 + 'px' }); document.body.appendChild(c); stats.coins++;
     const dx = x1 - x0, dy = y1 - y0, lift = Math.min(-36, dy * .3 - 36) - (i % 3) * 6;
     const anim = c.animate([{ translate: '0 0', opacity: 0 }, { translate: `0 -8px`, opacity: 1, offset: .12 }, { translate: `${dx * .5}px ${dy * .5 + lift}px`, opacity: 1, offset: .5 }, { translate: `${dx}px ${dy}px`, opacity: 1 }],
-      { duration: ms(T.sale.flight), delay: ms(i * T.sale.stagger), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'backwards' });
+      { duration: ms(T.sale.flight), delay: ms(i * T.sale.stagger), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
     const land = () => { c.remove(); if (i === 0 && to.isConnected && !calm()) { to.classList.remove('lw-take'); void to.offsetWidth; to.classList.add('lw-take'); setTimeout(() => to.classList.remove('lw-take'), ms(T.sale.take) + 40); } };
     anim.onfinish = land; anim.oncancel = () => c.remove(); track(anim);
   }

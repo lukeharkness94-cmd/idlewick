@@ -148,7 +148,9 @@ const loop = now => {
   if (n.job === 'burgle') { const B = Q.burgleInfo(n.id), lay = S.lay; paint(T, compose(S, B.done.map(k => lay.rooms.findIndex(R => R.r === B.rooms[k])).sort()), 'b|' + B.done.join(','));
     const to = spotOf(lay, B.room); let pos = { x: to.x, y: to.y, dir: 1 }, walking = false;
     if (act && w && !still) { const spec = rig && rig.spec, c = spec && Q.workCycle ? Q.workCycle(act, spec) : null, tw = (spec && spec.walk) || .3, t = c ? c.elapsed / Math.max(1, act.dur - (act.rest || 0)) : 1;
-      if (t < tw) { const from = B.step === 0 ? entryOf(lay, Q.thiefWay('burgle').id, B.room) : spotOf(lay, B.rooms[B.step - 1]); pos = along(pathOf(lay, from, to), Math.min(1, t / tw * 1.08)); walking = t / tw < .93; } }
+      /* starting again (caught, or every room done) they walk from where they stand, never there in one frame (owner, 1 Jan 2027) */
+      if (t < tw) { const from = T.was && T.wasAct === act ? T.was : B.step === 0 ? entryOf(lay, Q.thiefWay('burgle').id, B.room) : spotOf(lay, B.rooms[B.step - 1]); pos = along(pathOf(lay, from, to), Math.min(1, t / tw * 1.08)); walking = from !== to && Math.hypot(from.x - to.x, from.y - to.y) > .05 && t / tw < .93; }
+      else { T.was = to; T.wasAct = act; } }
     const cam = camTo(T, sc, S, pos.x * MPX, now, still);
     /* a short scene crops from the top; when the hero is upstairs it pans up instead, cropping the ground */
     const want = Math.max(0, GROUND + to.y * MPX + 31 + 4 - sc.clientHeight / PX); T.camY = T.camY == null || still ? want : T.camY + (want - T.camY) * Math.min(1, ((now - (T.camYT || now)) / 1000) * 3); T.camYT = now;

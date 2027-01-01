@@ -506,6 +506,13 @@ const arrive = (f, now) => {
   drawFoe(f, pose); place(f, pose, f.s);
   if (!f.seenAt && M.foeShown().visible) f.seenAt = now;
 };
+/* one creature taking another's place part-way through its fall: the body fades as the new one comes up, so neither is
+   there or gone in a single frame (1 Jan 2027) */
+const swapFade = f => { const el = f.el, cv = f.cv || el.querySelector('canvas'); if (!cv || !cv.width || !el.parentElement) return;
+  const ar = el.offsetParent || el.parentElement, a = ar.getBoundingClientRect(), r = cv.getBoundingClientRect(), z = Q.zoom || 1, g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height; g.getContext('2d').drawImage(cv, 0, 0);
+  g.className = 'cm-swap'; g.setAttribute('aria-hidden', 'true'); g.style.cssText = `position:absolute;pointer-events:none;image-rendering:pixelated;left:${(r.left - a.left) / z}px;top:${(r.top - a.top) / z}px;width:${r.width / z}px;height:${r.height / z}px`;
+  ar.appendChild(g); g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'both' }).finished.then(() => g.remove(), () => g.remove());
+  cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); };
 const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
   /* the next creature of the same kind is already in the fight (no tracking between them) while the last one still
@@ -524,6 +531,7 @@ const heroAttack = (p, t0, w) => {
   const arriveBy = SHOT.has(mv) ? t0 + H.release * 1000 - 40 : imp - 120;
   if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
     // A quick rematch gets a short entrance from nearby, never the prior corpse.
+    swapFade(f);
     f.queue.length = 0;
     f.deadUntil = t0;
     begin(f, 'approach', t0, { revive: true, blend: 0, k: 3.5, from: 12 });
