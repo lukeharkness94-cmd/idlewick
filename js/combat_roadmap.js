@@ -97,7 +97,7 @@ const parse = key => { const p = String(key || '').split(':'), kind = p[0], a = 
   return null; };
 /* do the pick in this town: Where to fight's selection, the challenge's tile, or the tower */
 const pickHere = p => {
-  if (p.kind === 'area' || p.kind === 'mon') { UI.cwArea = p.area; UI.cwCreature = p.kind === 'mon' ? p.id : null; UI.cwTab = 'areas'; close(false);
+  if (p.kind === 'area' || p.kind === 'mon') { UI.cwArea = p.area; UI.cwCreature = p.kind === 'mon' ? p.id : null; UI.taskChoice.combat = null; UI.cwTab = 'areas'; close(false);
     if (fightAct()) { UI.cwPeek = true; UI.render(false); } else if (document.querySelector('#view .cw-window')) UI.DO.cwchoose(p.area, UI.cwCreature); else UI.render(false);
     const win = document.querySelector('#view .cw-window'), el = win && win.querySelector(`${p.kind === 'mon' ? '.cw-creature-choice' : '.cw-area-choice'}[aria-pressed="true"]`); if (el) el.focus({ preventScroll: true });
     return true; }

@@ -14,7 +14,7 @@
   const bossOf = () => (D.MONLIST || []).find(m => m.boss && m.town === S().town);
   const POPS = [
     { key: 'prep', label: 'Prepare', ic: 'info', title: 'Preparation', from: '.combat-side .battle-brief',
-      badge: () => { const m = focus(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null; return d ? { t: d.label, tone: d.key === 'easy' ? 'ok' : d.key === 'deadly' || d.key === 'hard' ? 'bad' : 'warn' } : null; } },
+      badge: () => { const m = DQ.combatPick(), open = m ? null : DQ.combatArea(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null; return d ? { t: d.label, tone: d.key === 'easy' ? 'ok' : d.key === 'deadly' || d.key === 'hard' ? 'bad' : 'warn' } : null; } },
     { key: 'gear', label: 'Equipment', ic: 'bag', title: 'Equipment', go: 'character',
       badge: () => { const slots = ['head', 'body', 'legs', 'shield', 'weapon', 'amulet', 'ring'], n = slots.filter(k => S().equip[k]).length; return { t: `${n}/${slots.length} worn`, tone: n < 4 ? 'warn' : '' }; } },
     { key: 'food', label: 'Food', bar: false, ic: 'heart', title: 'Food', from: '.combat-col .combat-supplies',
@@ -52,6 +52,7 @@
   /* how long your food lasts against this creature (a dry-run forecast with your gear); opens the food plan */
   const foodPill = (heal, tight) => { if (isFinite(DQ.mealsLeft())) return ''; /* the Food panel counts this fight's meals */ let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
     if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
+    if (!DQ.combatPick()) return `<span class="rl-i cx-pick">${ico('food')} Pick a creature to see how long your food lasts</span>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
     if (e.died) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:${esc(DQ.monName(e.m))} beats you however much you eat. Wear better armour or pick a weaker creature">! ${ico('food')} Too strong</button>`;
     const low = e.minutes < 30, long = DQ.expeditionSpan(e.minutes), said = (/^\d/.test(long) ? 'about ' : '') + long; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ${esc(said)} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} ${esc(said.replace(/^./, c => c.toUpperCase()))}</button>`; };
@@ -64,10 +65,10 @@
     if (a && R.includes(a)) return a; const m = focus(), ar = m && DQ.areaForMonster && DQ.areaForMonster(m.id); if (ar && R.includes(ar.id)) return ar.id;
     const t = S().town; return R.includes(t + ':0') ? t + ':0' : R.includes(t + ':1') ? t + ':1' : null; };
   const header = () => {
-    const m = focus(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null, heal = foodHeal(), slots = ['head', 'body', 'legs', 'shield', 'weapon', 'amulet', 'ring'], worn = slots.filter(k => S().equip[k]).length;
+    const m = DQ.combatPick(), open = m ? null : DQ.combatArea(), d = m && DQ.dangerOf ? DQ.dangerOf(m) : null, heal = foodHeal(), slots = ['head', 'body', 'legs', 'shield', 'weapon', 'amulet', 'ring'], worn = slots.filter(k => S().equip[k]).length;
     const fighting = DQ.act && DQ.act.kind === 'fight', fm = fighting && D.MON[DQ.act.id], tm = fm || m;
-    const met = tm && ((S().beast.kills[tm.id] || 0) > 0 || fighting), nm = tm ? (met ? tm.name : 'Unknown creature') : 'Choose where to fight';
-    const area = tm && !tm.boss && !tm.mini && DQ.areaForMonster ? DQ.areaForMonster(tm.id) : null, areaName = fighting && DQ.act.area && D.AREAS ? ((Object.values(D.AREAS).flat().find(x => x.id === DQ.act.area) || {}).name || '') : area ? area.name : '';
+    const met = tm && ((S().beast.kills[tm.id] || 0) > 0 || fighting), nm = tm ? (met ? tm.name : 'Unknown creature') : open ? open.name : 'Choose where to fight';
+    const area = tm ? !tm.boss && !tm.mini && DQ.areaForMonster ? DQ.areaForMonster(tm.id) : null : open, areaName = fighting && DQ.act.area && D.AREAS ? ((Object.values(D.AREAS).flat().find(x => x.id === DQ.act.area) || {}).name || '') : area ? area.name : '';
     const tone = d ? (d.key === 'easy' ? 'ok' : d.key === 'fair' ? 'warn' : 'bad') : '';
     const go = fighting ? `<button class="btn cx-go" data-do="stop">Retreat</button>`
       : tm && (tm.boss || tm.mini || tm.tower) ? (DQ.combatLvl() >= ((tm.boss || tm.mini).req || 0) ? `<button class="btn primary cx-go" data-do="act" data-a="fight" data-b="${tm.id}">Challenge</button>` : `<button class="btn cx-go" disabled>Combat ${(tm.boss || tm.mini).req}</button>`)

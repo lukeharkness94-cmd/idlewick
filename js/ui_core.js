@@ -432,8 +432,16 @@ UI.foodChips = () => {
 };
 /* One selected encounter for the whole combat page: the creature you are fighting, else the one you last chose,
    else the first ordinary creature here. The arena preview, the preparation brief and the start control all use it. */
-DQ.combatFocus = () => { const town = S().town, mons = D.MONLIST.filter(m => m.town === town); const f = DQ.act && DQ.act.kind === 'fight' && D.MON[DQ.act.id];
-  if (f) return f; const c = D.MON[UI.taskChoice.combat]; return c && c.town === town ? c : mons.find(m => !m.boss) || mons[0]; };
+/* what you picked: the fight, else a fight a route or the board sent you to, else the creature clicked in Where to fight, else
+   the one a quest wants here; null when nothing is picked. What is said about "this creature" (how long your food lasts, the
+   danger) reads this, never a creature nobody chose (owner, 1 Jan 2027) */
+DQ.combatPick = () => { const town = S().town, here = id => { const m = id && D.MON[id]; return m && m.town === town ? m : null; }; const f = DQ.act && DQ.act.kind === 'fight' && D.MON[DQ.act.id]; if (f) return f;
+  const c = here(UI.taskChoice.combat) || here(UI.cwCreature); if (c) return c;
+  const q = here(DQ.questHuntTarget ? DQ.questHuntTarget() : null), a = q && !q.boss && !q.hl && DQ.areaForMonster && DQ.areaForMonster(q.id); return a && (!UI.cwArea || UI.cwArea === a.id || !(DQ.combatAreas ? DQ.combatAreas(town) : []).some(x => x.id === UI.cwArea)) ? q : null; };
+/* the area open in Where to fight */
+DQ.combatArea = () => { const areas = DQ.combatAreas ? DQ.combatAreas(S().town) : (D.AREAS || {})[S().town] || [], p = DQ.combatPick(), a = p && DQ.areaForMonster && DQ.areaForMonster(p.id); return areas.find(x => x.id === UI.cwArea) || areas.find(x => a && x.id === a.id) || areas.find(x => x.id === (S().hunt || {}).area) || areas[0] || null; };
+DQ.combatFocus = () => { const p = DQ.combatPick(); if (p) return p; const a = DQ.combatArea(), first = a && a.monsters[0] && D.MON[a.monsters[0].id]; if (first) return first;
+  const mons = D.MONLIST.filter(m => m.town === S().town); return mons.find(m => !m.boss && !m.hl) || mons[0]; };
 /* Danger is a labelled judgement, not a colour legend: from the level gap, with the words always shown. */
 DQ.dangerOf = m => { const d = m.cl - DQ.combatLvl(); return d <= 3 ? { key: 'easy', label: 'Low danger', why: `level ${m.cl}, you are combat ${DQ.combatLvl()}` } : d <= 14 ? { key: 'fair', label: 'Moderate danger', why: `level ${m.cl} is above your combat ${DQ.combatLvl()}` } : { key: 'hard', label: 'High danger', why: `level ${m.cl} is far above your combat ${DQ.combatLvl()}` }; };
 UI.V.combat = () => {

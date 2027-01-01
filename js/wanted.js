@@ -112,8 +112,10 @@ UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantPr
     <div class="wt-acts">${btn}${drop}</div></section>`; };
 const payTip = w => { const r = DQ.regionWarrants(w.town), it = r.piece && D.ITEMS[r.piece], town = (D.TOWN[w.town] || {}).name || w.town;
   return `Paid on hand-in, and the ${w.areaName} gets a stamp.${it && !r.got ? ` Serve every ${town} warrant (${r.done} of ${r.n}) for ${it.name}: ${it.unique.text}.` : ''}`; };
+/* an area's warrants, in words, and the way to where they are taken and handed in (owner, 1 Jan 2027, in place of two dots) */
 UI.wantedStamp = area => { const s = DQ.areaStamps(area); if (!s.length || !DQ.wantedOpen()) return '';
-  const n = s.filter(Boolean).length; return `<span class="wt-stamps ${n === s.length ? 'all' : ''}" data-tip="text:Warrants paid here: ${n} of ${s.length}">${s.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>`; };
+  const n = s.filter(Boolean).length; return `<button type="button" class="btn sm wt-stamps ${n === s.length ? 'all' : ''}" data-do="wantedboard" data-tip="text:Rook’s warrants are taken and handed in on the Notice board">${ico('quest')}<span>${n}/${s.length} warrants completed here</span></button>`; };
+UI.DO.wantedboard = () => { if (UI.placeName) UI.returnTo = { page: 'combat', label: UI.placeName('combat') }; UI.DO.noticeopen('wanted'); };
 UI.wantedTag = mon => { const p = DQ.warrantProgress(); return p && p.w.mon === mon ? '<span class="wt-tag" aria-hidden="true">Wanted</span>' : ''; };
 UI.wantedFoeRow = mon => { const p = DQ.warrantProgress(); if (!p || p.w.mon !== mon) return '';
   return `<div class="cw-ft-row wt-foe"><span class="cw-chip-k">Warrant</span><b>${p.got} / ${p.w.n}</b>${tally(p.got, p.w.n, 'sm')}</div>`; };

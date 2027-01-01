@@ -27,7 +27,7 @@ const dryRun = monId => {
   return res;
 };
 Q.expedition = () => {
-  const m = Q.combatFocus && Q.combatFocus(); if (!m || m.town !== S().town || Q.forecasting) return null;
+  const m = Q.combatPick && Q.combatPick(); if (!m || m.town !== S().town || Q.forecasting) return null;
   /* a choice (creature, gear, food, spell, how you fight) is worked out again at once; levels creeping up in a fight wait their turn */
   const s = S(), have = meals(), who = JSON.stringify([m.id, s.equip, s.ammo && s.ammo.id, Q.foods ? Q.foods() : [], s.abilities, s.style, s.spell, s.defPace, s.settings, s.town]), key = who + JSON.stringify([Q.combatLvl(), Q.maxHp()]);
   let c = rates.get(who);
