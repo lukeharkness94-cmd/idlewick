@@ -17,7 +17,7 @@ const HOUR = 3600000, CAP = 24;
 /* price (coins and materials) and rent an hour: rent is a thirtieth of the coin price, so each pays back in 30 hours */
 const H = (coins, mats, rent, name, line) => ({ cost: { coins, ...mats }, rent, name, line });
 D.HOUSES = {
-  willowbrook: H(6000, { log_birch: 40, bar_bronze: 10 }, 200, 'Timber cottage', 'Low beams and a good hearth. The door sticks when it’s wet.'),
+  willowbrook: H(6000, { log_hazel: 40, bar_bronze: 10 }, 200, 'Timber cottage', 'Low beams and a good hearth. The door sticks when it’s wet.'),
   mossbarrow: H(9000, { log_oak: 40, bar_bronze: 20 }, 300, 'Farmhouse', 'It smells of bread and hay, and mostly hay.'),
   saltmere: H(15000, { plank_oak: 30, bar_iron: 15 }, 500, 'Harbour cottage', 'A round window facing the boats, and salt on everything.'),
   ironpeak: H(30000, { plank_willow: 30, bar_steel: 15 }, 1000, 'Hold chamber', 'Cut into the rock. It’s warm and dry, and very quiet.'),

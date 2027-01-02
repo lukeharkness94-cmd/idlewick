@@ -118,7 +118,8 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 ### 2 Jan 2027: a full run, and the peaceful road out of Withy Green
 
 The owner asked for the full suite (285 files, 51 minutes): 271 passed, `polish-travel` was flaky, 13 failed. Four things in the game or its
-tools were wrong. Withy Green asked for birch, which grows past its own gate, so it could not be restored before Grubnash fell: it takes hazel now.
+tools were wrong. Withy Green asked for birch, which grows past its own gate, so it could not be restored before Grubnash fell: it takes hazel now,
+its town house (and so the house's upgrades and the town's improvements) included.
 With no food and no creature picked, Combat's food button did nothing when clicked: it is a plain line now. The Combat title was missing for
 most of a second after a retreat (js/combat_window.js `windowTitle`). `scripts/sim-bosses.cjs` and `sim-uniques.cjs` tripped over the withy eel, which is only
 eaten as a pie. The other tests were written for older rules (no creature picked for you, each stage's own wood, more decor, no first

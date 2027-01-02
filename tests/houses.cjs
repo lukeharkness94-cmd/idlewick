@@ -21,15 +21,15 @@ const assert = require('node:assert/strict');
       /* only a town you have reached */
       out.unreached = DQ.houseWhy('saltmere'); S.coins = 0;
       out.short = DQ.houseWhy('willowbrook');
-      S.coins = 20000; DQ.give('log_birch', 50); DQ.give('bar_bronze', 12);
+      S.coins = 20000; DQ.give('log_hazel', 50); DQ.give('bar_bronze', 12);
       /* a failed save spends nothing */
       const save0 = DQ.save; DQ.save = () => false; out.failBuy = DQ.houseBuy('willowbrook'); DQ.save = save0;
-      out.afterFail = [DQ.S.coins, DQ.have('log_birch'), DQ.have('bar_bronze'), DQ.houseOwned('willowbrook')];
+      out.afterFail = [DQ.S.coins, DQ.have('log_hazel'), DQ.have('bar_bronze'), DQ.houseOwned('willowbrook')];
       /* a forecast spends nothing */
       DQ.forecasting = true; out.inForecast = DQ.houseBuy('willowbrook'); DQ.forecasting = false;
       const url0 = DQ.sceneUrl('willowbrook');
       out.bought = DQ.houseBuy('willowbrook'); const S2 = DQ.S;
-      out.spent = [S2.coins, DQ.have('log_birch'), DQ.have('bar_bronze')]; out.again = DQ.houseBuy('willowbrook'); out.spentOnce = S2.coins;
+      out.spent = [S2.coins, DQ.have('log_hazel'), DQ.have('bar_bronze')]; out.again = DQ.houseBuy('willowbrook'); out.spentOnce = S2.coins;
       out.sceneChanged = DQ.sceneUrl('willowbrook') !== url0;
       /* rent by game time, whole hours, at most 24 */
       out.zero = DQ.houseBox('willowbrook'); S2.gameTime += 2.5 * HOUR; out.twoAndHalf = DQ.houseBox('willowbrook');
@@ -75,7 +75,7 @@ const assert = require('node:assert/strict');
     const u = await p.evaluate(() => { const S = DQ.S, D = DQ.data, HOUR = 3600000, out = {}, A = DQ.pixelArt;
       out.costs = [0, 1, 2].map(i => DQ.houseUpCost('willowbrook', i).coins); out.lvl0 = DQ.houseUp('willowbrook'); out.room0 = A.houseRoomUrl('willowbrook', 1);
       S.coins = 0; out.short = DQ.houseUpWhy('willowbrook'); out.notOwned = DQ.houseUpWhy('mossbarrow');
-      S.coins = 100000; DQ.give('log_birch', 200); DQ.give('bar_bronze', 60); S.gameTime += 3 * HOUR; DQ.houseCollect('willowbrook'); S.gameTime += 2 * HOUR;
+      S.coins = 100000; DQ.give('log_hazel', 200); DQ.give('bar_bronze', 60); S.gameTime += 3 * HOUR; DQ.houseCollect('willowbrook'); S.gameTime += 2 * HOUR;
       const save0 = DQ.save; DQ.save = () => false; out.fail = DQ.houseUpgrade('willowbrook'); DQ.save = save0; out.afterFail = [DQ.houseUp('willowbrook'), DQ.S.coins, DQ.houseBox('willowbrook')];
       DQ.forecasting = true; out.inForecast = DQ.houseUpgrade('willowbrook'); DQ.forecasting = false;
       const c0 = DQ.S.coins; out.up1 = DQ.houseUpgrade('willowbrook'); out.paid1 = c0 - DQ.S.coins; out.box1 = DQ.houseBox('willowbrook');

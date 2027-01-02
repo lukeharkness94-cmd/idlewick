@@ -16,11 +16,11 @@ const assert = require('node:assert/strict');
       const sites = Q.townSites('willowbrook'), cost = D.GRAND_OPENING.willowbrook;
       /* the data: seven gates at 15,000 coins with real materials, none for the last town */
       out.towns = D.TOWNS.slice(0, -1).every(t => { const c = D.GRAND_OPENING[t.id]; return c && c.coins === 15000 && Object.keys(c).length >= 3 && Object.keys(c).every(k => k === 'coins' || D.ITEMS[k]); });
-      /* everything a town's buildings and its grand opening ask for can be got before the road on is open, or the peaceful
+      /* everything a town's buildings, its house and its grand opening ask for can be got before the road on is open, or the peaceful
          way through is no way at all: birch, asked for at Withy Green, only grew past its gate (2 Jan 2027) */
       const nodes = Object.values(D.NODES).flat(), got = (id, ix, deep = 0) => { const ns = nodes.filter(n => n.item === id), rs = Object.values(D.RECIPES).filter(x => x.out && x.out[id]);
         return deep > 6 || !ns.length && !rs.length || ns.some(n => !n.event && D.TOWN[n.town].idx <= ix) || rs.some(x => Object.keys(x.in || {}).every(i => got(i, ix, deep + 1))); };
-      out.shut = D.TOWNS.flatMap(t => [D.GRAND_OPENING[t.id] || {}, ...Object.values(D.PROJECTS).filter(x => x.town === t.id).map(x => x.cost)].flatMap(c => Object.keys(c).filter(i => D.ITEMS[i] && !got(i, t.idx)).map(i => t.id + ' ' + i)));
+      out.shut = D.TOWNS.flatMap(t => [D.GRAND_OPENING[t.id] || {}, (D.HOUSES[t.id] || {}).cost || {}, ...Object.values(D.PROJECTS).filter(x => x.town === t.id).map(x => x.cost)].flatMap(c => Object.keys(c).filter(i => D.ITEMS[i] && !got(i, t.idx)).map(i => t.id + ' ' + i)));
       /* birch already handed over counts as hazel, log for log */
       const old = JSON.parse(JSON.stringify(S)); old.rev = 9; old.projectGiven = { library: { log_birch: 9 }, watchtower: { log_birch: 30, log_hazel: 2 } }; const now = Q.validateSave(old).projectGiven; out.birch = [now.library.log_hazel, now.library.log_birch, now.watchtower.log_hazel];
       out.lastNone = !D.GRAND_OPENING[D.TOWNS[D.TOWNS.length - 1].id] && Q.gateState(D.TOWNS[D.TOWNS.length - 1].id) === null;
