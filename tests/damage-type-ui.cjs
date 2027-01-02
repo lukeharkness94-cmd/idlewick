@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
       Q.startAct('fight', 'mudling', { quiet: true }); Q.go('combat'); Q.ui.render(true);
       const you = document.querySelector('.cw-you'), weak = [...document.querySelectorAll('.cw-chip .cw-dt')].filter(e => !e.closest('.cw-you'));
       return { mine: Q.myDtype(), you: you && you.innerText.replace(/\s+/g, ' '), good: you && you.classList.contains('good'), tip: you && you.dataset.tip,
-        ticked: weak.filter(e => e.classList.contains('mine')).map(e => e.innerText), tips: weak.map(e => e.dataset.tip), dps: document.querySelector('[data-b="dps"]').innerText,
+        ticked: weak.filter(e => e.classList.contains('mine')).map(e => e.innerText), tips: weak.map(e => e.dataset.tip), dps: document.querySelector('[data-b="dps"]').textContent /* it sits in Your fighter's drawer, shut here */,
         weakOf: Q.weakOf(Q.data.MON.mudling).weak }; });
     console.log(JSON.stringify(r));
     assert.equal(r.mine, 'slash'); assert.match(r.you, /You deal Slash/); assert.match(r.dps, /^Hits up to \d+, \d+% to hit/); /* 4 Dec 2026: the line drops the type (the foe card says "You deal Slash") to make room for the spell */

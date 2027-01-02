@@ -25,7 +25,7 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
    await page.locator('.home-next .btn.primary').click();await page.waitForTimeout(300);
    assert.equal(await page.evaluate(()=>DQ.S.q.first_steps.s),'done');
    /* the first useful upgrade: the boss advice now offers armour the purse can buy */
-   const adv=await page.evaluate(()=>{DQ.S.coins=200;return DQ.prepAdvice('grubnash').map(x=>x.title);});assert.ok(adv.some(t=>/armour/i.test(t)),adv.join(' | '));
+   const adv=await page.evaluate(()=>{DQ.S.coins=200;return DQ.prepAdvice('grubnash').map(x=>x.title);});assert.ok(adv.some(t=>/armour|^Buy the /i.test(t))/* it names the piece (24 Dec 2026) */,adv.join(' | '));
    assert.deepEqual(errors,[]);await ctx.close();done.push('first task → First Steps claimed → armour advice (normal progression)');}
 
   /* 2. First boss: preparation, an attempt, and what a defeat says (seeded: combat 8 reached, no armour, little food) */
@@ -39,17 +39,17 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
   /* 3. Herbalism and Enchanting, unlock to first use (seeded: 20 harvests; 30 crafts and 20 smithing actions) */
   {const {ctx,page,errors}=await fresh();
    await page.evaluate(()=>{const S=DQ.S,D=DQ.data;S.stats.harvest=20;S.stats.craft=30;S.stats.smith=20;S.unlocked.farming=true;S.xp.farming=D.XPF[10];DQ.checkActionUnlocks();DQ.closeModal&&DQ.closeModal();DQ.closeModal&&DQ.closeModal();for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[20];S.inv.bronze_sword=1;S.inv.iron_body=1;DQ.equipItem('bronze_sword');DQ.equipItem('iron_body');DQ.ui.tab['cross:brewery']='potions';/* first goals live on the Researched potions tab since 17 Nov */DQ.go('brewery');});
-   await page.waitForTimeout(200);const herb=await page.locator('.herb-goals').innerText();assert.match(herb,/Research Herbalism/);assert.match(herb,/Healing draught/);assert.match(herb,/Potion of Might/);
+   await page.waitForTimeout(200);/* potions are recipes at the bench and need no study, so the first goals panel went (owner, 25 Dec 2026): the page lists the kinds and says what to get first */const herb=await page.locator('#view').innerText();assert.match(herb,/Potions/);assert.match(herb,/Harvest \w+ first/);
    await page.evaluate(()=>{DQ.closeModal&&DQ.closeModal();DQ.ui.tab['cross:enchanting']='equipment';/* shards come first since 24 Dec 2026 */DQ.go('enchanting');});await page.waitForTimeout(200);
    const ench=await page.locator('#view .lr-enchant').innerText();/* left to right (13 Dec 2026): worn gear, its enchantments, the picked one's cost */assert.match(ench,/best first/i);assert.match(ench,/sword/i);assert.match(ench,/Arcane rune\s*\d+\s*\/\s*\d+/);/* compact held / required counts (18 Nov) */
-   assert.deepEqual(errors,[]);await ctx.close();done.push('Herbalism and Enchanting: first goals, materials and a recommended first item (seeded)');}
+   assert.deepEqual(errors,[]);await ctx.close();done.push('Herbalism and Enchanting: what to get first, materials and a recommended first item (seeded)');}
 
   /* 4. A bestiary milestone (seeded: 9 Grubnash victories, then one more) */
   {const {ctx,page,errors}=await fresh();
    const r=await page.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.notify=true;S.beast.kills.grubnash=9;DQ.recordKill(D.MON.grubnash,[]);return {trophy:DQ.trophyEarned('grubnash'),journal:(S.journal||[]).map(e=>e.text).join(' | ')};});
    assert.ok(r.trophy);assert.match(r.journal,/Trophy earned/);
    await page.evaluate(()=>DQ.ui.openGuide('grubnash'));await page.waitForTimeout(200);assert.match(await page.locator('.slayer').innerText(),/10 defeats/);
-   assert.match(await page.locator('.modal').innerText(),/Weak spots: \+30% damage/,'boss field guide states the boss rule');
+   assert.match(await page.locator('.modal').innerText(),/Weak spots: \+20% damage/ /* softened with the fifteen meals (owner, 25 Dec 2026) */,'boss field guide states the boss rule');
    assert.deepEqual(errors,[]);await ctx.close();done.push('bestiary: tenth Grubnash victory earns the trophy, the journal records it, the guide states the boss rule (seeded)');}
 
   /* 5. Returning after an absence (seeded: last seen six hours ago while fishing) */

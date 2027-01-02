@@ -51,6 +51,7 @@
   const dashHas = sel => !!document.querySelector('#view .combat-dashboard ' + sel);
   /* how long your food lasts against this creature (a dry-run forecast with your gear); opens the food plan */
   const foodPill = (heal, tight) => { if (isFinite(DQ.mealsLeft())) return ''; /* the Food panel counts this fight's meals */ let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
+    if (!heal && !DQ.combatPick()) return `<span class="rl-i warn cx-pick" data-tip="text:No food packed. Pick a creature to plan how much to bring">! ${ico('food')} No food packed</span>`;
     if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
     if (!DQ.combatPick()) return `<span class="rl-i cx-pick">${ico('food')} Pick a creature to see how long your food lasts</span>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;

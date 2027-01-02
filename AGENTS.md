@@ -1664,7 +1664,8 @@ dated line to the history file.
   build refuses with one plain sentence, the spend is atomic with rollback on a failed save, and big builds hold to
   confirm like big purchases.
 - **Each stage asks for its own wood** (owner, 28 Dec 2026: "Hazel and Birch", "The wood of their stage", "Silver takes Ash"): Withy Green's
-  buildings, grand opening and A Map in the Bark take hazel or birch, never oak; Mossbarrow's market, the cottage, its garden, first
+  buildings, grand opening and A Map in the Bark take hazel, never oak or birch (owner, 2 Jan 2027: "Use hazel instead"; birch grows past
+  Withy Green's gate, and nothing a town asks for may: `tests/town-second-key.cjs`); Mossbarrow's market, the cottage, its garden, first
   fireplace, larder and feeding trough and the Timber cottage take birch, the first two bought farm plots hazel and Saltmere's jetty palm.
   Iron tools take oak, silver ash, steel willow. Regular logs are for the well, the inn, first tools, bows, planks, fuel and small early
   jobs. A tree never pays less XP than one that opens before it, wild flax included (`tests/unique-levels.cjs`).

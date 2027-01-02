@@ -57,7 +57,7 @@ const run = (boss, extra, useCounter) => {
   /* HELM=wardens_greathelm: the same hero in that helm, where its level allows it (22 Dec 2026); HELM_FLAT=6 holds its
      Defence at that figure, as it was before it grew with the hero's Defence (js/ledger_rewards.js) */
   if (process.env.HELM && D.ITEMS[process.env.HELM]) { const h = process.env.HELM; if (process.env.HELM_FLAT) Object.defineProperty(D.ITEMS[h], 'b', { value: { def: +process.env.HELM_FLAT }, configurable: true, writable: true, enumerable: true }); S.inv[h] = 1; if (q.canEquip(h).ok) q.equipItem(h); else delete S.inv[h]; }
-  const food = D.FISH_IDS.filter(id => cookLvl(id) <= L).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp';
+  const food = D.FISH_IDS.filter(id => D.ITEMS[id] && cookLvl(id) <= L).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp';
   S.inv[food] = leanFood != null ? leanFood : process.env.FOOD != null ? +process.env.FOOD : 15; const how = useCounter ? counter(boss) : 'melee'; if (process.env.NOABIL) S.abilities = []; S.abilities = (S.abilities || []).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots()); if (!process.env.NOABIL) { q.fxDirty(); q.fillAbilities(); } S.hp = q.maxHp(); q.fxDirty();
   if (mode === 'hand') handBoard(boss);
   if (process.env.ABIL) S.abilities = process.env.ABIL.split(',').filter(x => D.AB[x] && q.abilUnlocked(D.AB[x])).slice(0, q.abilSlots()); /* ABIL=power,brace,execute: exactly these abilities */
@@ -125,7 +125,7 @@ const compare = boss => {
     Object.values(slots).forEach(([id]) => q.equipItem(id)); plainWeapon(S); for (const id of extraIds) { S.inv[id] = 1; q.equipItem(id); }
     S.abilities = ['power', 'brace', 'bash', 'second'].filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
   };
-  const foodFor = (S, n) => { const ck = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; }; const f = D.FISH_IDS.filter(id => ck(id) <= lv0).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp'; S.inv[f] = n; return f; };
+  const foodFor = (S, n) => { const ck = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; }; const f = D.FISH_IDS.filter(id => D.ITEMS[id] && ck(id) <= lv0).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp'; S.inv[f] = n; return f; };
   res('general', S => { general(S); town(S); gearUp(S); foodFor(S, 15); }, 'region gear and 15 food: no extra preparation');
   /* the counter (reuses the simulator's own counter loadout at the same level) */
   { const c = run(boss, 0, true); rows.push(`    ${'counter'.padEnd(9)} win ${String(c.win).padStart(3)}%  food/win ${c.fpk}  | ${c.how}; train the style to ${lv0} (${Math.round(D.XPF[lv0] / 1000)}k XP from scratch)`); }
@@ -172,7 +172,7 @@ const parity = boss => {
     /* nothing in the game is two-handed: an archer or mage can carry a shield too */
     if (!S.equip.shield && !process.env.NOSHIELD) { const sh = pick(/_shield$/).sort((a, b) => D.ITEMS[b].b.def - D.ITEMS[a].b.def)[0]; if (sh) { S.inv[sh] = 1; q.equipItem(sh); } }
     S.abilities = (style === 'melee' ? ['power', 'brace', 'bash', 'second'] : style === 'ranged' ? ['aimed', 'brace', 'pin', 'kite'] : ['brace', 'ward', 'focus', 'second']).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
-    const f = D.FISH_IDS.filter(id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return !r || r.lvl <= L; }).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0]; S.inv[f] = 15; S.hp = q.maxHp(); q.fxDirty();
+    const f = D.FISH_IDS.filter(id => { if (!D.ITEMS[id]) return false; /* the withy eel is only ever eaten as a pie */ const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return !r || r.lvl <= L; }).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0]; S.inv[f] = 15; S.hp = q.maxHp(); q.fxDirty();
     const ps = q.pstats(), interval = q.combatInterval(), dps = ps.max / 2 * (q.weaponStyle() === 'magic' ? 1 : 1) / (interval / 1000);
     const fs4 = [0, 1, 2, 3].map(() => q.forecast(boss.id)), w = fs4.reduce((n, x) => n + x.wins, 0), ms = fs4.reduce((n, x) => n + x.ms, 0);
     out.push(`    ${style.padEnd(7)} combat ${q.combatLvl()} · ${wpn}${style === 'magic' ? ' + ' + S.spell : ''} · max hit ${ps.max} every ${(interval / 1000).toFixed(2)}s (≈${dps.toFixed(1)} dmg/s before accuracy) · win ${Math.round(w / 96 * 100)}% · ${w ? Math.round(ms / w / 1000) + 's per win' : '-'}`);

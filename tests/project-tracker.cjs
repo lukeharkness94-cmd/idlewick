@@ -21,7 +21,8 @@ const path = require('node:path');
       for (let i=0; i<12; i++) DQ.closeModal();
       for (const sk of Object.keys(s.xp)) { s.xp[sk] = DQ.data.XPF[30]; s.unlocked[sk] = true; }
       s.coins = 25000;
-      s.inv.log_normal = 12;
+      s.towns.mossbarrow = { visited: true, boss: false }; /* where birch grows */
+      s.inv.log_birch = 12; /* the market takes birch (28 Dec 2026) */
       s.inv.ore_copper = 1;
       DQ.fxDirty();
       DQ.ui.DO.toolfamily('axe');
@@ -63,12 +64,12 @@ const path = require('node:path');
       if (process.env.SHOT_DIR) await p.screenshot({path:path.join(process.env.SHOT_DIR,width+'-tracked-shop.png')});
     }
     /* the need itself is the route to its source (owner, 18 Dec 2026), with no separate source button */
-    const need = p.locator('#rw-strip .rw-need[data-b$=":log_normal"]');
+    const need = p.locator('#rw-strip .rw-need[data-b$=":log_birch"]');
     assert.equal(await need.locator('b').innerText(), '12 / 12');
     assert.equal(await p.locator('#rw-strip .rw-source').count(), 0, 'no separate source button');
-    assert.match(await need.getAttribute('data-tip'), /Chop it in Woodcutting .*Click to go there/);
+    assert.match(await need.getAttribute('data-tip'), /Chop (it|birch logs) in Woodcutting .*Click to go there/);
     await need.click();
-    assert.deepEqual(await p.evaluate(() => [DQ.ui.view,DQ.act,DQ.S.inv.log_normal,DQ.S.pinnedProject]), ['woodcutting',null,12,'market']);
+    assert.deepEqual(await p.evaluate(() => [DQ.ui.view,DQ.act,DQ.S.inv.log_birch,DQ.S.pinnedProject]), ['woodcutting',null,12,'market']);
     assert.deepEqual(errors, []);
     console.log('PASS the material itself routes to its source on a fully stocked requirement');
   } finally { await browser.close(); }

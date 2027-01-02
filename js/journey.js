@@ -13,8 +13,8 @@ D.PROJECTS = {
   inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.', fx: { heal: .05 } },
   forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_hazel: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'The forge has been lit every day this week. Brannoc has moved his stool closer to it.', fx: { speed_smithing: .05 } },
   garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Potatoes and onions on the old common, and sweet peas on the fence because Hettie asked.', fx: { grow: .05 } },
-  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_birch: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
-  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_birch: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'You can see the hill fort from the top. Orrin has drawn up a rota with one name on it.', fx: { dr: .02 } }
+  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_hazel: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
+  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_hazel: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'You can see the hill fort from the top. Orrin has drawn up a rota with one name on it.', fx: { dr: .02 } }
 };
 /* A villager's reaction when a project is finished. Short, warm and in their own voice. */
 /* what each site looks like before anyone has mended it: the line on an unfinished restoration's card (its story is the

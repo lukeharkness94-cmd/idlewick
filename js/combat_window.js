@@ -103,7 +103,7 @@ const foeHtml = id => {
 UI.DO.cwtab = t => { UI.cwTab = t === 'hunt' ? 'hunt' : 'areas'; document.querySelector('#view .cw-window')?.remove(); UI.render(false); };
 UI.DO.huntground = () => { UI.cwTab = 'hunt'; document.querySelector('#view .cw-window')?.remove(); if (UI.view === 'combat') UI.render(false); else DQ.go('combat'); };
 /* one title while the window is open, no loose caption above it (owner, 12 Dec 2026), after a click as after a full draw */
-const windowTitle = x => { const t = x.querySelector('.cx-title'); if (t) t.innerHTML = `<b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'} in ${esc(D.TOWN[S().town].name)}</b>`; x.querySelector('.cx-go')?.remove(); };
+const windowTitle = x => { const t = x.querySelector('.cx-title'); if (t) t.hidden = false /* the fight's own header hides it, and the hero may still be running off */, t.innerHTML = `<b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'} in ${esc(D.TOWN[S().town].name)}</b>`; x.querySelector('.cx-go')?.remove(); };
 UI.DO.cwchoose = (area, id) => {
   UI.cwArea = area;
   UI.cwCreature = id || null; UI.taskChoice.combat = null; /* this click is the latest word on what you picked */

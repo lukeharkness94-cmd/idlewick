@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
     const logs = await page.evaluate(() => DQ.have('log_normal'));
     /* the title names the job and the button says the act (owner, 22 Dec 2026: the step's title always shows) */
     assert.match(await board.innerText(), /Make Peg’s stool/);
-    await board.getByRole('button', { name: 'Make it' }).click();
+    await board.getByRole('button', { name: 'Make the stool' }).click();
     assert.equal(await page.evaluate(() => DQ.have('log_normal')), logs - 5);
     assert.equal(await page.evaluate(() => DQ.S.q.first_steps.s), 'ready');
     await page.evaluate(() => {

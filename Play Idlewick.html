@@ -20756,7 +20756,7 @@ const DQ = window.DQ, D = DQ.data, { clamp } = DQ;
 const SAVE_KEY = 'dashboard-quest-save-v2';
 const RECOVERY_KEY = SAVE_KEY + '-previous';
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 9;
+DQ.SAVE_REV = 10;
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
   .map(([a, b]) => [new RegExp('\\b' + a + '\\b', 'g'), b]);
@@ -20872,7 +20872,7 @@ function candidateState(o) {
   if (result.pinnedProject !== null && !(typeof result.pinnedProject === 'string' && Object.prototype.hasOwnProperty.call(D.PROJECTS || {}, result.pinnedProject))) result.pinnedProject = null;
   if (!result.projectGiven || typeof result.projectGiven !== 'object' || Array.isArray(result.projectGiven)) result.projectGiven = {};
   for (const [id, before, after, oldCap, newCap] of [['market', 'crop_potato', 'flax', 15, 6], ['jetty', 'plank_oak', 'log_normal', 40, 16], ['jetty', 'log_oak', 'log_normal', 40, 16],
-    ['forge', 'log_oak', 'log_hazel', 15, 15], ['library', 'log_oak', 'log_birch', 25, 25], ['watchtower', 'log_oak', 'log_birch', 40, 40], ['market', 'log_normal', 'log_birch', 12, 12], ['jetty', 'log_normal', 'log_palm', 16, 16]]) {
+    ['forge', 'log_oak', 'log_hazel', 15, 15], ['library', 'log_oak', 'log_hazel', 25, 25], ['watchtower', 'log_oak', 'log_hazel', 40, 40],  ['library', 'log_birch', 'log_hazel', 25, 25], ['watchtower', 'log_birch', 'log_hazel', 40, 40], ['market', 'log_normal', 'log_birch', 12, 12], ['jetty', 'log_normal', 'log_palm', 16, 16]]) {
     const delivery = result.projectGiven[id];
     if (delivery && Number.isFinite(delivery[before]) && delivery[before] > 0) {
       delivery[after] = (Number.isFinite(delivery[after]) ? delivery[after] : 0) +
@@ -30533,8 +30533,8 @@ D.PROJECTS = {
   inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.', fx: { heal: .05 } },
   forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_hazel: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'The forge has been lit every day this week. Brannoc has moved his stool closer to it.', fx: { speed_smithing: .05 } },
   garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Potatoes and onions on the old common, and sweet peas on the fence because Hettie asked.', fx: { grow: .05 } },
-  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_birch: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
-  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_birch: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'You can see the hill fort from the top. Orrin has drawn up a rota with one name on it.', fx: { dr: .02 } }
+  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_hazel: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
+  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_hazel: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'You can see the hill fort from the top. Orrin has drawn up a rota with one name on it.', fx: { dr: .02 } }
 };
 D.PROJECT_NOW = {
   well: 'The winch is broken and the bucket has no bottom. It’s a long walk to the river.',
@@ -31430,8 +31430,8 @@ const ADVENTURES = {
 };
 D.ADVENTURES = ADVENTURES;
 [
-  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Peg', null, 'weathered_map', 'That’s the old Bramble Mill on your map, pet. We used to go dancing there when I was young, and it’s been shut since the miller went. I’d love to see it open again. Could you cut fifteen birch logs for a new door, and cook yourself eight shrimp for the walk? Then go and see Granny Bramble. She knew him better than I did.',
-    [{ ev: 'chop', key: 'birch', n: 15, label: 'Chop 15 birch logs for the mill door' }, { ev: 'deliver', key: 'shrimp', n: 8, label: 'Pack 8 cooked shrimp for the road' }], { xp: { woodcutting: 400, cooking: 200 }, coins: 120 }, 'mill', 1),
+  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Peg', null, 'weathered_map', 'That’s the old Bramble Mill on your map, pet. We used to go dancing there when I was young, and it’s been shut since the miller went. I’d love to see it open again. Could you cut fifteen hazel logs for a new door, and cook yourself eight shrimp for the walk? Then go and see Granny Bramble. She knew him better than I did.',
+    [{ ev: 'chop', key: 'hazel', n: 15, label: 'Chop 15 hazel logs for the mill door' }, { ev: 'deliver', key: 'shrimp', n: 8, label: 'Pack 8 cooked shrimp for the road' }], { xp: { woodcutting: 400, cooking: 200 }, coins: 120 }, 'mill', 1),
   Q('am_mill', 'mossbarrow', 'The Bramble Mill', 'Granny Bramble', 'am_map', 'weathered_map', 'You can see the old mill from here, dear, but the scarecrows have started walking about at night and they won’t let anybody near it. I’d love to go up and have a look round. Could you read about them in your field guide, and then move eight of them on for me?',
     [{ ev: 'guide', key: 'scarecrow', n: 1, label: 'Study the scarecrow in your field guide' }, { ev: 'kill', key: 'scarecrow', n: 8, label: 'Drive off 8 scarecrows at the mill' }], { xp: { melee: 1000 }, coins: 250 }, 'mill', 2),
   Q('am_box', 'mossbarrow', 'The Miller’s Strongbox', 'Granny Bramble', 'am_mill', 'weathered_map', 'That’s the miller’s strongbox you’ve found, dear, and it’s rusted shut. It says on the lid that it’s for whoever keeps the village fed, so I think it ought to be you. Smelt five bronze bars and we’ll have a key made. And bring in five harvests as well, because he’d have wanted you to earn it.',
@@ -32573,6 +32573,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   };
   const dashHas = sel => !!document.querySelector('#view .combat-dashboard ' + sel);
   const foodPill = (heal, tight) => { if (isFinite(DQ.mealsLeft())) return '';  let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
+    if (!heal && !DQ.combatPick()) return `<span class="rl-i warn cx-pick" data-tip="text:No food packed. Pick a creature to plan how much to bring">! ${ico('food')} No food packed</span>`;
     if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
     if (!DQ.combatPick()) return `<span class="rl-i cx-pick">${ico('food')} Pick a creature to see how long your food lasts</span>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
@@ -67987,7 +67988,7 @@ const foeHtml = id => {
 };
 UI.DO.cwtab = t => { UI.cwTab = t === 'hunt' ? 'hunt' : 'areas'; document.querySelector('#view .cw-window')?.remove(); UI.render(false); };
 UI.DO.huntground = () => { UI.cwTab = 'hunt'; document.querySelector('#view .cw-window')?.remove(); if (UI.view === 'combat') UI.render(false); else DQ.go('combat'); };
-const windowTitle = x => { const t = x.querySelector('.cx-title'); if (t) t.innerHTML = `<b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'} in ${esc(D.TOWN[S().town].name)}</b>`; x.querySelector('.cx-go')?.remove(); };
+const windowTitle = x => { const t = x.querySelector('.cx-title'); if (t) t.hidden = false , t.innerHTML = `<b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'} in ${esc(D.TOWN[S().town].name)}</b>`; x.querySelector('.cx-go')?.remove(); };
 UI.DO.cwchoose = (area, id) => {
   UI.cwArea = area;
   UI.cwCreature = id || null; UI.taskChoice.combat = null;
@@ -74633,7 +74634,7 @@ if (UI.V && UI.V.carpentry) { const v0 = UI.V.carpentry; UI.V.carpentry = (...a)
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || {}, S = () => Q.S, { esc, fmt, ico } = Q;
 D.GRAND_OPENING = {
-  willowbrook: { coins: 15000, log_birch: 40, bar_bronze: 10 },
+  willowbrook: { coins: 15000, log_hazel: 40, bar_bronze: 10 },
   mossbarrow: { coins: 15000, log_oak: 30, log_birch: 30, bar_bronze: 20 },
   saltmere: { coins: 15000, plank_oak: 30, plank_willow: 30, bar_iron: 20 },
   ironpeak: { coins: 15000, plank_willow: 40, bar_iron: 20, bar_steel: 20 },

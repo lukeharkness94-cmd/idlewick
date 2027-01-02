@@ -64,7 +64,7 @@ const fs=require('node:fs');
      assert.match(await page.locator('.ftr-weapon').textContent(),/s per attack/);
      assert.ok(await page.locator('.encounter-arena').evaluate(el=>getComputedStyle(el).backgroundRepeat.split(',').every(value=>value.trim()==='no-repeat')));
      assert.equal(await page.locator('.combat-col .combat-supplies').count(),1);assert.equal(await page.locator('.combat-col .fighter .ftr-row').count()>=4,true);assert.equal(await page.locator('.combat-side .battle-brief').count(),1);assert.equal(await page.locator('.tiledesc').count(),0);
-     assert.equal(await page.locator('.combat-live .lootp').count(),0);if(width===1440&&theme==='dark'){await page.evaluate(()=>{for(let i=0;i<3;i++)DQ.closeModal();});const head=page.locator('.cw-mon .cw-mon-art').nth(1),hid=await head.getAttribute('data-a');await head.click();assert.match(await page.locator('.modal').innerText(),/Field guide/);await page.evaluate(()=>DQ.closeModal());await page.locator('.ready-line [data-do="guide"], [data-do="guide"]').first().click();assert.match(await page.locator('.modal').innerText(),/Field guide/);await page.evaluate(()=>DQ.closeModal());}
+     assert.equal(await page.locator('.combat-live .lootp').count(),0);if(width===1440&&theme==='dark'){await page.evaluate(()=>{for(let i=0;i<3;i++)DQ.closeModal();});const head=page.locator('.cw-mon .cw-mon-art').nth(1),hid=await head.getAttribute('data-a');await head.click();assert.match(await page.locator('.modal').innerText(),/Field guide/);await page.evaluate(()=>DQ.closeModal());/* the header's own way to the field guide is there once a creature is picked (1 Jan 2027) */await page.locator('#view .cw-creature-choice').first().click();await page.locator('.ready-line [data-do="guide"]').first().click();assert.match(await page.locator('.modal').innerText(),/Field guide/);await page.evaluate(()=>DQ.closeModal());}
     }
    }
    /* five places (owner, 27 Nov 2026): Settings is the gear in the desktop header */
@@ -116,7 +116,7 @@ const fs=require('node:fs');
   await page.evaluate(()=>DQ.go('combat'));
   /* 20 Nov: the areas live in the stage's Where to fight window */
   assert.ok(await page.locator('.cw-area').count()>=2,'combat offers town areas');
-  assert.match(await page.locator('.cw-window').innerText(),/\d+%/,'areas expose encounter odds');assert.match(await page.locator('.cw-mon-art').first().getAttribute('aria-label'),/Common|Uncommon|Rare/,'and name the rarity');
+  assert.match(await page.locator('.cw-window').innerText(),/Lv \d+, field guide \d\/6/,'a creature says its level and field guide entries; how often it turns up is in the tooltip (owner, 1 Jan 2027)');assert.match(await page.locator('.cw-mon-art').first().getAttribute('aria-label'),/turns up in \d+% of fights/,'and how often it turns up is in the label and the tooltip (1 Jan 2027)');
   await page.locator('.cw-window [data-do="huntarea"]:visible').first().click();
   assert.equal(await page.evaluate(()=>DQ.act?.kind),'fight');
   assert.ok(await page.evaluate(()=>!!DQ.act?.area),'expedition persists its selected area');

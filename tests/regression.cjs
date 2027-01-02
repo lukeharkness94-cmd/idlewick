@@ -794,7 +794,7 @@ test('an adventure chains quests across skills and ends in a village relic proje
  const {q,load}=harness();load('routes');load('adventures');const S=q.S,D=q.data;S.coins=10000;
  // This is a granted adventure-chain fixture, with the activities its chapters actually require.
  S.xp.woodcutting=D.XPF[D.NODE['wood:oak'].lvl];S.unlocked.woodcutting=S.unlocked.smithing=S.unlocked.farming=true;
- q.makeDiscovery('weathered_map');q.startQuest('am_map');S.inv.shrimp=8;q.qev('chop','birch',15);
+ q.makeDiscovery('weathered_map');q.startQuest('am_map');S.inv.shrimp=8;q.qev('chop','hazel',15);
  assert.equal(q.questState(D.QM.am_map),'ready');q.claimQuest('am_map');assert.equal(q.questState(D.QM.am_map),'done');
  assert.equal(q.questState(D.QM.am_mill),'locked','needs Mossbarrow');S.towns.mossbarrow={visited:true,boss:false};assert.equal(q.questState(D.QM.am_mill),'new');
  q.startQuest('am_mill');q.qev('guide','scarecrow');q.qev('kill','scarecrow',8);q.claimQuest('am_mill');

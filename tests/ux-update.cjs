@@ -19,7 +19,7 @@ await p.evaluate(()=>{const Q=DQ;Q.S.settings.reduceFx=false;Q.S.town='willowbro
 // Farm routes keep the requested crop visible even before its seeds are owned.
 await p.evaluate(()=>{DQ.ui.DO.route('crop_cabbage');});assert.ok(await p.locator('[data-farm-target="cabbage"]').isVisible());await p.locator('[data-farm-target="cabbage"] [data-do="route"]').click();/* cabbage seeds are sold in Mossbarrow: the shop says where, honestly, rather than sending you to a rare drop (20 Nov) */assert.equal(await p.evaluate(()=>DQ.ui.view),'shop');assert.equal(await p.evaluate(()=>DQ.ui.routeSource.item),'seed_cabbage');assert.match(await p.locator('.route-travel').innerText(),/Cabbage seeds[\s\S]*Mossbarrow/);
 // Project markers distinguish an available repair from delivering the entire remaining cost.
-await p.evaluate(()=>{DQ.S.inv.log_normal=40;DQ.S.coins=10000;DQ.go('projects');});assert.ok(await p.locator('.site-spot.deliver-ready').count()>0);assert.match(await p.locator('.site-spot.deliver-ready').first().getAttribute('data-tip'),/Ready to finish/);
+await p.evaluate(()=>{/* each stage asks for its own wood (28 Dec 2026) */for(const w of ['normal','hazel','birch'])DQ.S.inv['log_'+w]=40;DQ.S.coins=10000;DQ.go('projects');});assert.ok(await p.locator('.site-spot.deliver-ready').count()>0);assert.match(await p.locator('.site-spot.deliver-ready').first().getAttribute('data-tip'),/Ready to finish/);
 // Scholarship ranks share one family while keeping their distinct costs and actions.
 /* 13 Dec 2026: Scholarship reads left to right: a tier, its studies, the picked study's detail and Start */
 /* the hero is Scholarship 35 here; a tier-2 study opens once its tier-1 study is done; a locked one is ??? (locked content is never named) */

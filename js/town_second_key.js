@@ -13,7 +13,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || {}, S = () => Q.S, { esc, fmt, ico } = Q;
 D.GRAND_OPENING = {
-  willowbrook: { coins: 15000, log_birch: 40, bar_bronze: 10 },
+  willowbrook: { coins: 15000, log_hazel: 40, bar_bronze: 10 },
   mossbarrow: { coins: 15000, log_oak: 30, log_birch: 30, bar_bronze: 20 },
   saltmere: { coins: 15000, plank_oak: 30, plank_willow: 30, bar_iron: 20 },
   ironpeak: { coins: 15000, plank_willow: 40, bar_iron: 20, bar_steel: 20 },

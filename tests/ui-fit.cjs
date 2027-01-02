@@ -66,6 +66,9 @@ const assert=require('node:assert/strict');
    assert.equal(small,'',`${page}: readable text at 1440x900`);
   }
   await p.evaluate(()=>{DQ.go('combat');DQ.closeModal&&DQ.closeModal();});
+  /* nothing is picked until the player picks it, and danger and food follow that pick (owner, 1 Jan 2027) */
+  assert.match(await p.locator('.ready-line').innerText(),/Pick a creature to see how long|No food packed/);
+  await p.locator('#view .cw-creature-choice').first().click();await p.waitForTimeout(200);
   assert.ok(await p.locator('.ready-line .rl-i').count()>=2,'the ready line shows danger, food and gear at a glance');
   /* with every ability unlocked, the ability panel, the fighting style and food are whole on screen at 1440x900: nothing to act on sits in a scroll */
   const fitAll=await p.evaluate(async()=>{const D=DQ.data;for(const k of ['attack','strength','defence','hitpoints','ranged','magic'])DQ.S.xp[k]=D.XPF[70];DQ.S.inv.shrimp=5;DQ.S.inv.bread=5;DQ.ui.render(true);await new Promise(r=>setTimeout(r,200));

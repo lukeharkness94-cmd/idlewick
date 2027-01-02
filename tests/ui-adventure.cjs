@@ -18,10 +18,10 @@ for(let k=0;k<4;k++){await ev(()=>DQ.closeModal&&DQ.closeModal());await p.waitFo
 await ev(()=>{DQ.go('quests');DQ.ui.tab.questSelected='am_map';DQ.ui.render(false)});await p.waitForTimeout(400);
 const acc=p.locator('[data-do="qstart"][data-a="am_map"]');log('accept button',await acc.count());await acc.first().click();await ev(()=>DQ.startQuest('am_map'));
 log('state',await ev(()=>JSON.stringify(DQ.S.q.am_map)));
-/* 3. objectives: Continue routes; chop oak; deliver cooked shrimp from the bank */
+/* 3. objectives: Continue routes; chop hazel (each stage's own wood); deliver cooked shrimp from the bank */
 for(let k=0;k<5&&(await ev(()=>DQ.S.q.am_map.s))==='active';k++){await ev(()=>{DQ.go('quests');DQ.ui.questTab='active';DQ.ui.tab.questSelected='am_map';DQ.ui.render(false)});await p.waitForTimeout(300);await p.locator('[data-do="questcontinue"][data-a="am_map"]').first().click();await p.waitForTimeout(300);
  const where=await ev(()=>[DQ.ui.view,JSON.stringify(DQ.ui.taskChoice)]);log('continue ->',where[0]);
- if(where[0]==='woodcutting'){await ev(()=>{if(!(DQ.act&&DQ.act.id==='oak'))DQ.startAct('wood','oak')});await ev(()=>DQ.simulate(15*60000));}
+ if(where[0]==='woodcutting'){await ev(()=>{if(!(DQ.act&&DQ.act.id==='hazel'))DQ.startAct('wood','hazel')});await ev(()=>DQ.simulate(15*60000));}
  else if(where[0]==='cooking'||where[0]==='fishing'){await ev(()=>{DQ.startAct('fish','shrimp')});await ev(()=>DQ.simulate(10*60000));await ev(()=>{DQ.startAct('recipe','cook_shrimp')});await ev(()=>DQ.simulate(10*60000));await ev(()=>{const n=DQ.S.inv.shrimp||0;DQ.S.bank.shrimp=(DQ.S.bank.shrimp||0)+n;delete DQ.S.inv.shrimp;});}
  await p.waitForTimeout(1800);log(' progress',await ev(()=>JSON.stringify(DQ.S.q.am_map)),'shrimp pack/bank',await ev(()=>[DQ.S.inv.shrimp||0,DQ.S.bank.shrimp||0].join('/')));}
 /* save + reload between chapters */

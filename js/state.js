@@ -7,7 +7,7 @@ const RECOVERY_KEY = SAVE_KEY + '-previous';
    system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
    anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 9; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec); 5: daily errands and a skill's own orders become three notes on the board (24 Dec); 6: two ways of working a skill, one lucky extra in place of grades, spot events and own spots (25 Dec); 7: ship fittings, crew and orders refunded, beasts in five homes (25 Dec); 8: one enchantment a weapon, whatever its handle, finish or metal (26 Dec); 9: world events and decisions gone, what they left paid back (28 Dec) */
+DQ.SAVE_REV = 10; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec); 5: daily errands and a skill's own orders become three notes on the board (24 Dec); 6: two ways of working a skill, one lucky extra in place of grades, spot events and own spots (25 Dec); 7: ship fittings, crew and orders refunded, beasts in five homes (25 Dec); 8: one enchantment a weapon, whatever its handle, finish or metal (26 Dec); 9: world events and decisions gone, what they left paid back (28 Dec); 10: birch given to Withy Green's library and watchtower counts as hazel (2 Jan 2027) */
 /* words a save keeps from the game (an order's giver, the bell, the journal) take the new names; nothing a player typed */
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
@@ -137,7 +137,7 @@ function candidateState(o) {
   if (!result.projectGiven || typeof result.projectGiven !== 'object' || Array.isArray(result.projectGiven)) result.projectGiven = {};
   for (const [id, before, after, oldCap, newCap] of [['market', 'crop_potato', 'flax', 15, 6], ['jetty', 'plank_oak', 'log_normal', 40, 16], ['jetty', 'log_oak', 'log_normal', 40, 16],
     /* each stage's own wood (28 Dec 2026): what was handed over counts log for log */
-    ['forge', 'log_oak', 'log_hazel', 15, 15], ['library', 'log_oak', 'log_birch', 25, 25], ['watchtower', 'log_oak', 'log_birch', 40, 40], ['market', 'log_normal', 'log_birch', 12, 12], ['jetty', 'log_normal', 'log_palm', 16, 16]]) {
+    ['forge', 'log_oak', 'log_hazel', 15, 15], ['library', 'log_oak', 'log_hazel', 25, 25], ['watchtower', 'log_oak', 'log_hazel', 40, 40], /* and hazel for Withy Green's two, since birch only grows past its gate (2 Jan 2027) */ ['library', 'log_birch', 'log_hazel', 25, 25], ['watchtower', 'log_birch', 'log_hazel', 40, 40], ['market', 'log_normal', 'log_birch', 12, 12], ['jetty', 'log_normal', 'log_palm', 16, 16]]) {
     const delivery = result.projectGiven[id];
     if (delivery && Number.isFinite(delivery[before]) && delivery[before] > 0) {
       delivery[after] = (Number.isFinite(delivery[after]) ? delivery[after] : 0) +

@@ -16,6 +16,13 @@ const assert = require('node:assert/strict');
       const sites = Q.townSites('willowbrook'), cost = D.GRAND_OPENING.willowbrook;
       /* the data: seven gates at 15,000 coins with real materials, none for the last town */
       out.towns = D.TOWNS.slice(0, -1).every(t => { const c = D.GRAND_OPENING[t.id]; return c && c.coins === 15000 && Object.keys(c).length >= 3 && Object.keys(c).every(k => k === 'coins' || D.ITEMS[k]); });
+      /* everything a town's buildings and its grand opening ask for can be got before the road on is open, or the peaceful
+         way through is no way at all: birch, asked for at Withy Green, only grew past its gate (2 Jan 2027) */
+      const nodes = Object.values(D.NODES).flat(), got = (id, ix, deep = 0) => { const ns = nodes.filter(n => n.item === id), rs = Object.values(D.RECIPES).filter(x => x.out && x.out[id]);
+        return deep > 6 || !ns.length && !rs.length || ns.some(n => !n.event && D.TOWN[n.town].idx <= ix) || rs.some(x => Object.keys(x.in || {}).every(i => got(i, ix, deep + 1))); };
+      out.shut = D.TOWNS.flatMap(t => [D.GRAND_OPENING[t.id] || {}, ...Object.values(D.PROJECTS).filter(x => x.town === t.id).map(x => x.cost)].flatMap(c => Object.keys(c).filter(i => D.ITEMS[i] && !got(i, t.idx)).map(i => t.id + ' ' + i)));
+      /* birch already handed over counts as hazel, log for log */
+      const old = JSON.parse(JSON.stringify(S)); old.rev = 9; old.projectGiven = { library: { log_birch: 9 }, watchtower: { log_birch: 30, log_hazel: 2 } }; const now = Q.validateSave(old).projectGiven; out.birch = [now.library.log_hazel, now.library.log_birch, now.watchtower.log_hazel];
       out.lastNone = !D.GRAND_OPENING[D.TOWNS[D.TOWNS.length - 1].id] && Q.gateState(D.TOWNS[D.TOWNS.length - 1].id) === null;
       out.blockerWords = Q.questBlockers(D.QUESTS.find(q => q.town === 'mossbarrow')).join(' | ');
       /* not before every building stands */
@@ -65,6 +72,7 @@ const assert = require('node:assert/strict');
       const mig = edit => { const st = JSON.parse(JSON.stringify(S)); delete st.armourWorn; st.equip = { weapon: st.equip.weapon }; for (const t of Object.values(st.towns)) t.boss = false; edit(st); for (const f of Q.saveChecks) f(st); return !!st.armourWorn; };
       out.migBare = mig(() => {}); out.migWorn = mig(st => { st.equip.body = 'x'; }); out.migShield = mig(st => { st.equip.shield = 'x'; }); out.migBoss = mig(st => { st.towns.willowbrook.boss = true; }); out.migRing = mig(st => { st.equip.ring = 'x'; });
       return out; });
+    assert.deepEqual(r.shut, [], 'nothing a town asks for lies past its own gate'); assert.deepEqual(r.birch, [9, undefined, 32]);
     assert.ok(r.towns, 'seven gates with coins and materials'); assert.ok(r.lastNone, 'the last town has no grand opening');
     assert.match(r.blockerWords, /Reach Mossbarrow \(beat .+ or finish restoring Withy Green\)/);
     assert.match(r.early, /Finish restoring Withy Green first/); assert.equal(r.earlyTry, false); assert.equal(r.earlyCoins, 20000);
