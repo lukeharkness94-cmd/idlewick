@@ -41,7 +41,6 @@ Waiting on the owner's view once they've played it, none of it blocking:
 
 - Is choosing which beasts go out fun or a chore, and are fleet trips the right length (fifteen times the hero's own)?
 - Craft towns together pay up to 80% more on orders (eight at 10%); no simulation has played a hero with all eight.
-- The road to Grubnash is mostly one long fight (docs/evidence-2026-12.md); a better mix was offered in step 3.
 - Achievements shows the names of feats not done yet, as silhouettes with their names.
 
 Offered and turned down, so not to be raised again: champion rematches, Bell Raid crews with abilities, text sizes 15 and 17, a second
