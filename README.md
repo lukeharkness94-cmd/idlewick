@@ -18,34 +18,21 @@ py scripts/preview.py
 
 Open **http://127.0.0.1:8765/**. Refreshing rebuilds the same playable file from the source. In a cloud environment that requires an externally reachable preview listener, use `python3 scripts/preview.py --host 0.0.0.0` and its provided preview URL.
 
-## Continue development in Codex Cloud
+## Work on the game
 
-Choose this GitHub repository when creating a Codex Cloud environment. The normal checks need Node.js and Python 3; there are no application dependencies or API keys to configure.
-
-Ask the new task to **read `AGENTS.md` and `HANDOFF.md` before continuing**. Those files preserve the current design requirements, implementation context and verification commands from the local project.
-
-For a local Windows checkout instead:
-
-```powershell
-git clone https://github.com/lukeharkness94-cmd/idlewick.git
-cd idlewick
-py scripts/preview.py
-```
-
-Open the cloned folder in Codex to work on the source.
-
-## Test and rebuild
+Read `AGENTS.md` (the rules) and `HANDOFF.md` (the current state) first. Edit `index.html`, `js/` and `css/`; `Play Idlewick.html` is generated. You need Node.js and Python 3, and Playwright for the browser tests. There are no API keys. On Windows, use `py` in place of `python3`.
 
 ```sh
-node tests/regression.cjs
-python3 scripts/package-game.py
+node tests/regression.cjs              # engine and save checks
+node scripts/run-tests.cjs ui- shop    # only the matching tests; leave the names out for the whole suite
+python3 scripts/package-game.py        # rebuild Play Idlewick.html
 ```
 
-On Windows, replace `python3` with `py`. The optional pixel-art rendering check, `node tests/art-smoke.cjs`, also needs the development package `@napi-rs/canvas`; it is not needed to play the game or run the engine checks.
+`run-tests.cjs` starts its own preview on a free port, so it can run beside yours. `--jobs N` changes how many tests run at once. Tests that only pass when rerun alone are listed as flaky.
 
 ## Move your hero between devices
 
-Game progress is stored in the browser, separately from the code. In the game, use **Settings (the HUD gear button) → Save data → Download backup file** on the old device, then **Load from file** on the new one. Save files should stay private and are excluded from Git.
+Your progress is kept in the browser, separately from the code. Use **Settings → Saves & backups → Save to file** on the old device, then **Load from file** on the new one. Save files are private and Git ignores them.
 
 ## Desktop and Steam
 

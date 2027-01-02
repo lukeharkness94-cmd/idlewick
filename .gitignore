@@ -12,20 +12,8 @@ release/
 desktop/dist/
 steam_appid.txt
 
-# Game artwork is source, unlike screenshots and test captures.
-!assets/painted/*.png
-
-# Proposed art pack assets are reviewed separately from the live game.
-!assets/art-completion/*.png
-
-# Compressed delivery copies used by the game (built by scripts/build-art-delivery.py).
-!assets/art-completion/web/*.webp
-art-review/
-
 # Local agent worktrees (temporary checkouts, never committed)
 .claude/worktrees/
 
-# Generated static hosting output
-/dist/
 # the game build writes its next copy here before replacing Play Idlewick.html
 Play Idlewick.html.candidate

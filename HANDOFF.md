@@ -115,6 +115,13 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 ## Recent sessions
 
+### 2 Jan 2027: the repo tidied
+
+Ten one-off scripts nothing used, four old reports and superseded notes, the ChatGPT Sites set-up and DEVELOPMENT.md (now part of README.md) are
+gone; they are in the git history. No game file changed. 322 of the 331 branches beside `main` were completely merged and can be deleted; the owner agreed
+to that, but this session's GitHub connection refuses deletions, so the owner was given a script for it. Eight older branches hold unmerged
+commits (four of them open pull requests from November) and stay.
+
 ### 2 Jan 2027: a full run, and the peaceful road out of Withy Green
 
 The owner asked for the full suite (285 files, 51 minutes): 271 passed, `polish-travel` was flaky, 13 failed. Four things in the game or its
